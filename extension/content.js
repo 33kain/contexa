@@ -41,7 +41,7 @@
     if (!keepObserver && replyObserver) { replyObserver.disconnect(); replyObserver = null; }
   }
 
-  /* ---------------- claude.ai DOM (verified Aug 2026) --------------------- */
+  /* ---------------- claude.ai DOM (verified Oct 2026) --------------------- */
   // composer: div.ProseMirror.tiptap[contenteditable][aria-label="Write your prompt to Claude"]
   const SELECTORS = [
     'div[contenteditable="true"].ProseMirror',
@@ -51,7 +51,13 @@
     'div[contenteditable="true"][aria-label]',
     'div[contenteditable="true"]'
   ];
-  const RESPONSE_SEL = '.font-claude-response';   // assistant reply body
+  /* assistant reply body. Oct 2026: claude.ai dropped .font-claude-response
+     for some users; the body is now .standard-markdown inside the streaming
+     row. Both stay (the change rolls out gradually), and since the old body
+     may hold the new one, readers that sum or list blocks keep only the
+     outermost match (outerReplies). */
+  const RESPONSE_SEL = '.font-claude-response, [data-is-streaming] .standard-markdown';
+  const outerReplies = els => [...els].filter(el => !(el.parentElement && el.parentElement.closest(RESPONSE_SEL)));
   const STREAM_SEL = '[data-is-streaming]';      // wraps reply; "true" -> "false" when done
   const USER_MSG_SEL = '[data-testid="user-message"]';
   const ROW_SEL = '[class*="group/message-row"]'; // per-turn boundary
@@ -489,8 +495,8 @@
   function threadTokens() {
     let chars = 0;
     const blocks = [];
-    for (const sel of [USER_MSG_SEL, RESPONSE_SEL]) {
-      for (const el of document.querySelectorAll(sel)) { chars += (el.textContent || '').length; blocks.push(el); }
+    for (const el of [...document.querySelectorAll(USER_MSG_SEL), ...outerReplies(document.querySelectorAll(RESPONSE_SEL))]) {
+      chars += (el.textContent || '').length; blocks.push(el);
     }
     let scale = 1, rendered = 0, total = 0;
     if (blocks.length) {
@@ -1769,7 +1775,7 @@
      row anchor holds every response block of this turn, so a list broken by
      a code block is still seen whole. */
   function qcShapeOf(anchor) {
-    const blocks = anchor ? [...anchor.querySelectorAll(RESPONSE_SEL)] : [];
+    const blocks = anchor ? outerReplies(anchor.querySelectorAll(RESPONSE_SEL)) : [];
     if (!blocks.length && anchor && anchor.matches && anchor.matches(RESPONSE_SEL)) blocks.push(anchor);
     const lists = [];
     let code = false;

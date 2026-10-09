@@ -1911,8 +1911,19 @@ const TURNS = [
     for (const k of kids) { if (typeof k === 'string') { n.text = (n.text || '') + k; } else { k.parentElement = n; n.children.push(k); } }
     return n;
   };
-  const is = (n, sel) => sel.split(',').map(s => s.trim()).some(s => s.startsWith('.')
-    ? (n.attrs.class || '').split(/\s+/).includes(s.slice(1)) : n.tagName === s.toUpperCase());
+  // simple selectors (.class, [attr], tag), comma lists and the descendant combinator
+  const one = (n, s) => s.startsWith('.') ? (n.attrs.class || '').split(/\s+/).includes(s.slice(1))
+    : s.startsWith('[') ? s.slice(1, -1) in n.attrs : n.tagName === s.toUpperCase();
+  const is = (n, sel) => sel.split(',').map(s => s.trim().split(/\s+/)).some(parts => {
+    if (!one(n, parts[parts.length - 1])) return false;
+    let a = n.parentElement;
+    for (let i = parts.length - 2; i >= 0; i--) {
+      while (a && !one(a, parts[i])) a = a.parentElement;
+      if (!a) return false;
+      a = a.parentElement;
+    }
+    return true;
+  });
   const proto = {
     get textContent() { return (this.text || '') + this.children.map(k => k.textContent).join(' '); },
     getAttribute(a) { return a in this.attrs ? this.attrs[a] : null; },
@@ -1922,7 +1933,11 @@ const TURNS = [
     querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
   };
   const dom = (tag, attrs, ...kids) => { const n = mk(tag, attrs, ...kids); Object.setPrototypeOf(n, proto); return n; };
-  const qcShapeOf = new Function('RESPONSE_SEL', 'qcSequence', 'qcEndsWithQuestion', shapeSrc + '\nreturn qcShapeOf;')('.font-claude-response', Q.qcSequence, Q.qcEndsWithQuestion);
+  const RSEL = (c.match(/const RESPONSE_SEL = '([^']+)'/) || [])[1];
+  const outerSrc = (c.match(/const outerReplies = [^\n]+/) || [''])[0];
+  t('the reply selector reads both the old and the Oct 2026 body', RSEL === '.font-claude-response, [data-is-streaming] .standard-markdown' && outerSrc.length > 0);
+  const outerReplies = new Function('RESPONSE_SEL', outerSrc + '\nreturn outerReplies;')(RSEL);
+  const qcShapeOf = new Function('RESPONSE_SEL', 'outerReplies', 'qcSequence', 'qcEndsWithQuestion', shapeSrc + '\nreturn qcShapeOf;')(RSEL, outerReplies, Q.qcSequence, Q.qcEndsWithQuestion);
   const row = dom('div', {},
     dom('div', { class: 'font-claude-response' },
       dom('p', {}, 'Do this:'),
@@ -1937,6 +1952,18 @@ const TURNS = [
   const plainRow = dom('div', {}, dom('div', { class: 'font-claude-response' }, dom('p', {}, 'Paris is the capital of France.')));
   const sh2 = qcShapeOf(plainRow);
   t('qcShapeOf: plain prose reads as nothing to point at', sh2.list === null && !sh2.code && !sh2.question);
+  // Oct 2026 claude.ai: no .font-claude-response, the body is .standard-markdown in the streaming row
+  const newRow = dom('div', { 'data-is-streaming': 'false' }, dom('div', { class: 'prose' },
+    dom('div', { class: 'standard-markdown' },
+      dom('ol', {}, dom('li', {}, 'Open Settings'), dom('li', {}, 'Go to Devices')),
+      dom('p', {}, 'Did that work?'))));
+  const sh3 = qcShapeOf(newRow);
+  t('qcShapeOf: the Oct 2026 reply body is read', JSON.stringify(sh3.list) === JSON.stringify(['Open Settings', 'Go to Devices']) && sh3.question === true, JSON.stringify(sh3));
+  // the old body holding the new one is one block, not two
+  const bothRow = dom('div', { 'data-is-streaming': 'false' }, dom('div', { class: 'font-claude-response' },
+    dom('div', { class: 'standard-markdown' }, dom('p', {}, 'Hi'))));
+  t('outerReplies keeps the outermost body when both match', outerReplies(bothRow.querySelectorAll(RSEL)).length === 1 && bothRow.querySelectorAll(RSEL).length === 2);
+  t('a .standard-markdown outside a streaming row is not a reply', dom('div', {}, dom('div', { class: 'standard-markdown' }, 'x')).querySelectorAll(RSEL).length === 0);
 
   /* The card in the page. */
   const trig = (c.match(/function renderTrigger\(anchor, ctx\) \{[\s\S]*?\n  \}\r?\n/) || [''])[0];
