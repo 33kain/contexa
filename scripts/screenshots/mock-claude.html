@@ -6,7 +6,8 @@
   content.js depends on, and nothing else:
 
     .ProseMirror[contenteditable]   the composer            (SELECTORS)
-    .font-claude-response           the reply body          (RESPONSE_SEL)
+    .font-claude-response           the reply body          (RESPONSE_SEL; the last reply
+                                    uses the Oct 2026 form, .standard-markdown in the streaming row)
     [data-is-streaming]             wraps the reply         (STREAM_SEL)
     [data-testid="user-message"]    the user's turn         (USER_MSG_SEL)
     [class*="group/message-row"]    the per-turn boundary   (ROW_SEL)
@@ -90,7 +91,7 @@
     border-radius:14px;padding:13px 18px;max-width:78%;font-size:15.5px;
   }
 
-  .font-claude-response{font-size:15.5px;line-height:1.72;color:var(--ink)}
+  .font-claude-response,.standard-markdown{font-size:15.5px;line-height:1.72;color:var(--ink)}
   .font-claude-response p{margin:0 0 15px}
   .font-claude-response p:last-child{margin-bottom:0}
   .font-claude-response strong{font-weight:650;color:var(--ink)}
@@ -187,7 +188,7 @@
         <!-- Starts "true"; capture.mjs flips it to "false" the way a finished
              stream does, so the real completion path runs. -->
         <div data-is-streaming="true">
-          <div class="font-claude-response" id="reply"></div>
+          <div class="prose"><div class="standard-markdown" id="reply"></div></div>
         </div>
       </div>
 
