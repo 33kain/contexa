@@ -108,3 +108,15 @@ Every user gets the same messages; there is no skill-level setting.
 1. **Should v1 include the `/new` chip?** Recommended: yes. It is the pitch's first sentence, and without it Claude's first reply can already be code.
 2. **Should the card open on WebPowers when building is detected?** Recommended: yes. That is the automatic trigger, and a wrong guess costs one tap.
 3. **What ships together?** Recommended: WebPowers v1, the questions card and the rename ship as one release. None of them has shipped yet, and the new name only makes sense with the feature.
+
+## Store fields for the release (draft, 2026-12-04)
+
+These go into `extension/manifest.json` in the release that renames the product. Store fields are a version bump (`release` skill).
+
+| Field | Draft | Length |
+|---|---|---|
+| `name` | `WebPowers for Claude - Spec, plan, build` | 40 of 45 |
+| `description` | `Building with Claude? Spec first, then a plan, then test-first tasks, one click each. Stuck on a reply? Tap the C. You send it.` | 127 of 132 |
+
+- **Scope.** Both fields promise only what "What this does not do" leaves standing. There are no subagents and no unattended work, and every step takes a click and a send.
+- **The fork.** It is not mentioned, because its future under WebPowers is open. If it stays in the release, the listing body can carry it.
