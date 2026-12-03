@@ -25,7 +25,8 @@ In four steps: when Claude sees you are building something, it asks what you rea
 
 **This is direction, not code.** Every section below describes what exists today.
 
-- **Nothing in the repo does this yet.** The store ships CONTEXA 0.9.99 (a row of moves plus "Same session, new chat"). This branch (`claude/questions-card`) replaces the moves with a no-model questions card. Whether WebPowers is delivered by the extension, by claude.ai skills, or by both is not decided.
+- **Nothing in the repo does this yet.** The store ships CONTEXA 0.9.99 (a row of moves plus "Same session, new chat"). This branch (`claude/questions-card`) replaces the moves with a no-model questions card.
+- **Delivery: through the extension** (owner, 2026-12-03). WebPowers is this Chrome extension on claude.ai, not a set of claude.ai Skills. Where the pitch says "the skills trigger automatically", the extension does the triggering. It still sends nothing until the user clicks.
 - **The pitch promises what claude.ai web chat cannot do today:** subagents and hours of autonomous work. Until a mechanism exists, neither goes into store copy, the site or the README. "Never fake output" applies to copy as well.
 - **Open conflicts, for the owner to settle.** Do not delete a recorded decision to make the pitch fit:
   - The audience decision says beginners and intermediate users, not developers. Spec → plan → TDD is a developer workflow.
