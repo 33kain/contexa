@@ -109,11 +109,11 @@ Every user gets the same messages; there is no skill-level setting.
 2. **Should the card open on WebPowers when building is detected?** Recommended: yes. That is the automatic trigger, and a wrong guess costs one tap.
 3. **What ships together?** Recommended: WebPowers v1, the questions card and the rename ship as one release. None of them has shipped yet, and the new name only makes sense with the feature.
 
-## Store fields for the release (draft, 2026-12-04)
+## Store fields for the release (approved by the owner, 2026-12-04)
 
 These go into `extension/manifest.json` in the release that renames the product. Store fields are a version bump (`release` skill).
 
-| Field | Draft | Length |
+| Field | Text | Length |
 |---|---|---|
 | `name` | `WebPowers for Claude - Spec, plan, build` | 40 of 45 |
 | `description` | `Building with Claude? Spec first, then a plan, then test-first tasks, one click each. Stuck on a reply? Tap the C. You send it.` | 127 of 132 |
