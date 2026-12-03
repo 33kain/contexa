@@ -28,10 +28,9 @@ In four steps: when Claude sees you are building something, it asks what you rea
 - **Nothing in the repo does this yet.** The store ships CONTEXA 0.9.99 (a row of moves plus "Same session, new chat"). This branch (`claude/questions-card`) replaces the moves with a no-model questions card.
 - **Delivery: through the extension** (owner, 2026-12-03). WebPowers is this Chrome extension on claude.ai, not a set of claude.ai Skills. Where the pitch says "the skills trigger automatically", the extension does the triggering. It still sends nothing until the user clicks.
 - **The pitch promises what claude.ai web chat cannot do today:** subagents and hours of autonomous work. Until a mechanism exists, neither goes into store copy, the site or the README. "Never fake output" applies to copy as well.
-- **Open conflicts, for the owner to settle.** Do not delete a recorded decision to make the pitch fit:
-  - The audience decision says beginners and intermediate users, not developers. Spec → plan → TDD is a developer workflow.
-  - "Clicking is the only input" rules out a typed spec conversation.
-  - The fate of the questions card, the fork and the worker under WebPowers is undecided.
+- **Audience** (owner, 2026-12-03): beginners first, and the product also counts on them getting a bit better. Experienced people who need help going deeper are in the audience too. This replaces the "not senior developers" line in `CONTEXA-0.9.27-capability-moves.md`.
+- **Shape** (the owner agreed to the direction on 2026-12-03): the mascot recognises that the user is building something and offers the WebPowers steps as buttons. Each click writes a ready message into the composer, and the user sends it. The extension keeps "clicking is the only input"; the user still answers Claude in claude.ai's own composer. The questions card is the base. The details are a proposal in `docs/webpowers-spec.md`, awaiting sign-off; no code before it.
+- **Still open:** what happens to the fork and the worker under WebPowers.
 - **The text is internal.** It follows the obra/superpowers README almost word for word. Public copy gets its own wording.
 - **The rename ships as one release, not a search-and-replace.** Until that release, CONTEXA stays in:
   - `extension/manifest.json`: `name` (`CONTEXA for Claude - Save tokens`) and `description`. These are store fields, so changing them is a version bump (`release` skill).
@@ -218,7 +217,7 @@ These come from the "Design notes" in `README.md` and are deliberate, not oversi
 
 Three documents in `docs/archive/desktop-project/` are still live despite the folder:
 - `claude_CONTEXA-pattern-file.md`: read Part Two before editing `MOVES_SYSTEM`, and Part Three before trusting a console number.
-- `CONTEXA-0.9.27-capability-moves.md` holds the audience decision: beginners and intermediate users, not senior developers.
+- `CONTEXA-0.9.27-capability-moves.md` holds the original audience decision. Its "not senior developers" line was replaced on 2026-12-03 (see the top).
 - `CONTEXA-monetization-split.md`: any paid tier sells state, not inference. A pasted API key defeats any tier whose benefit is more calls or better prompt text.
 
 Everything else under an `archive/` folder is finished work: history, not a to-do list.
@@ -238,7 +237,7 @@ scripts/              hand-run tooling (scripts/README.md)
   gsc/                weekly Search Console report -> seo/reports/ (seo/ is local and untracked)
   archive/            one-off scripts from closed investigations
 .claude/skills/       release, edit-prompt, parity-fix, selector-check, screenshots, steward
-docs/                 history-mining-audit.md, token-savings-thesis.md; docs/archive/ is provenance
+docs/                 webpowers-spec.md (proposal), history-mining-audit.md, token-savings-thesis.md; docs/archive/ is provenance
 ab-results/real/      tokenbrake brake-1 session reports (2026-09-06 to 2026-09-10)
 ```
 
