@@ -9,11 +9,16 @@
  * with touch where the user writes Serbian without diacritics. It asserts the
  * doors, the step row, the composed message in the composer, the confirm line
  * and the selection quote, and writes screenshots to build-ready/questions-check/.
+ * Two more runs cover WebPowers (docs/webpowers-spec.md): a user building a
+ * site gets the "Building something?" bubble, the WebPowers tab and a task
+ * message; an empty chat, at /new on load and after an in-app "New chat",
+ * gets the spec chip.
  * Verification only; nothing here is a listing frame.
  *
  * Needs Playwright with Chromium (npm i playwright && npx playwright install
  * chromium, anywhere on the resolution path) and openssl. Extensions need a
- * headed browser: on Linux run it under Xvfb.
+ * headed browser: on Linux run it under Xvfb. CX_CHROME=<path to chrome.exe>
+ * uses a Chromium that Playwright did not download for this version.
  */
 import { createServer } from 'node:https';
 import { execFileSync } from 'node:child_process';
@@ -43,8 +48,12 @@ const dir = mkdtempSync(join(tmpdir(), 'qc-'));
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', join(dir, 'k.pem'), '-out', join(dir, 'c.pem'),
   '-days', '2', '-subj', '/CN=claude.ai', '-addext', 'subjectAltName=DNS:claude.ai'], { stdio: 'pipe' });
 const page0 = readFileSync(MOCK, 'utf8');
+/* An empty chat: the same mock with every turn and reply taken out before
+   the content script runs (it runs at document_idle, after this). */
+const EMPTY = `<script>for (const e of document.querySelectorAll('[data-testid="user-message"], .font-claude-response, [data-is-streaming]')) e.remove();</script>`;
+const pageNew = page0.replace('</body>', EMPTY + '</body>');
 const server = createServer({ key: readFileSync(join(dir, 'k.pem')), cert: readFileSync(join(dir, 'c.pem')) }, (req, res) => {
-  res.writeHead(200, { 'content-type': 'text/html' }); res.end(page0);
+  res.writeHead(200, { 'content-type': 'text/html' }); res.end(/^\/new\/?(\?|$)/.test(req.url) ? pageNew : page0);
 });
 await new Promise(r => server.listen(PORT, r));
 
@@ -59,7 +68,7 @@ const ok = (name, cond, extra) => { console.log((cond ? '  ok   ' : '  FAIL ') +
 async function run(label, { mobile, serbian }) {
   const profile = join(dir, 'p-' + label);
   const ctx = await chromium.launchPersistentContext(profile, {
-    headless: false,
+    headless: false, executablePath: process.env.CX_CHROME || undefined,
     viewport: mobile ? { width: 390, height: 800 } : { width: 1280, height: 800 },
     hasTouch: !!mobile, isMobile: !!mobile, deviceScaleFactor: mobile ? 2 : 1,
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`,
@@ -88,8 +97,10 @@ async function run(label, { mobile, serbian }) {
   await page.screenshot({ path: join(OUT, label + '-2-doors.png') });
   const doors = await page.locator('.qc-opt').allTextContents();
   ok(label + ': five doors, the fifth because the reply ends with a question', doors.length === 5, JSON.stringify(doors));
-  const title = await page.locator('.qc-q').textContent();
-  ok(label + ': title', serbian ? title === 'Sta mi sad treba?' : title === 'What do I need now?', title);
+  const tabs = await page.locator('.qc-tab').allTextContents();
+  const pressed = await page.locator('.qc-tab[aria-pressed="true"]').textContent();
+  ok(label + ': two tabs, the doors first for a user who is not building',
+    JSON.stringify(tabs) === (serbian ? '["Sta sad?","WebPowers"]' : '["What now?","WebPowers"]') && pressed === tabs[0], JSON.stringify(tabs) + ' pressed=' + pressed);
 
   const tapText = async t => { const l = page.locator('.qc-opt', { hasText: t }).first(); if (mobile) await l.tap(); else await l.click(); await page.waitForTimeout(250); };
   await tapText(serbian ? 'Ne radi mi' : 'It didn’t work');
@@ -137,9 +148,125 @@ async function run(label, { mobile, serbian }) {
   await ctx.close();
 }
 
+const launch = (label, mobile) => chromium.launchPersistentContext(join(dir, 'p-' + label), {
+  headless: false, executablePath: process.env.CX_CHROME || undefined,
+  viewport: mobile ? { width: 390, height: 800 } : { width: 1280, height: 800 },
+  hasTouch: !!mobile, isMobile: !!mobile, deviceScaleFactor: mobile ? 2 : 1,
+  args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`,
+    `--host-resolver-rules=MAP claude.ai 127.0.0.1:${PORT}`, '--ignore-certificate-errors', '--lang=en-US'],
+});
+const watch = page => {
+  const logs = [];
+  page.on('console', m => { if (/CONTEXA/.test(m.text())) logs.push(m.text()); });
+  page.on('pageerror', e => logs.push('PAGEERROR ' + e.message));
+  return logs;
+};
+
+const PLAN = `<p>Here is the plan:</p>
+<ol><li>Create the page skeleton with a header and a footer</li><li>Add the opening hours section</li><li>Add the contact form</li></ol>
+<pre><code>&lt;!DOCTYPE html&gt;</code></pre>
+<p>Tell me when you want to start.</p>`;
+
+/* WebPowers in a chat: a user building something. */
+async function runWp() {
+  const label = 'wp-desktop-en';
+  const ctx = await launch(label, false);
+  const page = await ctx.newPage();
+  const logs = watch(page);
+  await page.goto('https://claude.ai/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => window.__mock.appendShort(['I want to build a small website for my bakery', 'It should show opening hours and a contact form', 'ok, write the plan']));
+  await page.evaluate(h => window.__mock.streamReply(h), PLAN);
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.__mock.finishStream());
+  const mascot = page.locator('.ctxa-mas');
+  await mascot.waitFor({ timeout: 15000 });
+  await page.evaluate(() => window.__mock.bottom());
+  await page.waitForTimeout(700);
+  ok(label + ': the bubble asks "Building something?"', (await mascot.getAttribute('aria-label')) === 'Building something?');
+  await mascot.click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(OUT, label + '-1-tab.png') });
+  const pressed = await page.locator('.qc-tab[aria-pressed="true"]').textContent();
+  const doors = await page.locator('.qc-opt').allTextContents();
+  ok(label + ': the card opens on WebPowers with Spec / Plan / Task / Review',
+    pressed === 'WebPowers' && JSON.stringify(doors) === '["Spec","Plan","Task","Review"]', pressed + ' ' + JSON.stringify(doors));
+  await page.locator('.qc-opt', { hasText: 'Task' }).first().click();
+  await page.waitForTimeout(250);
+  const ref = await page.locator('.qc-ref span').first().textContent();
+  const nums = await page.locator('.qc-num').allTextContents();
+  ok(label + ': "Which task?" offers All + 3 tasks', ref === 'Which task?' && nums.length === 4, ref + ' ' + JSON.stringify(nums));
+  const leaves = await page.locator('.qc-opt').allTextContents();
+  ok(label + ': a reply with code offers the test result', leaves.includes('Here is the test result'), JSON.stringify(leaves));
+  await page.locator('.qc-num', { hasText: '2' }).click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: join(OUT, label + '-2-task.png') });
+  await page.locator('.qc-opt', { hasText: 'Start the task' }).click();
+  await page.waitForTimeout(250);
+  const text = await page.evaluate(() => document.getElementById('composer').innerText);
+  console.log('    composer:\n      ' + text.split('\n').join('\n      '));
+  ok(label + ': the task message landed, test first', /^Task 2 of the plan \(“Add the opening hours section”\):\nLet’s do this task, and only this one\. Write the test first/.test(text), text.slice(0, 120));
+  await page.screenshot({ path: join(OUT, label + '-3-done.png') });
+  // The other tab is one tap away.
+  await page.evaluate(() => { document.getElementById('composer').innerHTML = ''; });
+  await page.locator('.ctxa-mas').click();
+  await page.waitForTimeout(250);
+  await page.locator('.qc-tab', { hasText: 'What now?' }).click();
+  await page.waitForTimeout(200);
+  const qcDoors = await page.locator('.qc-opt').allTextContents();
+  ok(label + ': the doors are one tap away', qcDoors.length === 4 && qcDoors[0] === 'I don’t get it', JSON.stringify(qcDoors));
+  ok(label + ': no page errors', !logs.some(l => /PAGEERROR/.test(l)), logs.filter(l => /PAGEERROR/.test(l)).join(' | '));
+  await ctx.close();
+}
+
+/* WebPowers on an empty chat: at /new on load, and after an in-app "New chat". */
+async function runNew() {
+  const label = 'wp-new-en';
+  const ctx = await launch(label, false);
+  const page = await ctx.newPage();
+  const logs = watch(page);
+  await page.goto('https://claude.ai/new', { waitUntil: 'domcontentloaded' });
+  const chip = page.locator('.wp-new .qc-opt');
+  await chip.waitFor({ timeout: 15000 }).catch(() => {});
+  ok(label + ': an empty /new offers the spec chip', (await chip.count()) === 1 && (await chip.textContent()) === 'Building something? Spec first');
+  await page.screenshot({ path: join(OUT, label + '-1-chip.png') });
+  await chip.click();
+  await page.waitForTimeout(250);
+  const text = await page.evaluate(() => document.getElementById('composer').innerText);
+  ok(label + ': the ask landed with the idea slot last',
+    /^I want to build something\. Before you write any code/.test(text) && /\n\s*My idea:\n<describe it in a sentence or two>$/.test(text.trim()), text.slice(-80));
+  await page.waitForTimeout(1200);
+  const note = await page.locator('.wp-new .qc-done').textContent().catch(() => '');
+  ok(label + ': the confirm line stays after the chip wrote into the composer', /<…>/.test(note), note);
+  await page.screenshot({ path: join(OUT, label + '-2-done.png') });
+  // Typing your own words takes the chip away.
+  await page.goto('https://claude.ai/new', { waitUntil: 'domcontentloaded' });
+  await chip.waitFor({ timeout: 15000 }).catch(() => {});
+  await page.evaluate(() => { const c = document.getElementById('composer'); c.textContent = 'my own words'; c.dispatchEvent(new InputEvent('input', { bubbles: true })); });
+  await page.waitForTimeout(1500);
+  ok(label + ': text the chip did not write takes the chip away', (await page.locator('.wp-new').count()) === 0);
+  // An in-app "New chat" from a conversation: an SPA path change, not a load.
+  await page.goto('https://claude.ai/chat/00000000-0000-4000-8000-000000000000', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+  ok(label + ': no chip inside an existing conversation', (await page.locator('.wp-new').count()) === 0);
+  await page.evaluate(() => {
+    for (const e of document.querySelectorAll('[data-testid="user-message"], .font-claude-response, [data-is-streaming]')) e.remove();
+    document.getElementById('composer').innerHTML = '';
+    history.pushState({}, '', '/new');
+  });
+  await chip.waitFor({ timeout: 5000 }).catch(() => {});
+  ok(label + ': an in-app "New chat" offers the chip too', (await chip.count()) === 1);
+  await page.screenshot({ path: join(OUT, label + '-3-spa.png') });
+  ok(label + ': no page errors', !logs.some(l => /PAGEERROR/.test(l)), logs.filter(l => /PAGEERROR/.test(l)).join(' | '));
+  console.log('    logs: ' + logs.filter(l => /webpowers/.test(l)).join('\n          '));
+  await ctx.close();
+}
+
 try {
   await run('desktop-en', { mobile: false, serbian: false });
   await run('phone-sr', { mobile: true, serbian: true });
+  await runWp();
+  await runNew();
 } finally { server.close(); }
 console.log(failures ? `\n${failures} FAILED` : '\nall browser checks passed');
 process.exit(failures ? 1 : 0);

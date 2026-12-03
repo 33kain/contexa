@@ -23,13 +23,16 @@ Guidance for Claude Code in this repository.
 
 In four steps: when Claude sees you are building something, it asks what you really want before writing code; it shows the spec in chunks short enough to read; once you sign off, it writes a plan a context-free junior could follow (red/green TDD, YAGNI, DRY); on "go" it works through the plan task by task and reviews each step. The skills trigger by themselves.
 
-**This is direction, not code.** Every section below describes what exists today.
+**Status.** The sections below describe what exists today.
 
-- **Nothing in the repo does this yet.** The store ships CONTEXA 0.9.99 (a row of moves plus "Same session, new chat"). This branch (`claude/questions-card`) replaces the moves with a no-model questions card.
+- **WebPowers v1 is built on this branch** (`claude/questions-card`), as a field build that has not been released. It sits on top of the no-model questions card, which replaces the moves; see "The extension today". The store still ships CONTEXA 0.9.99 (a row of moves plus "Same session, new chat").
 - **Delivery: through the extension** (owner, 2026-12-03). WebPowers is this Chrome extension on claude.ai, not a set of claude.ai Skills. Where the pitch says "the skills trigger automatically", the extension does the triggering. It still sends nothing until the user clicks.
 - **The pitch promises what claude.ai web chat cannot do today:** subagents and hours of autonomous work. Until a mechanism exists, neither goes into store copy, the site or the README. "Never fake output" applies to copy as well.
 - **Audience** (owner, 2026-12-03): beginners first, and the product also counts on them getting a bit better. Experienced people who need help going deeper are in the audience too. This replaces the "not senior developers" line in `CONTEXA-0.9.27-capability-moves.md`.
-- **Shape** (the owner agreed to the direction on 2026-12-03): the mascot recognises that the user is building something and offers the WebPowers steps as buttons. Each click writes a ready message into the composer, and the user sends it. The extension keeps "clicking is the only input"; the user still answers Claude in claude.ai's own composer. The questions card is the base. The details are a proposal in `docs/webpowers-spec.md`, awaiting sign-off; no code before it.
+- **Shape** (the owner agreed to the direction on 2026-12-03): the mascot recognises that the user is building something and offers the WebPowers steps as buttons. Each click writes a ready message into the composer, and the user sends it. The extension keeps "clicking is the only input"; the user still answers Claude in claude.ai's own composer. The questions card is the base. `docs/webpowers-spec.md` holds the details; the owner approved it on 2026-12-03, with all three open questions answered yes:
+  - the `/new` chip ships in v1;
+  - the card opens on WebPowers when building is detected;
+  - WebPowers, the questions card and the rename ship as one release.
 - **Still open:** what happens to the fork and the worker under WebPowers.
 - **The text is internal.** It follows the obra/superpowers README almost word for word. Public copy gets its own wording.
 - **The rename ships as one release, not a search-and-replace.** Until that release, CONTEXA stays in:
@@ -155,6 +158,26 @@ The output gates (`cleanTurns`, `cleanMoves`, `groundMoves`, `enforceAction`, `e
   - Nothing is stored, and nothing leaves the page.
 - **Tests.** Everything between `const QC_HEAD_MAX` and `/* end of the questions-card pure block */` is pure code, and `extension/test.mjs` tests it path by path. `scripts/screenshots/questions-check.mjs` walks the real card in Chromium (desktop in English, phone in Serbian).
 - **Still in the code.** `askNow`, `MOVES_SYSTEM` and `/v1/next-steps` stay, unreachable from the UI, until 0.9.99 installs are retired. The store fields, listing, privacy policy, site and shipped README still describe the moves; they change with the release that ships the card.
+
+**WebPowers** (`docs/webpowers-spec.md`). It adds a second tab and an empty-chat chip to the questions card, with the same rules: no model call, nothing stored, nothing sent.
+- **Tabs.** The card's top screen carries two tabs: "Šta sad?" (the doors above) and "WebPowers".
+- **WebPowers doors.** The WebPowers tab has four doors: Spec, Plan, Task and Review.
+  - Their leaves live in `QC_LEAVES` under `s.`, `p.`, `k.` and `r.`.
+  - The Task door's ref row reads "Which task?" and leads the message with "Task N of the plan (“…”)".
+  - The test-result and task-review leaves need code in the reply.
+  - "We're going in circles" appears after two Task inserts in the same chat, counted under `'wp:' + path` in `qcCircles`.
+- **Detection.** `wpBuilding` decides whether the user is building something:
+  - It matches a word list against the user's last three turns.
+  - A named thing (app, sajt, skripta…) counts on its own.
+  - A build verb counts only when the reply holds code.
+  - Code alone never counts, because the code reply is where "It didn't work" lives.
+- **What detection switches.** When `wpBuilding` says yes, the bubble reads "Building something?" and the card opens on the WebPowers tab.
+- **Empty chat.** `wpOfferNew` puts one chip, "Building something? Spec first", above an empty `/new` composer.
+  - It runs after the landing has found no staged brief (a brief wins the page).
+  - It also runs on an in-app "New chat", which is an SPA path change that `tick()` watches.
+  - The chip writes `s.new`, the spec-first ask with the idea as its slot.
+  - `wpTendNew` removes it once the composer holds text the chip did not write, the path leaves `/new`, or a message appears.
+- **Tests.** The WebPowers templates, doors and word list sit inside the pure block. `extension/test.mjs` and `scripts/screenshots/questions-check.mjs` cover them; the browser check also runs the `wp-desktop-en` and `wp-new-en` passes.
 
 **Session read.** `captureTurns()` runs at click time and reads every `[data-testid="user-message"]` on the page.
 - `fitTurns()` holds the drop policy:

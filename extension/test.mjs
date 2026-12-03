@@ -1800,15 +1800,15 @@ const TURNS = [
   const c = readFileSync('./content.js', 'utf8');
   const blk = (c.match(/  const QC_HEAD_MAX[\s\S]*?\/\* end of the questions-card pure block \*\//) || [''])[0];
   t('questions card: the pure block is found', blk.length > 1000);
-  const Q = new Function(blk + '\nreturn { qcLang, qcPlain, qcStrip, qcHead, qcQuote, qcEndsWithQuestion, qcSequence, QC_UI, QC_DOORS, QC_LEAVES, qcLeaves, qcDoors, qcCompose, QC_OTHER_LANG };')();
+  const Q = new Function(blk + '\nreturn { qcLang, qcPlain, qcStrip, qcHead, qcQuote, qcEndsWithQuestion, qcSequence, QC_UI, QC_DOORS, QC_LEAVES, qcLeaves, qcDoors, qcCompose, QC_OTHER_LANG, WP_UI, WP_DOORS, wpBuilding, qcDoor };')();
   t('the pure block touches no DOM, no chrome.*, no network',
     !/document\.|window\.|chrome\.|fetch\(|sendMessage|innerHTML/.test(blk));
 
   /* Every leaf a door can reach exists, in both languages, with a label in both. */
   const reach = new Set();
   const walk = id => { reach.add(id); const l = Q.QC_LEAVES[id]; if (l && l.next) l.next.leaves.forEach(walk); };
-  for (const d of Q.QC_DOORS) [...d.leaves, ...(d.codeLeaves || [])].forEach(walk);
-  walk('w.circle');
+  for (const d of [...Q.QC_DOORS, ...Q.WP_DOORS]) [...d.leaves, ...(d.codeLeaves || [])].forEach(walk);
+  walk('w.circle'); walk('r.circle'); walk('s.new');
   const missing = [...reach].filter(id => !Q.QC_LEAVES[id]);
   t('questions card: every reachable leaf exists', !missing.length, missing.join(','));
   const orphans = Object.keys(Q.QC_LEAVES).filter(id => !reach.has(id));
@@ -1818,11 +1818,13 @@ const TURNS = [
     terminal.every(id => Q.QC_LEAVES[id].en && Q.QC_LEAVES[id].sr && Q.QC_LEAVES[id].en.whole && Q.QC_LEAVES[id].sr.whole));
   t('questions card: a part form exists in one language only if it exists in both',
     terminal.every(id => !!Q.QC_LEAVES[id].en.part === !!Q.QC_LEAVES[id].sr.part));
-  const labels = [...Q.QC_DOORS.map(d => d.label), ...[...reach].map(id => Q.QC_LEAVES[id].label)];
+  const labels = [...Q.QC_DOORS.map(d => d.label), ...Q.WP_DOORS.map(d => d.label), ...[...reach].map(id => Q.QC_LEAVES[id].label)];
   t('questions card: every label exists in both languages and fits a button (<= 32 chars)',
     labels.every(l => l && l.en && l.sr && l.en.length <= 32 && l.sr.length <= 32));
   t('questions card: at most five options on any screen',
-    Q.QC_DOORS.length <= 5 && Q.QC_DOORS.every(d => d.leaves.length <= 5 && (!d.codeLeaves || d.codeLeaves.length <= 5))
+    Q.QC_DOORS.length <= 5 && Q.WP_DOORS.length <= 5
+      && [...Q.QC_DOORS, ...Q.WP_DOORS].every(d => d.leaves.length <= 5 && (!d.codeLeaves || d.codeLeaves.length <= 5))
+      && ['w', 'review'].every(id => Q.qcLeaves(id, { code: true, list: ['a', 'b'] }, 2).length <= 5 && Q.qcLeaves(id, { code: true, list: null }, 2).length <= 5)
       && [...reach].every(id => !Q.QC_LEAVES[id].next || Q.QC_LEAVES[id].next.leaves.length <= 5));
 
   /* Every message, every variant. */
@@ -1830,7 +1832,8 @@ const TURNS = [
   const variants = [
     ['whole', {}], ['step', { ref: heads }], ['part', { ref: { kind: 'part', n: 2, head: 'Podesi PATH promenljivu' } }],
     ['sel', { ref: { kind: 'sel', text: 'Složena kamata znači da zarađuješ kamatu i na već zarađenu kamatu.' } }],
-    ['plain', { plain: true, ref: heads }]
+    ['plain', { plain: true, ref: heads }],
+    ['task', { ref: { kind: 'task', n: 2, head: 'Dodaj formu za prijavu' } }]
   ];
   const all = [];
   for (const id of terminal) for (const lang of ['en', 'sr', 'other']) for (const [v, opt] of variants) {
@@ -1844,7 +1847,7 @@ const TURNS = [
     slotLast.slice(0, 3).map(x => x.id + '/' + x.lang).join('; '));
   t('questions card: at most one slot per message', all.every(x => (x.msg.match(/<[^>]+>/g) || []).length <= 1));
   const srText = JSON.stringify(Object.values(Q.QC_LEAVES).map(l => [l.label && l.label.sr, l.sr, l.slot && l.slot.sr, l.next && l.next.q.sr, l.wordLabel && l.wordLabel.sr]))
-    + JSON.stringify(Q.QC_DOORS.map(d => [d.label.sr, d.q.sr])) + JSON.stringify(Q.QC_UI.sr);
+    + JSON.stringify([...Q.QC_DOORS, ...Q.WP_DOORS].map(d => [d.label.sr, d.q.sr])) + JSON.stringify(Q.QC_UI.sr) + JSON.stringify(Q.WP_UI.sr);
   t('questions card: Serbian is gender-neutral for the user and for Claude',
     !/\b(tražio|tražila|mislio|mislila|rekao|rekla|uradio|uradila|opisao|opisala|predložio|predložila|probao|probala|siguran|sigurna|kritičan|kritična|spreman|spremna)\b/i.test(srText));
   t('questions card: no message describes the user (beginner, my English, I am new)',
@@ -1965,6 +1968,44 @@ const TURNS = [
   t('outerReplies keeps the outermost body when both match', outerReplies(bothRow.querySelectorAll(RSEL)).length === 1 && bothRow.querySelectorAll(RSEL).length === 2);
   t('a .standard-markdown outside a streaming row is not a reply', dom('div', {}, dom('div', { class: 'standard-markdown' }, 'x')).querySelectorAll(RSEL).length === 0);
 
+  /* WebPowers: the second tab (docs/webpowers-spec.md). */
+  t('WebPowers: four fixed doors, Spec / Plan / Task / Review',
+    JSON.stringify(Q.WP_DOORS.map(d => d.id)) === '["spec","plan","task","review"]' && Q.qcDoor('task') && Q.qcDoor('u') && !Q.qcDoor('zz'));
+  t('WebPowers: a picked task leads with its number and Claude\'s own words',
+    Q.qcCompose('k.start', 'sr', { ref: { kind: 'task', n: 3, head: 'Dodaj formu za prijavu' } })
+      .startsWith('Zadatak 3 iz plana („Dodaj formu za prijavu“):\nHajde da uradimo ovaj zadatak, i samo njega. Prvo napiši test,')
+    && Q.qcCompose('k.start', 'en', { ref: { kind: 'task', n: 1, head: 'Add a login form' } }).startsWith('Task 1 of the plan (“Add a login form”):\nLet’s do this task, and only this one.'));
+  t('WebPowers: with no task picked, start means the first task of the plan',
+    /^Let’s start with the first task of the plan, and only that one\./.test(Q.qcCompose('k.start', 'en', {})));
+  t('WebPowers: every task asks for the test first and waits for the result',
+    ['k.start', 'k.next'].every(id => /test first|the test first/i.test(Q.qcCompose(id, 'en', {})) && /prvo (napiši )?test/i.test(Q.qcCompose(id, 'sr', {}))));
+  t('WebPowers: the plan asks for a failing test per task, only what the spec asks, and no code yet',
+    /fails before the change and passes after it/.test(Q.qcCompose('p.write', 'en', {})) && /Include only what the spec asks for/.test(Q.qcCompose('p.write', 'en', {}))
+      && /No code yet\.$/.test(Q.qcCompose('p.write', 'en', {})));
+  const sNew = Q.qcCompose('s.new', 'sr', {});
+  t('WebPowers: the empty-chat ask ends with the idea as its one slot',
+    /\n\nMoja ideja:\n<opiši je u jednoj ili dve rečenice>$/.test(sNew) && (sNew.match(/<[^>]+>/g) || []).length === 1, sNew);
+  t('WebPowers: the in-chat ask has no slot', !/</.test(Q.qcCompose('s.ask', 'en', {})) && !/</.test(Q.qcCompose('s.ask', 'sr', {})));
+  t('WebPowers: the test result and the task review only when the reply has code',
+    !Q.qcLeaves('task', { code: false }, 0).includes('k.result') && Q.qcLeaves('task', { code: true }, 0).includes('k.result')
+      && !Q.qcLeaves('review', { code: false }, 0).includes('r.last') && Q.qcLeaves('review', { code: true }, 0).includes('r.last'));
+  t('WebPowers: going in circles after two task inserts in this chat',
+    !Q.qcLeaves('review', {}, 1).includes('r.circle') && Q.qcLeaves('review', {}, 2).includes('r.circle'));
+  t('WebPowers: every WebPowers screen offers at least one leaf with no code and no list',
+    Q.WP_DOORS.every(d => Q.qcLeaves(d.id, { code: false, list: null }, 0).length >= 1));
+  t('WebPowers: no WebPowers message promises subagents or working unattended',
+    all.filter(x => /^(s|p|k|r)\./.test(x.id)).every(x => !/subagent|autonomous|for hours|satima|samostalno/i.test(x.msg)));
+
+  /* Detection: a word list, never a model. */
+  t('building: a thing named reads as building, in English and in Serbian with and without diacritics',
+    Q.wpBuilding(['I want to build a small website for my bakery']) && Q.wpBuilding(['hocu da napravim aplikaciju za evidenciju']) && Q.wpBuilding(['Pravim sajt za frizerski salon']));
+  t('building: a build verb counts only next to code', !Q.wpBuilding(['napravi mi tabelu troškova'], { code: false })
+    && Q.wpBuilding(['napravi mi da ovo radi'], { code: true }) && !Q.wpBuilding(['Explain this please'], { code: true }));
+  t('building: ordinary questions do not', !Q.wpBuilding(['What is compound interest?']) && !Q.wpBuilding(['sta mislis o ovom pismu'])
+    && !Q.wpBuilding([]) && !Q.wpBuilding(['How do I fix this error?'], { code: true }));
+  t('building: the word list is read from the user\'s turns, never from a model call',
+    !/fetch\(|sendMessage/.test((blk.match(/function wpBuilding[\s\S]*?\n  \}/) || [''])[0]));
+
   /* The card in the page. */
   const trig = (c.match(/function renderTrigger\(anchor, ctx\) \{[\s\S]*?\n  \}\r?\n/) || [''])[0];
   t('the mascot opens the questions card, not a model call', /qcOpen\(slot, anchor, ctx,/.test(trig) && !/askNow\(/.test(trig));
@@ -1975,6 +2016,20 @@ const TURNS = [
     /if \(insertPrompt\(msg\)\)/.test(open) && /clipboard\.writeText\(msg\)/.test(open) && /u\.copied/.test(open));
   t('insertPrompt reports whether it landed', /if \(!composer\) return false;/.test(c) && /dispatchEvent\(new InputEvent\('input', \{ bubbles: true \}\)\);\r?\n    return true;/.test(c));
   t('the questions card stores nothing', !/chrome\.storage/.test(open));
+  t('WebPowers: the card opens on the WebPowers tab when the user is building, on the doors otherwise',
+    /st\.tab = wpBuilding\(L0\.texts, st\.shape\) \? 'wp' : 'qc';/.test(open) && /st\.tab === 'wp' \? WP_DOORS : qcDoors\(st\.shape\)/.test(open));
+  t('WebPowers: both tabs are always on the top screen', /\[\['qc', wu\.tabCard\], \['wp', wu\.tabWp\]\]/.test(open));
+  t('WebPowers: the bubble asks "Building something?" only when it is', /\(building \? WP_UI : QC_UI\)/.test(trig));
+  const wpNewSrc = (c.match(/function wpOfferNew\(\) \{[\s\S]*?\n  \}\r?\n/) || [''])[0];
+  t('WebPowers: the empty-chat chip waits for the landing, and a staged brief wins', /tookBrief = true; pendingBrief = r\.brief; landBrief\(\);/.test(c) && /if \(!tookBrief\) wpOfferNew\(\);/.test(c)
+    && /pendingBrief \|\| wpNew\) return;/.test(wpNewSrc));
+  t('WebPowers: the chip only on an empty /new with no messages',
+    /\/\^\\\/new\\\/\?\$\/\.test\(location\.pathname\)/.test(wpNewSrc) && /composer\.textContent \|\| ''\)\.trim\(\)\) return;/.test(wpNewSrc)
+      && /querySelector\(USER_MSG_SEL\) \|\| document\.querySelector\(RESPONSE_SEL\)\) return;/.test(wpNewSrc));
+  t('WebPowers: the chip writes through insertPrompt, falls back to the clipboard, and makes no request',
+    /if \(insertPrompt\(msg\)\)/.test(wpNewSrc) && /clipboard\.writeText\(msg\)/.test(wpNewSrc) && !/fetch\(|sendMessage|chrome\.storage|innerHTML = [^`]/.test(wpNewSrc));
+  t('WebPowers: "New chat" is an SPA navigation, so tick() arms the chip on the path change',
+    /wpWatchPath\(\);\r?\n    if \(wpArmed && composer\) \{ wpArmed = false; wpOfferNew\(\); \}\r?\n    wpTendNew\(\);/.test(c));
 }
 
 console.log(fails.length ? '\nFAILED: ' + fails.join(', ') : '\nall extension checks passed');

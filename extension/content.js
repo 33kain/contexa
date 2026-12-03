@@ -263,6 +263,12 @@
     padding:4px 7px;border-radius:6px;cursor:pointer;font-family:inherit}
   .qc-ic:hover{color:var(--accent)}
   .qc-lang{font-size:10px;letter-spacing:.08em;border:1px solid var(--border2);border-radius:999px;padding:3px 8px}
+  .qc-tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .qc-tab{border:1px solid transparent;background:transparent;color:var(--text2);font:inherit;font-size:12.5px;
+    font-weight:600;padding:3px 9px;border-radius:999px;cursor:pointer}
+  .qc-tab[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .qc-tab:hover,.qc-tab:focus-visible{color:var(--accent);outline:none}
+  .wp-new{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .qc-opts{display:flex;flex-wrap:wrap;gap:6px}
   .qc-opt{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:7px 11px;
     cursor:pointer;font-size:12px;line-height:1.3;color:var(--text);font-family:inherit;text-align:left;
@@ -289,6 +295,7 @@
     .qc-opt{min-height:44px;font-size:13px;padding:9px 12px}
     .qc-num{min-height:36px;min-width:36px;font-size:12px}
     .qc-ic{min-width:40px;min-height:40px}
+    .qc-tab{min-height:40px;font-size:13px}
   }
   @keyframes cxpulse{0%,100%{opacity:.55}50%{opacity:1}}`;
 
@@ -1219,10 +1226,87 @@
     if (!wantBrief || askedBrief || !composer) return;
     if (!surelyNew && (document.querySelector(USER_MSG_SEL) || document.querySelector(RESPONSE_SEL))) { wantBrief = false; return; }
     askedBrief = true;
+    let tookBrief = false;
     try {
       const r = await chrome.runtime.sendMessage({ type: 'takeBrief' });
-      if (r && typeof r.brief === 'string' && r.brief) { pendingBrief = r.brief; landBrief(); }
+      if (r && typeof r.brief === 'string' && r.brief) { tookBrief = true; pendingBrief = r.brief; landBrief(); }
     } catch { /* orphaned script or no worker: nothing to land */ }
+    /* A staged brief always wins the page. landBrief() empties pendingBrief
+       before it inserts, so the flag, not pendingBrief, says one was taken. */
+    if (!tookBrief) wpOfferNew();
+  }
+
+  /* WebPowers on an empty chat (docs/webpowers-spec.md). Claude tends to
+     answer a build request with code on its very first reply, so the spec
+     step is offered before that reply exists: one chip above an empty /new
+     composer. Only on /new, only after the landing found no staged brief,
+     and gone once the composer holds text the chip did not write, the page
+     leaves /new, or a reply mounts its own card. One click writes the ask
+     with the idea as its slot; nothing is sent and nothing is stored. */
+  let wpNew = null;                 // { holder, written }
+  /* "New chat" in claude.ai is an SPA navigation, not a page load, so the
+     landing above never runs for it; tick() notices the path change instead.
+     A staged brief only ever lands in a freshly loaded tab, so this path has
+     nothing to wait for. */
+  let wpPath = location.pathname, wpArmed = false, wpVisit = 0;
+  const wpOffers = new Map();       // path#visit -> chips offered (page memory only)
+  function wpWatchPath() {
+    if (location.pathname === wpPath) return;
+    wpPath = location.pathname;
+    wpVisit++;
+    wpArmed = /^\/new\/?$/.test(wpPath);
+  }
+  function wpOfferNew() {
+    if (!/^\/new\/?$/.test(location.pathname) || !composer || pendingBrief || wpNew) return;
+    const tries = wpOffers.get(location.pathname + '#' + wpVisit) || 0;
+    if (tries >= 3) return;          // a screen that keeps detaching it gets no fourth try this visit
+    wpOffers.set(location.pathname + '#' + wpVisit, tries + 1);
+    if ((composer.textContent || '').trim()) return;
+    if (document.querySelector(USER_MSG_SEL) || document.querySelector(RESPONSE_SEL)) return;
+    const wrap = shell(null, 'wp');
+    if (!wrap) return;
+    const L = (qcLangPick.get(location.pathname) || (qcNavSr() ? 'sr' : 'en')) === 'sr' ? 'sr' : 'en';
+    wrap.innerHTML = `<div class="label"><b>✦</b> CONTEXA</div><div class="chips"></div>`;
+    const row = document.createElement('div');
+    row.className = 'wp-new';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'qc-opt';
+    b.textContent = WP_UI[L].chip;
+    b.addEventListener('click', () => {
+      const msg = qcCompose('s.new', L, {});
+      let note;
+      wpNew.written = true;
+      if (insertPrompt(msg)) note = WP_UI[L].done;
+      else {
+        note = QC_UI[L].failed;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(msg); note = QC_UI[L].copied; } } catch {}
+      }
+      const n = document.createElement('span');
+      n.className = 'qc-done';
+      n.textContent = note;
+      row.replaceChildren(n);
+      console.log('[CONTEXA] webpowers — wrote s.new', L, msg.length, 'chars');
+    });
+    row.appendChild(b);
+    wrap.querySelector('.chips').appendChild(row);
+    wpNew = { holder: wrap.getRootNode().host, written: false };
+    console.log('[CONTEXA] webpowers — offered the spec chip on an empty chat');
+  }
+  function wpTendNew() {
+    if (!wpNew) return;
+    const h = wpNew.holder;
+    const gone = !h.isConnected || !/^\/new\/?$/.test(location.pathname)
+      || document.querySelector(USER_MSG_SEL) || document.querySelector(RESPONSE_SEL)
+      || (!wpNew.written && composer && (composer.textContent || '').trim());
+    if (!gone) return;
+    /* claude.ai re-rendering the new-chat screen can detach the chip with
+       nothing else changed; offer it again rather than lose it. */
+    const lost = !h.isConnected && !wpNew.written && /^\/new\/?$/.test(location.pathname)
+      && !document.querySelector(USER_MSG_SEL) && !document.querySelector(RESPONSE_SEL);
+    if (h.isConnected) h.remove();
+    wpNew = null;
+    if (lost) wpArmed = true;
   }
   function landBrief() {
     if (!pendingBrief || !composer) return;
@@ -1527,7 +1611,7 @@
     en: {
       bubble: 'What now?', title: 'What do I need now?',
       hint: 'Tap what fits — you see the message before it’s sent.',
-      step: 'Which step?', part: 'Which part?', all: 'All', about: 'About:',
+      step: 'Which step?', part: 'Which part?', task: 'Which task?', all: 'All', about: 'About:',
       back: 'Back', close: 'Close', clear: 'Remove the quote',
       done: '✓ It’s in your message box. Read it, change anything, then send.',
       doneSlot: '✓ It’s in your message box. Replace the part in <…>, then send.',
@@ -1537,7 +1621,7 @@
     sr: {
       bubble: 'Šta sad?', title: 'Šta mi sad treba?',
       hint: 'Dodirni šta ti odgovara — poruku vidiš pre slanja.',
-      step: 'Koji korak?', part: 'Koji deo?', all: 'Sve', about: 'O delu:',
+      step: 'Koji korak?', part: 'Koji deo?', task: 'Koji zadatak?', all: 'Sve', about: 'O delu:',
       back: 'Nazad', close: 'Zatvori', clear: 'Ukloni citat',
       done: '✓ U poruci je. Pročitaj, izmeni šta hoćeš, pa pošalji.',
       doneSlot: '✓ U poruci je. Zameni deo u <…>, pa pošalji.',
@@ -1717,8 +1801,8 @@
       sr: { whole: 'Ne znam šta da odgovorim na tvoje pitanje. Izaberi ti razumnu opciju, u jednom redu napiši koju pretpostavku koristiš, pa nastavi.' } }
   };
   const QC_LEADS = {
-    en: { step: 'Step {n} of your answer (“{h}”):', part: 'Point {n} of your answer (“{h}”):', sel: 'This part of your answer:\n“{s}”' },
-    sr: { step: 'Korak {n} iz tvog odgovora („{h}“):', part: 'Deo pod brojem {n} iz tvog odgovora („{h}“):', sel: 'Ovaj deo tvog odgovora:\n„{s}“' }
+    en: { step: 'Step {n} of your answer (“{h}”):', part: 'Point {n} of your answer (“{h}”):', task: 'Task {n} of the plan (“{h}”):', sel: 'This part of your answer:\n“{s}”' },
+    sr: { step: 'Korak {n} iz tvog odgovora („{h}“):', part: 'Deo pod brojem {n} iz tvog odgovora („{h}“):', task: 'Zadatak {n} iz plana („{h}“):', sel: 'Ovaj deo tvog odgovora:\n„{s}“' }
   };
   /* Templates are stripped of diacritics for a user who writes without them;
      what is QUOTED (Claude's step, the user's selection) is never touched,
@@ -1734,12 +1818,17 @@
   }
   /* Which leaves a door offers for this reply. */
   function qcLeaves(door, shape, circles) {
-    const d = QC_DOORS.find(x => x.id === door);
+    const d = qcDoor(door);
     if (!d) return [];
     let ids = d.id === 'w' && shape && shape.code && !(shape.list && shape.list.length) ? d.codeLeaves : d.leaves;
     ids = ids.filter(id => QC_LEAVES[id].when !== 'action' || (shape && (shape.code || (shape.list && shape.list.length))));
+    ids = ids.filter(id => QC_LEAVES[id].when !== 'code' || (shape && shape.code));
     if (d.id === 'w' && circles >= 2) ids = [...ids, 'w.circle'];
+    if (d.id === 'review' && circles >= 2) ids = [...ids, 'r.circle'];
     return ids;
+  }
+  function qcDoor(id) {
+    return QC_DOORS.find(x => x.id === id) || WP_DOORS.find(x => x.id === id) || null;
   }
   function qcDoors(shape) {
     return QC_DOORS.filter(d => d.when !== 'question' || (shape && shape.question));
@@ -1758,7 +1847,7 @@
     else if (o.ref && t.part) {
       const lead = o.ref.kind === 'sel'
         ? qcFill(QC_LEADS[L].sel, { s: qcQuote(o.ref.text) }, plain)
-        : qcFill(QC_LEADS[L][o.ref.kind === 'step' ? 'step' : 'part'], { n: o.ref.n, h: o.ref.head }, plain);
+        : qcFill(QC_LEADS[L][o.ref.kind === 'step' || o.ref.kind === 'task' ? o.ref.kind : 'part'], { n: o.ref.n, h: o.ref.head }, plain);
       msg = lead + '\n' + qcFill(t.part, {}, plain);
     } else msg = qcFill(t.whole, {}, plain);
     if (lang === 'other') msg += ' ' + QC_OTHER_LANG;
@@ -1767,6 +1856,108 @@
       msg += '\n\n' + qcFill(s[0], {}, plain) + '\n' + qcFill(s[1], {}, plain);
     }
     return msg;
+  }
+
+  /* WebPowers (owner, 2026-12-03; docs/webpowers-spec.md). The card's second
+     tab: spec → plan → test-first tasks → review, each step one click that
+     writes one message, under the same rules as every leaf above. The stage
+     is not tracked — it is the reply on screen plus the door the user picks —
+     and nothing here calls a model. Detection is a word list on purpose: a
+     wrong guess opens the other tab and costs one tap, and that bound is why
+     it must never be "improved" with a model call. */
+  const WP_UI = {
+    en: { tabCard: 'What now?', tabWp: 'WebPowers', bubble: 'Building something?', chip: 'Building something? Spec first',
+          done: '✓ It’s in your message box. Write your idea where it says <…>, then send.' },
+    sr: { tabCard: 'Šta sad?', tabWp: 'WebPowers', bubble: 'Gradiš nešto?', chip: 'Gradim nešto: prvo specifikacija',
+          done: '✓ U poruci je. Upiši svoju ideju umesto <…>, pa pošalji.' }
+  };
+  const WP_DOORS = [
+    { id: 'spec', ref: null, label: { en: 'Spec', sr: 'Specifikacija' },
+      q: { en: 'What about the spec?', sr: 'Šta sa specifikacijom?' },
+      leaves: ['s.ask', 's.parts', 's.change'] },
+    { id: 'plan', ref: null, label: { en: 'Plan', sr: 'Plan' },
+      q: { en: 'What about the plan?', sr: 'Šta sa planom?' },
+      leaves: ['p.write', 'p.smaller', 'p.cut'] },
+    { id: 'task', ref: 'task', label: { en: 'Task', sr: 'Zadatak' },
+      q: { en: 'Where are we with the task?', sr: 'Dokle smo sa zadatkom?' },
+      leaves: ['k.start', 'k.result', 'k.next'] },
+    { id: 'review', ref: null, label: { en: 'Review', sr: 'Pregled' },
+      q: { en: 'What should be checked?', sr: 'Šta treba proveriti?' },
+      leaves: ['r.last', 'r.spec'] }
+  ];
+  Object.assign(QC_LEAVES, {
+    's.ask': { label: { en: 'Ask me first', sr: 'Prvo me pitaj' },
+      en: { whole: 'Before you write any code, find out what I really need. Ask me one question at a time, each with a few answers I can pick from: who it is for, what it must do, and what it must not do. Ask 7 questions at most, then tell me you have enough.' },
+      sr: { whole: 'Pre nego što napišeš bilo kakav kod, saznaj šta mi zaista treba. Postavljaj mi jedno po jedno pitanje, svako sa par ponuđenih odgovora: za koga je, šta mora da radi i šta ne sme da radi. Najviše 7 pitanja, pa mi reci da imaš dovoljno.' } },
+    /* The empty-chat chip at /new: the same ask, with the idea as its slot. */
+    's.new': { label: { en: 'Building something? Spec first', sr: 'Gradim nešto: prvo specifikacija' },
+      slot: { en: ['My idea:', '<describe it in a sentence or two>'], sr: ['Moja ideja:', '<opiši je u jednoj ili dve rečenice>'] },
+      en: { whole: 'I want to build something. Before you write any code, find out what I really need. Ask me one question at a time, each with a few answers I can pick from: who it is for, what it must do, and what it must not do. Ask 7 questions at most, then tell me you have enough.' },
+      sr: { whole: 'Hoću da napravim nešto. Pre nego što napišeš bilo kakav kod, saznaj šta mi zaista treba. Postavljaj mi jedno po jedno pitanje, svako sa par ponuđenih odgovora: za koga je, šta mora da radi i šta ne sme da radi. Najviše 7 pitanja, pa mi reci da imaš dovoljno.' } },
+    's.parts': { label: { en: 'Show the spec in parts', sr: 'Prikaži je u delovima' },
+      en: { whole: 'Write down the spec from what we agreed. Show it in parts of at most 150 words. Show only the first part now, and wait for my OK or corrections before the next one.' },
+      sr: { whole: 'Zapiši specifikaciju na osnovu onoga što je dogovoreno. Prikaži je u delovima od najviše 150 reči. Sada prikaži samo prvi deo i sačekaj moje „ok“ ili ispravke pre sledećeg.' } },
+    's.change': { label: { en: 'Change the spec', sr: 'Promeni specifikaciju' },
+      slot: { en: ['What to change:', '<describe the change>'], sr: ['Šta treba promeniti:', '<opiši izmenu>'] },
+      en: { whole: 'I want to change the spec. Change only what I describe below, show me just the changed part, and tell me if the change affects anything else in the spec.',
+            part: 'I want to change this part of the spec. Change only what I describe below, show me just the changed part, and tell me if the change affects anything else in the spec.' },
+      sr: { whole: 'Hoću da promenim specifikaciju. Promeni samo ono što opišem ispod, pokaži mi samo izmenjeni deo i reci mi da li izmena utiče na nešto drugo u specifikaciji.',
+            part: 'Hoću da promenim ovaj deo specifikacije. Promeni samo ono što opišem ispod, pokaži mi samo izmenjeni deo i reci mi da li izmena utiče na nešto drugo u specifikaciji.' } },
+
+    'p.write': { label: { en: 'Write the plan', sr: 'Napiši plan' },
+      en: { whole: 'The spec is agreed. Write an implementation plan as a numbered list of small tasks, clear enough for someone who has never seen this project. For each task, give: what to change; the test that fails before the change and passes after it; how I know it is done. Include only what the spec asks for, and repeat nothing. No code yet.' },
+      sr: { whole: 'Specifikacija je dogovorena. Napiši plan izrade kao numerisanu listu malih zadataka, dovoljno jasnu da je prati neko ko prvi put vidi ovaj projekat. Za svaki zadatak navedi: šta se menja; test koji pada pre izmene, a prolazi posle nje; kako znam da je gotovo. Samo ono što specifikacija traži, bez ponavljanja. Još bez koda.' } },
+    'p.smaller': { label: { en: 'Smaller tasks', sr: 'Manji zadaci' },
+      en: { whole: 'The tasks in the plan are too big for me. Split every task that takes more than about 30 minutes into smaller ones, keep the numbering in order, and show me the whole plan again.' },
+      sr: { whole: 'Zadaci u planu su mi preveliki. Svaki zadatak koji traje duže od oko 30 minuta podeli na manje, zadrži redosled brojeva i pokaži mi ceo plan ponovo.' } },
+    'p.cut': { label: { en: 'Cut what we don’t need', sr: 'Izbaci višak' },
+      en: { whole: 'Go through the plan and remove every task the spec doesn’t ask for: nothing added just in case. Show me the shorter plan, and list in one line what you removed.' },
+      sr: { whole: 'Prođi kroz plan i izbaci svaki zadatak koji specifikacija ne traži: ništa „za svaki slučaj“. Pokaži mi kraći plan i u jednom redu navedi šta je izbačeno.' } },
+
+    'k.start': { label: { en: 'Start the task', sr: 'Počni zadatak' },
+      en: { whole: 'Let’s start with the first task of the plan, and only that one. Write the test first, tell me how to run it and what failure I should see, and wait for my result before you write the code.',
+            part: 'Let’s do this task, and only this one. Write the test first, tell me how to run it and what failure I should see, and wait for my result before you write the code.' },
+      sr: { whole: 'Hajde da počnemo prvi zadatak iz plana, i samo njega. Prvo napiši test, reci mi kako da ga pokrenem i koju grešku treba da vidim, pa sačekaj moj rezultat pre nego što napišeš kod.',
+            part: 'Hajde da uradimo ovaj zadatak, i samo njega. Prvo napiši test, reci mi kako da ga pokrenem i koju grešku treba da vidim, pa sačekaj moj rezultat pre nego što napišeš kod.' } },
+    'k.result': { label: { en: 'Here is the test result', sr: 'Evo rezultata testa' }, when: 'code',
+      slot: { en: ['The output:', '<paste it here>'], sr: ['Rezultat:', '<nalepi ga ovde>'] },
+      en: { whole: 'Here is what I get when I run it. If the result is what we expected, take the next step of this task. If not, first tell me what it means.' },
+      sr: { whole: 'Evo šta dobijam kad pokrenem. Ako je rezultat očekivan, pređi na sledeći korak ovog zadatka. Ako nije, prvo mi reci šta znači.' } },
+    'k.next': { label: { en: 'Next task', sr: 'Sledeći zadatak' },
+      en: { whole: 'This task is done. Move on to the next task of the plan the same way: the test first, then wait for my result before the code.' },
+      sr: { whole: 'Ovaj zadatak je gotov. Pređi na sledeći zadatak iz plana na isti način: prvo test, pa sačekaj moj rezultat pre koda.' } },
+
+    'r.last': { label: { en: 'Review the last task', sr: 'Pregledaj poslednji zadatak' }, when: 'code',
+      en: { whole: 'Review the task you just finished as if it were someone else’s work. Does it do exactly what the plan says, and nothing more? Does its test fail without the change? List up to 3 problems, most important first, and fix only the ones I confirm.' },
+      sr: { whole: 'Pregledaj upravo završen zadatak kao da je tuđi rad. Da li radi tačno ono što plan kaže, i ništa više? Da li njegov test pada bez izmene? Navedi najviše 3 problema, najvažnije prvo, i ispravi samo one koje potvrdim.' } },
+    'r.spec': { label: { en: 'Check it against the spec', sr: 'Uporedi sa specifikacijom' },
+      en: { whole: 'Compare what we have built so far with the spec. List what is missing, what works differently from the spec, and what was added that the spec doesn’t ask for. Up to 5 items, most important first. Don’t change anything yet.' },
+      sr: { whole: 'Uporedi ono što je do sada napravljeno sa specifikacijom. Navedi šta nedostaje, šta radi drugačije nego u specifikaciji i šta je dodato, a specifikacija to ne traži. Najviše 5 stavki, najvažnije prvo. Još ništa ne menjaj.' } },
+    'r.circle': { label: { en: 'We’re going in circles', sr: 'Vrtimo se u krug' },
+      en: { whole: 'We keep coming back to the same problem. Stop and sum up in a few short lines what this task should do, what has been tried, and why it failed. Then suggest one different approach and wait for my OK before any code.' },
+      sr: { whole: 'Stalno se vraćamo na isti problem. Stani i u par kratkih redova sažmi šta ovaj zadatak treba da radi, šta je do sada probano i zašto nije uspelo. Zatim predloži jedan drugačiji pristup i sačekaj moje „ok“ pre bilo kakvog koda.' } }
+  });
+  /* "Building" is a thing named (an app, a site, a script) or a build verb on
+     a reply that already holds code. A verb alone is not enough ("napravi mi
+     tabelu" is not a project), and neither is code alone: a code reply is the
+     "It didn't work" door's home ground, and opening a debugging user on the
+     WebPowers tab every time would make the one-tap cost a constant tax.
+     Stems match the start of a word, so Serbian with and without diacritics
+     and every case ending are one entry; short words match whole. */
+  const WP_NOUN_STEMS = ['aplikacij', 'website', 'webapp', 'webshop', 'sajt', 'script', 'skript', 'extension', 'ekstenzij',
+    'plugin', 'backend', 'frontend', 'database', 'dashboard', 'prototyp', 'prototip', 'igric', 'chatbot', 'cetbot', 'četbot'];
+  const WP_NOUN_WORDS = new Set(['app', 'apps', 'api', 'bot', 'web', 'veb', 'mvp', 'saas', 'cli', 'game']);
+  const WP_VERB_STEMS = ['build', 'develop', 'implement', 'coding', 'naprav', 'pravim', 'pravimo', 'izrad', 'gradim',
+    'razvij', 'razvoj', 'programir', 'isprogramir', 'kodir', 'iskodir'];
+  function wpBuilding(texts, shape) {
+    let noun = false, verb = false;
+    for (const t of texts || []) {
+      for (const w of String(t || '').toLowerCase().match(/\p{L}+/gu) || []) {
+        if (WP_NOUN_WORDS.has(w) || WP_NOUN_STEMS.some(s => w.startsWith(s))) noun = true;
+        if (WP_VERB_STEMS.some(s => w.startsWith(s))) verb = true;
+      }
+    }
+    return noun || (verb && !!(shape && shape.code));
   }
   /* end of the questions-card pure block */
 
@@ -1824,7 +2015,8 @@
 
   /* Page memory only — nothing here is stored. Read on the diag card. */
   const qcStats = { opens: 0, inserts: 0, last: null };
-  const qcCircles = new Map();     // conversation path -> inserts from "It didn't work"
+  const qcCircles = new Map();     // conversation path -> inserts from "It didn't work"; 'wp:' + path -> WebPowers task inserts
+  const circleKey = door => (door === 'task' || door === 'review' ? 'wp:' : '') + location.pathname;
   const qcLangPick = new Map();    // conversation path -> language picked on the chip
   function qcNavSr() {
     try { return /^(sr|hr|bs|sh|cnr)\b/i.test(navigator.language || ''); } catch { return false; }
@@ -1836,7 +2028,7 @@
     const detected = qcLang(texts, qcNavSr() ? 'sr' : 'en');
     /* The EN|SR chip shows only where Serbian is plausible; for any other
        language the card speaks English and asks for the reply in theirs. */
-    return { lang: picked || detected, plain: qcPlain(texts), srPossible: detected === 'sr' || qcNavSr() || picked === 'sr' };
+    return { lang: picked || detected, plain: qcPlain(texts), srPossible: detected === 'sr' || qcNavSr() || picked === 'sr', texts };
   }
 
   /* The card itself. Built with createElement and textContent only: every
@@ -1846,12 +2038,15 @@
     const st = {
       lang: L0.lang, plain: L0.plain, srPossible: L0.srPossible,
       shape: qcShapeOf(anchor), sel: qcSelectionFor(anchor),
-      door: null, sub: null, pick: null
+      door: null, sub: null, pick: null, tab: 'qc'
     };
+    /* WebPowers opens first when the user is building something; the other
+       tab is one tap away either way (docs/webpowers-spec.md). */
+    st.tab = wpBuilding(L0.texts, st.shape) ? 'wp' : 'qc';
     ctx.qcShape = st.shape;
     qcStats.opens++;
     console.log('[CONTEXA] questions — opened', JSON.stringify({ list: st.shape.list ? st.shape.list.length : 0,
-      code: st.shape.code, question: st.shape.question, sel: !!st.sel, lang: st.lang, plain: st.plain }));
+      code: st.shape.code, question: st.shape.question, sel: !!st.sel, lang: st.lang, plain: st.plain, tab: st.tab }));
     const ui = () => QC_UI[st.lang === 'sr' ? 'sr' : 'en'];
     const tx = s => (st.plain && st.lang === 'sr' ? qcStrip(s) : s);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -1868,12 +2063,24 @@
     function draw() {
       panel.replaceChildren();
       const u = ui();
-      const door = st.door ? QC_DOORS.find(d => d.id === st.door) : null;
+      const door = st.door ? qcDoor(st.door) : null;
+      const wu = WP_UI[st.lang === 'sr' ? 'sr' : 'en'];
       const sub = st.sub ? QC_LEAVES[st.sub] : null;
       const head = el('div', 'qc-head');
       if (door) head.appendChild(btn('qc-ic', '‹', () => { if (st.sub) st.sub = null; else { st.door = null; st.pick = null; } draw(); }, tx(u.back)));
-      head.appendChild(el('span', 'qc-q', sub ? qcLabel(sub.next.q, st.lang, st.plain)
-        : door ? qcLabel(door.q, st.lang, st.plain) : tx(u.title)));
+      if (door) {
+        head.appendChild(el('span', 'qc-q', sub ? qcLabel(sub.next.q, st.lang, st.plain) : qcLabel(door.q, st.lang, st.plain)));
+      } else {
+        /* Two tabs where the title was: today's doors and WebPowers. */
+        const tabs = el('span', 'qc-q qc-tabs');
+        for (const [id, name] of [['qc', wu.tabCard], ['wp', wu.tabWp]]) {
+          const b = btn('qc-tab', tx(name), () => { st.tab = id; draw(); });
+          b.setAttribute('aria-pressed', st.tab === id ? 'true' : 'false');
+          if (id === 'qc') b.title = tx(u.title);
+          tabs.appendChild(b);
+        }
+        head.appendChild(tabs);
+      }
       if (st.srPossible) {
         head.appendChild(btn('qc-ic qc-lang', st.lang === 'sr' ? 'EN' : 'SR', () => {
           st.lang = st.lang === 'sr' ? 'en' : 'sr';
@@ -1895,13 +2102,13 @@
       const opts = el('div', 'qc-opts');
       if (!door) {
         opts.classList.add('grid');
-        for (const d of qcDoors(st.shape)) {
+        for (const d of st.tab === 'wp' ? WP_DOORS : qcDoors(st.shape)) {
           const b = btn('qc-opt' + (d.when ? ' wide' : ''), qcLabel(d.label, st.lang, st.plain), () => { st.door = d.id; draw(); });
           opts.appendChild(b);
         }
       } else {
         if (!sub && door.ref && st.shape.list && !st.sel) panel.appendChild(refRow(door, u));
-        const ids = sub ? sub.next.leaves : qcLeaves(door.id, st.shape, qcCircles.get(location.pathname) || 0);
+        const ids = sub ? sub.next.leaves : qcLeaves(door.id, st.shape, qcCircles.get(circleKey(door.id)) || 0);
         for (const id of ids) {
           const leaf = QC_LEAVES[id];
           const word = id === 'u.words' ? shortSel() : null;
@@ -1918,7 +2125,7 @@
     function refRow(door, u) {
       const wrap = el('div');
       const row = el('div', 'qc-ref');
-      row.appendChild(el('span', null, tx(door.ref === 'step' ? u.step : u.part)));
+      row.appendChild(el('span', null, tx(door.ref === 'step' ? u.step : door.ref === 'task' ? u.task : u.part)));
       const all = btn('qc-num', tx(u.all), () => { st.pick = null; draw(); });
       all.setAttribute('aria-pressed', st.pick ? 'false' : 'true');
       row.appendChild(all);
@@ -1956,7 +2163,7 @@
         try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(msg); note = tx(u.copied); } } catch {}
       }
       qcStats.inserts++; qcStats.last = id;
-      if (door.id === 'w' && id !== 'w.circle') qcCircles.set(location.pathname, (qcCircles.get(location.pathname) || 0) + 1);
+      if ((door.id === 'w' && id !== 'w.circle') || door.id === 'task') qcCircles.set(circleKey(door.id), (qcCircles.get(circleKey(door.id)) || 0) + 1);
       console.log('[CONTEXA] questions — wrote', id, st.lang + (st.plain ? ' (plain)' : ''), opt.ref ? opt.ref.kind : opt.word ? 'word' : 'whole', msg.length, 'chars');
       done(note);
     }
@@ -2232,8 +2439,13 @@
          that would reveal them already opens the card. askNow (the old row
          of model-written moves) stays in the file, unreachable, until the
          worker that serves 0.9.99 installs is retired. */
+      /* WebPowers: when the user is building something the bubble asks
+         "Building something?" instead — the pitch's "triggers automatically".
+         The reply's shape is read here for that one bit; it is a local DOM
+         read and nothing leaves the page. */
       const qcl = qcUserLang(ctx);
-      const name = QC_UI[qcl.lang === 'sr' ? 'sr' : 'en'].bubble;
+      const building = wpBuilding(qcl.texts, anchor ? qcShapeOf(anchor) : null);
+      const name = (building ? WP_UI : QC_UI)[qcl.lang === 'sr' ? 'sr' : 'en'].bubble;
       const shown = qcl.plain && qcl.lang === 'sr' ? qcStrip(name) : name;
       const chip = document.createElement('button');
       chip.className = 'ctxa-mas';
@@ -2568,6 +2780,9 @@
     if (composer && !composer.isConnected) composer = null;
     if (composer && wantBrief && !askedBrief) takeBriefIfLanding();
     if (composer && pendingBrief) landBrief();
+    wpWatchPath();
+    if (wpArmed && composer) { wpArmed = false; wpOfferNew(); }
+    wpTendNew();
   }
 
   /* The switch has to take effect in tabs that are ALREADY OPEN, in both

@@ -1,6 +1,8 @@
 # WebPowers v1 — spec
 
-**Status: proposal, awaiting the owner's sign-off. No code until then.** Written 2026-12-03 on `claude/questions-card`.
+**Status: approved by the owner on 2026-12-03, with all three open questions answered yes. Built on `claude/questions-card`; not released.**
+
+One deviation from the text below came up while building it. Code in the reply does not count as "building" on its own; a build verb counts only next to code (see "Detecting building"). Without that rule, every debugging reply would open on the WebPowers tab, away from the "It didn't work" door, and the one-tap cost would be paid constantly.
 
 ## Goal
 
@@ -49,7 +51,7 @@ Draft messages for the core leaves follow, in English. The Serbian versions are 
 
 - **Signals, all read locally:**
   - a fixed English/Serbian word list matched against the user's last three turns. The list covers Serbian written with and without diacritics, using stems such as *napravi*, *pravim*, *aplikacij*, *sajt*, *skript*, *build*, *app*, *website*, *script*;
-  - code in the reply.
+  - code in the reply, but only together with a build verb. A named thing (an app, a site, a script) counts on its own. A build verb alone does not count ("napravi mi tabelu" is not a project), and neither does code alone.
 - **Never a model call.** The cost of a wrong guess is fixed and small:
   - false positive: the card opens on WebPowers, and the user taps back;
   - false negative: the card opens as today, with WebPowers one tap away.
