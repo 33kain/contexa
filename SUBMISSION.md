@@ -60,6 +60,8 @@ sends ever changes, both move in the same release, along with
   was rejected upstream (401) and was replaced; hosted moves verified after.
   Set the secret only from a real terminal: `wrangler secret put` without a
   TTY uploads an empty value.
+- **31 users on 0.9.99 as of 2026-12-27** (store dashboard count, as reported
+  by the developer). No new version since 0.9.99.
 - **Visibility: PUBLIC** as of 2026-08-26. The control was greyed out for days
   and finally unlocked.
 - **`ALLOWED_EXTENSION_IDS` pinned to `phhamigkjeeabbjncpmhkppkjccfglhb`** —
