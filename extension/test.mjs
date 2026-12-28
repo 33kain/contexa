@@ -1787,5 +1787,50 @@ const TURNS = [
   t('the diag says what would open and what the decode found', /'project page to open: '/.test(c) && /\.\.\.\(ctx\.coworkLookup \|\| \[\]\)\] : \[\]\)/.test(c));
 }
 
+/* ---- Oct 2026 claude.ai: the reply body lost .font-claude-response ------
+   The store build stood silent for everyone on the new page: scan() found no
+   reply, returned, and logged nothing. These run the real selector on a small
+   DOM, old and new. */
+{
+  const c = readFileSync('./content.js', 'utf8');
+  const RSEL = (c.match(/const RESPONSE_SEL = '([^']+)'/) || [])[1];
+  const outerSrc = (c.match(/const outerReplies = [^\n]+/) || [''])[0];
+  // simple selectors (.class, [attr], tag), comma lists and the descendant combinator
+  const one = (n, s) => s.startsWith('.') ? (n.attrs.class || '').split(/\s+/).includes(s.slice(1))
+    : s.startsWith('[') ? s.slice(1, -1) in n.attrs : n.tagName === s.toUpperCase();
+  const is = (n, sel) => sel.split(',').map(s => s.trim().split(/\s+/)).some(parts => {
+    if (!one(n, parts[parts.length - 1])) return false;
+    let a = n.parentElement;
+    for (let i = parts.length - 2; i >= 0; i--) {
+      while (a && !one(a, parts[i])) a = a.parentElement;
+      if (!a) return false;
+      a = a.parentElement;
+    }
+    return true;
+  });
+  const proto = {
+    get textContent() { return this.text + this.children.map(k => k.textContent).join(''); },
+    closest(sel) { let n = this; while (n) { if (is(n, sel)) return n; n = n.parentElement; } return null; },
+    querySelectorAll(sel) { const out = []; const go = n => n.children.forEach(k => { if (is(k, sel)) out.push(k); go(k); }); go(this); return out; }
+  };
+  const dom = (tag, attrs, ...kids) => {
+    const n = Object.assign(Object.create(proto), { tagName: tag.toUpperCase(), attrs, children: [], text: '', parentElement: null });
+    for (const k of kids) { if (typeof k === 'string') n.text += k; else { k.parentElement = n; n.children.push(k); } }
+    return n;
+  };
+  const outerReplies = new Function('RESPONSE_SEL', outerSrc + '\nreturn outerReplies;')(RSEL);
+  const count = root => root.querySelectorAll(RSEL).length;
+  const oldRow = dom('div', {}, dom('div', { 'data-is-streaming': 'false' }, dom('div', { class: 'font-claude-response' }, 'Hi')));
+  const newRow = dom('div', {}, dom('div', { 'data-is-streaming': 'false' }, dom('div', { class: 'prose' }, dom('div', { class: 'standard-markdown' }, 'Hi'))));
+  const bothRow = dom('div', {}, dom('div', { 'data-is-streaming': 'false' }, dom('div', { class: 'font-claude-response' }, dom('div', { class: 'standard-markdown' }, 'Hi'))));
+  const stray = dom('div', {}, dom('div', { class: 'standard-markdown' }, 'an artifact or a side panel'));
+  t('the reply selector still reads the old reply body', count(oldRow) === 1);
+  t('the reply selector reads the Oct 2026 reply body', count(newRow) === 1);
+  t('a .standard-markdown outside a streaming row is not a reply', count(stray) === 0);
+  t('the old body holding the new one counts as one reply', count(bothRow) === 2 && outerReplies(bothRow.querySelectorAll(RSEL)).length === 1);
+  const tt = (c.match(/function threadTokens\(\)[\s\S]*?\n  \}/) || [''])[0];
+  t('the thread size counts each reply once', /outerReplies\(document\.querySelectorAll\(RESPONSE_SEL\)\)/.test(tt));
+}
+
 console.log(fails.length ? '\nFAILED: ' + fails.join(', ') : '\nall extension checks passed');
 process.exit(fails.length ? 1 : 0);

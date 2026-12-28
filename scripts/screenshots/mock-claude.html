@@ -6,7 +6,9 @@
   content.js depends on, and nothing else:
 
     .ProseMirror[contenteditable]   the composer            (SELECTORS)
-    .font-claude-response           the reply body          (RESPONSE_SEL)
+    .standard-markdown              the reply body, inside [data-is-streaming]  (RESPONSE_SEL).
+                                    No reply here carries the old .font-claude-response: with one
+                                    left in, a build that only knows the old class still passes
     [data-is-streaming]             wraps the reply         (STREAM_SEL)
     [data-testid="user-message"]    the user's turn         (USER_MSG_SEL)
     [class*="group/message-row"]    the per-turn boundary   (ROW_SEL)
@@ -90,10 +92,10 @@
     border-radius:14px;padding:13px 18px;max-width:78%;font-size:15.5px;
   }
 
-  .font-claude-response{font-size:15.5px;line-height:1.72;color:var(--ink)}
-  .font-claude-response p{margin:0 0 15px}
-  .font-claude-response p:last-child{margin-bottom:0}
-  .font-claude-response strong{font-weight:650;color:var(--ink)}
+  .standard-markdown{font-size:15.5px;line-height:1.72;color:var(--ink)}
+  .standard-markdown p{margin:0 0 15px}
+  .standard-markdown p:last-child{margin-bottom:0}
+  .standard-markdown strong{font-weight:650;color:var(--ink)}
 
   /* Composer — the LAST in-flow child of the column. Never fixed, never
      absolute, and deliberately deep: see the header comment. */
@@ -152,7 +154,7 @@
 
       <div class="group/message-row">
         <div data-is-streaming="false">
-          <div class="font-claude-response">
+          <div class="standard-markdown">
             <p>Portugal in late May is close to ideal for him: mild, long evenings,
             and the heat that arrives in July hasn't yet. Lisbon or Porto both fit.
             Porto is smaller and steeper; Lisbon gives you four days without
@@ -169,7 +171,7 @@
 
       <div class="group/message-row">
         <div data-is-streaming="false">
-          <div class="font-claude-response">
+          <div class="standard-markdown">
             <p>Good choice, and a good present. Lisbon in late May is mild, the light
             is long, and a plan with dates on it is a better present than a vague
             promise. Tell me how you want the days to feel and I'll lay them out.</p>
@@ -187,7 +189,7 @@
         <!-- Starts "true"; capture.mjs flips it to "false" the way a finished
              stream does, so the real completion path runs. -->
         <div data-is-streaming="true">
-          <div class="font-claude-response" id="reply"></div>
+          <div class="prose"><div class="standard-markdown" id="reply"></div></div>
         </div>
       </div>
 
