@@ -100,6 +100,12 @@ and send the same two things, under the same limits, without a press:
   sessions. At most 20 a day on the hosted service and 150 a day with your own
   key. Nothing is sent if there is already text in your message box, or if the
   reply is shorter than 120 characters.
+- **what is read on your device for this:** the text of the conversation on the
+  page, and the text in your message box. The box is read so that CONTEXA can
+  recognise the message you have just sent and stay out of the way while you
+  type. This also happens before you have answered the question, because the
+  question itself waits for a reply. The text of the box is held in memory only:
+  it is never stored and never sent.
 - **what comes back:** one suggested message, shown above your message box. It
   goes into the box only if you press Tab or click it, and into the chat only if
   you send it yourself.
@@ -142,8 +148,8 @@ Stored locally in your browser (`chrome.storage.local`) and never transmitted to
 us:
 
 - Whether CONTEXA is on or off.
-- Whether you turned automatic messages on, and how many times the question was
-  shown.
+- Whether you turned automatic messages on, how many times the question was
+  shown, and, when the day's allowance is used up, the time it comes back.
 - Your Anthropic API key, if you choose to provide one.
 - The backend URL (advanced setting).
 - An anonymous device token (see below).
@@ -222,8 +228,10 @@ advertising networks, and no data brokers involved.
 ## What CONTEXA does not do
 
 - Does not run on any website other than claude.ai.
-- Does not read, collect, or transmit your browsing history, bookmarks,
-  passwords, or form data. It reads one claude.ai cookie value — the id of the
+- Does not read, collect, or transmit your browsing history, bookmarks or
+  passwords, or anything you type on any other site. On claude.ai it reads the
+  text in the message box, on your device only, as described above; it is never
+  stored or sent. It reads one claude.ai cookie value — the id of the
   organisation you are working in — only to address claude.ai's own API from
   your browser; that value is never sent anywhere else.
 - Does not use tracking pixels, fingerprinting, or cross-site identifiers.

@@ -210,7 +210,9 @@ kbd{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--li
     prev = { path: '', key: '', len: 0, grew: 0 }; calm = still = { path: '', head: '', since: 0 };
   }
 
-  // what the composer held, so that a sent message can be recognised
+  /* What the composer held, so that a sent message can be recognised. In memory only, never stored or
+     sent. It runs before the user has answered too (the question waits for a reply), so the privacy
+     policy says it. */
   function remember() {
     if (!clock) return;
     const c = composer(), t = c ? typed(c) : '';
@@ -321,7 +323,7 @@ kbd{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--li
     let text = '';
     if (r.error === 'quota') {
       const t = new Date(r.resetsAt || NaN), at = isNaN(t) ? 'tomorrow' : 'at ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      text = `That’s all ${r.limit ? r.limit + ' ' : ''}automatic messages for today. They come back ${at}.`;
+      text = `That’s all ${r.limit ? r.limit + ' ' : ''}automatic messages for today. They come back ${at}. Until then, the mascot is here when you want ideas.`;
     } else if (r.error === 'api_401') text = 'Anthropic did not accept your API key, so CONTEXA could not write your next message.';
     if (text) { told.add(r.error); show({ kind: 'notice', text }); }
   }

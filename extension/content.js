@@ -1641,13 +1641,13 @@
   /* 0.9.101 - the automatic message (next-message.js) replaces the mascot where it works, on ordinary
      chats. The thread's weight and "Same session, new chat" stay. Off, not answered yet, or on Cowork:
      nothing here changes. */
-  let autoOn = false, lastTrigger = null;
-  const autoHere = () => autoOn && /^\/(new|chat\/)/.test(location.pathname);
+  let autoOn = false, autoPaused = 0, lastTrigger = null;   // paused: today's automatic messages are spent
+  const autoHere = () => autoOn && Date.now() >= autoPaused && /^\/(new|chat\/)/.test(location.pathname);
   async function readAuto() {
-    let on = false;
-    try { const s = await chrome.runtime.sendMessage({ type: 'autoState' }); on = !!s && s.state === 'on'; } catch { return; }
-    if (on === autoOn) return;
-    autoOn = on;
+    let on = false, paused = 0;
+    try { const s = await chrome.runtime.sendMessage({ type: 'autoState' }); on = !!s && s.state === 'on'; paused = s && s.paused || 0; } catch { return; }
+    if (on === autoOn && paused === autoPaused) return;
+    autoOn = on; autoPaused = paused;
     const card = document.querySelector('[data-contexa]');
     if (card && card.getAttribute('data-cx-mode') === 'ai' && lastTrigger && lastTrigger.anchor.isConnected && settings.enabled)
       renderTrigger(lastTrigger.anchor, lastTrigger.ctx);
@@ -2050,7 +2050,7 @@
   chrome.storage.onChanged.addListener(ch => {
     if (ch.apiKey) settings.apiKey = ch.apiKey.newValue;
     if (ch.model) settings.model = ch.model.newValue;
-    if (ch.auto || ch.autoConsent || ch.apiKey || ch.enabled) readAuto();
+    if (ch.auto || ch.autoConsent || ch.autoPause || ch.apiKey || ch.enabled) readAuto();
     if (ch.enabled) {
       settings.enabled = ch.enabled.newValue;
       if (settings.enabled) startUp(); else shutDown();

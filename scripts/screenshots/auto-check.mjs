@@ -246,14 +246,15 @@ part('long old chat', YES, async ({ page, api, calls, other, bubble, row, geo, o
   ok('a message in a long old chat gets its suggestion', await says('from the old') && calls.length === 2, calls.length);
   if (await until(async () => /same session/i.test((await row()).text), 3000)) { await page.click('[data-contexa] .ctxa-cost button'); ok('"Same session, new chat" still works', await until(() => other.join() === '/v1/fork', 3000), other.join()); }
 }),
-part('limits and off', YES, async ({ ctx, id, page, api, calls, set, bubble, row, geo, button, until, says, open, round }) => {
+part('limits and off', YES, async ({ ctx, id, page, api, calls, other, set, bubble, row, geo, button, until, says, open, round }) => {
   api.text = 'a message'; await open('a'); await says('a message'); await set({ enabled: false });
   ok('switched off in an open tab: the bubble and the strip go', await until(async () => await bubble() === '' && (await geo()).room === '0px', 2000)); await open('b'); await wait(2600); ok('and nothing is asked', calls.length === 1, calls.length);
   await set({ enabled: true }); ok('switched on again: back to work', await says('a message') && calls.length === 2, calls.length + ' ' + await bubble());
   await set({ auto: 'off' }); ok('only the automatic message off: the mascot is back', await until(async () => await bubble() === '' && (await row()).mascot, 3000), JSON.stringify(await row())); await set({ auto: 'on' }); await says('a message');
   Object.assign(api, { status: 429, body: { error: 'quota', limit: 20, resetsAt: new Date(Date.now() + 3600e3).toISOString() } }); const n = calls.length; await open('c');
   ok('the day is spent: said once', await says('That’s all 20 automatic messages for today. They come back at') && calls.length === n + 1, await bubble()); await page.screenshot({ path: join(OUT, '6-limit.png') }); await button('OK');
-  await open('d'); await wait(2600); await page.reload(); await wait(900); await open('e'); await wait(2600); ok('then silence, without calls', calls.length === n + 1 && await bubble() === '', calls.length - n);
+  ok('and the mascot is back, with its own allowance', await until(async () => (await row()).mascot, 3000)); await page.click('[data-contexa] .ctxa-mas'); ok('a press on it works', await until(async () => (await row()).text.includes('Do it'), 3000) && other.join() === '/v1/next-steps', other.join());
+  await open('d'); await wait(2600); await page.reload(); await wait(900); await open('e'); await wait(2600); ok('then silence, without calls, and the mascot stays', calls.length === n + 1 && await bubble() === '' && (await row()).mascot, calls.length - n);
   const opt = await ctx.newPage(); await opt.setViewportSize({ width: 760, height: 900 }); await opt.goto('chrome-extension://' + id + '/options.html'); await wait(500);
   ok('the settings show it on, and say what is sent', await opt.isChecked('#auto') && /your messages in that chat and Claude’s latest reply to our server/.test(await opt.innerText('#autoNote'))); await opt.screenshot({ path: join(OUT, '7-settings.png') });
   await opt.click('#autoCard .slider'); await wait(300); ok('and turn it off', !(await opt.isChecked('#auto')) && (await opt.evaluate(() => chrome.storage.local.get())).auto === 'off');

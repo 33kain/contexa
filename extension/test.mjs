@@ -1882,12 +1882,16 @@ const TURNS = [
   h = go({ apiKey: KEY, model: 'claude-opus-5' }); await h.send({ type: 'setAuto', on: true }); r = await h.send(MSG); const p = h.calls[0].body;
   t('own key: straight to Anthropic, the backtested request', r.text === 'own text' && h.calls[0].url === 'https://api.anthropic.com/v1/messages' && h.calls[0].headers['x-api-key'] === KEY && p.model === 'claude-sonnet-5-6' && p.output_config.effort === 'low' && !('thinking' in p) && p.messages[0].content.startsWith("THIS CHAT, the user's messages:\n[1] make me"));
   delete h.store.apiKey; t('a yes given with an own key does not cover our server', (await h.send({ type: 'autoState' })).state === 'ask' && (await h.send({ ...MSG, chat: 'c3' })).error === 'off' && h.calls.length === 1);
-  h = go({ ...YES, apiKey: KEY }, { session: { autoOwnUse: { day: new Date().toISOString().slice(0, 10), calls: 150 } } }); r = await h.send(MSG); t('own key: a runaway loop stops at 150 a day', r.error === 'own_cap' && h.calls.length === 0);
+  h = go({ ...YES, apiKey: KEY }, { session: { autoOwnUse: { day: new Date().toISOString().slice(0, 10), calls: 150 } } }); r = await h.send(MSG);
+  t('own key: a runaway loop stops at 150 a day, and says so', r.error === 'quota' && r.limit === 150 && Date.parse(r.resetsAt) > Date.now() && h.calls.length === 0 && (await h.send({ type: 'autoState' })).paused === Date.parse(r.resetsAt) && (await h.send(MSG)).error === 'paused');
 
   const later = new Date(Date.now() + 3600e3).toISOString();
   h = go({ ...YES }, { res: () => ({ ok: false, status: 429, async json() { return { error: 'quota', limit: 20, resetsAt: later }; } }) });
   r = await h.send(MSG); const r2 = await h.send({ ...MSG, chat: 'c9' });
   t('the day is spent: said once, then no more calls', r.error === 'quota' && r.limit === 20 && r.resetsAt === later && r2.error === 'paused' && h.calls.length === 1);
+  t('the page is told until when, so the mascot can come back', (await h.send({ type: 'autoState' })).paused === Date.parse(later) && /Date\.now\(\) >= autoPaused/.test(readFileSync('./content.js', 'utf8')) && /ch\.autoPause/.test(readFileSync('./content.js', 'utf8')));
+  h.store.apiKey = KEY; r = await h.send({ ...MSG, chat: 'c9' }); t('an own key added then is not held back by it', r.text === undefined && h.calls.length === 2 && (await h.send({ type: 'autoState' })).paused === 0);
+  h = go({ ...YES, autoPause: { own: false, until: Date.now() - 1000 } }); r = await h.send(MSG); t('and a pause that is over is over', r.text === 'hosted text');
   h = go({ ...YES }, { res: () => ({ ok: false, status: 503, async json() { return { error: 'server_not_configured' }; } }) }); r = await h.send(MSG); await h.send(MSG); t('an error is not cached', r.error === 'server_not_configured' && h.calls.length === 2);
 }
 

@@ -47,7 +47,8 @@ into the box and it ran over claude.ai's own "Reply".
 **What it costs.** A short chat is about 620 new input tokens, 2,070 cached and
 170 output per message. Pauses inside a reply each looked like its end, so the
 wait doubles every time a reply resumes. Coming back to a chat, or reloading it,
-is served from the cache. 20 a day per device, apart from the 20 presses.
+is served from the cache. 20 a day per device, apart from the 20 presses; when they
+are spent, CONTEXA says so once and the mascot comes back for the rest of the day.
 
 **The worker** has `POST /v1/next-message`, and its counters are the first that
 are not in KV. Every admitted request writes two KV keys, the free plan allows

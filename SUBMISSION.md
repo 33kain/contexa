@@ -139,8 +139,10 @@ user's own messages in that conversation — their messages only, never Claude's
 earlier replies, and bounded to 40 messages and 12,000 characters — to write
 suggested next messages, either when the user presses its button or, after the
 user has pressed "Turn on" in the in-page question, after each reply and when a
-chat is opened. Only a suggestion the user takes, with Tab or a click, is placed
-in the page's message box. The extension never submits a message.
+chat is opened. It also reads the text in the page's message box, on the device
+only, to recognise a message the user has just sent and not to cover their typing;
+that text is held in memory and never stored or transmitted. Only a suggestion the
+user takes, with Tab or a click, is placed in the page's message box. The extension never submits a message.
 ```
 
 `https://api.anthropic.com/*`
@@ -169,7 +171,8 @@ forwards them to Anthropic's API, returns the result, and stores none of it.
   presses the button, or automatically **only after the user has turned that on**.
 - **Website content** — the text of the current reply, read from the page, plus
   the user's own messages, read at the moment of the press, or, with automatic
-  messages on, when the reply has finished or the chat is opened.
+  messages on, when the reply has finished or the chat is opened. The text in the
+  message box is read on the device and never leaves it.
 
 Leave unchecked: personally identifiable information, health, financial,
 location, web history, user activity.

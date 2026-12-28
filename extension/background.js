@@ -895,14 +895,18 @@ const AUTO_MIN_REPLY = 120;   // a one-liner has nothing to answer
 const AUTO_OWN_CAP = 150;     // a runaway loop must not eat someone's own key
 
 async function autoState() {
-  const s = await chrome.storage.local.get({ enabled: true, apiKey: '', auto: '', autoConsent: 0, autoVia: '', autoAsked: 0 });
+  const s = await chrome.storage.local.get({ enabled: true, apiKey: '', auto: '', autoConsent: 0, autoVia: '', autoAsked: 0, autoPause: null });
   const own = !!s.apiKey;
   const answered = s.autoConsent === AUTO_CONSENT && (s.auto !== 'on' || s.autoVia === 'hosted' || own);
   const state = s.enabled === false ? 'off'
     : answered ? (s.auto === 'on' ? 'on' : 'off')
     : s.autoAsked < AUTO_ASKS ? 'ask' : 'off';
-  return { state, own };
+  /* The day's allowance is spent: until it turns, nothing goes out and content.js draws the mascot again,
+     which has an allowance of its own. In local storage, because a content script hears no session changes. */
+  const p = s.autoPause, paused = p && p.own === own && Date.now() < p.until ? p.until : 0;
+  return { state, own, paused };
 }
+const pauseAuto = (own, until) => chrome.storage.local.set({ autoPause: { own, until } });
 async function setAuto(on) {
   const { own } = await autoState();
   await chrome.storage.local.set({ auto: on ? 'on' : 'off', autoConsent: AUTO_CONSENT, autoVia: own ? 'own' : 'hosted', autoAsked: 0 });
@@ -920,8 +924,7 @@ async function autoHosted(reply, turns) {
   });
   const data = await res.json().catch(() => null);
   if (res.status === 429) {
-    /* The day is spent. Nothing more goes out until it turns, and the page says so once. */
-    await chrome.storage.session.set({ autoPause: Date.parse(data?.resetsAt) || Date.now() + 3600000 });
+    await pauseAuto(false, Date.parse(data?.resetsAt) || Date.now() + 3600000);   // and the page says so once
     return { error: 'quota', limit: data?.error === 'quota' ? data.limit : undefined, resetsAt: data?.resetsAt };
   }
   if (!res.ok) return { error: data?.error || 'proxy_' + res.status };
@@ -932,7 +935,11 @@ async function autoOwn(reply, turns) {
   const day = new Date().toISOString().slice(0, 10);
   const { autoOwnUse: u } = await chrome.storage.session.get({ autoOwnUse: null });
   const calls = u && u.day === day ? u.calls : 0;
-  if (calls >= AUTO_OWN_CAP) return { error: 'own_cap' };
+  if (calls >= AUTO_OWN_CAP) {
+    const until = Date.parse(day) + 864e5;
+    await pauseAuto(true, until);
+    return { error: 'quota', limit: AUTO_OWN_CAP, resetsAt: new Date(until).toISOString() };
+  }
   await chrome.storage.session.set({ autoOwnUse: { day, calls: calls + 1 } });
   const res = await fetch(API_URL, {
     method: 'POST', signal: AbortSignal.timeout(20000),
@@ -948,7 +955,7 @@ async function autoOwn(reply, turns) {
   return { text: cleanNext(data) };
 }
 async function nextMessage(msg) {
-  const { state, own } = await autoState();
+  const { state, own, paused } = await autoState();
   if (state !== 'on') return { error: 'off' };
   const reply = String(msg.reply || '').slice(0, 6000), turns = cleanTurns(msg.turns);
   if (!turns.length || reply.length < AUTO_MIN_REPLY) return { error: 'no_turns' };
@@ -957,7 +964,7 @@ async function nextMessage(msg) {
     + '|' + reply.length + '|' + reply.slice(0, 120) + reply.slice(-120);
   const hit = await cacheGet(key);
   if (hit !== undefined) return hit;
-  if (!own && Date.now() < (await chrome.storage.session.get({ autoPause: 0 })).autoPause) return { error: 'paused' };
+  if (paused) return { error: 'paused' };
   let out;
   try { out = await (own ? autoOwn : autoHosted)(reply, turns); }
   catch (e) { return { error: 'network' }; }

@@ -104,6 +104,7 @@ PRIVACY, PLAINLY
 • With automatic messages off, nothing is sent until you press. A reply you never ask about never leaves your browser.
 • When you press, CONTEXA sends your own messages from that conversation and the reply you just received. Claude's earlier replies are never sent. Same session, new chat sends the same two things and gets a brief back; the brief stays in your browser until the new conversation opens.
 • To read your side of a long conversation whole, CONTEXA asks claude.ai's own API from your browser, with your existing login. That reading stays on your device.
+• To know when you have sent a message, and to stay out of the way while you type, CONTEXA reads the text in your message box. That stays on your device, in memory, and is never stored or sent.
 • Hard limits: at most 40 of your messages, 12,000 characters in total, and 6,000 characters of the reply. The backend enforces these itself.
 • Your conversation text is never stored. It is used to write the messages and then discarded.
 • No accounts, no profiles, no tracking, no analytics, no advertising, and nothing sold or shared.
