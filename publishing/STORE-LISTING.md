@@ -42,10 +42,10 @@ the one policy call worth remembering".
 ## Short description — 132 char limit
 
 ```
-Long claude.ai session? Carry it into a new chat as a brief: same session, fewer tokens. Up to four next messages. You send it.
+Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it into a new one and save tokens.
 ```
 
-*127 characters.* **This is the `description` field in `extension/manifest.json`,
+*125 characters.* Changed for 0.9.101. **This is the `description` field in `extension/manifest.json`,
 verbatim.** Keep it that way — two copies of one sentence is how the last three
 surfaces drifted.
 
@@ -54,7 +54,13 @@ surfaces drifted.
 ## Detailed description — 16,000 char limit
 
 ```
-Every message you send on claude.ai is processed with the whole conversation behind it. Forty messages in, each new one costs a forty-message read, and your usage limit goes with it. CONTEXA is a free Chrome extension that spends fewer tokens per thing done: it writes your next message so it lands the first time, and when a thread has grown heavy it hands you the exit.
+Every message you send on claude.ai is processed with the whole conversation behind it. Forty messages in, each new one costs a forty-message read, and your usage limit goes with it. CONTEXA is a free Chrome extension that writes your next message so it lands the first time, and when a thread has grown heavy it hands you the exit.
+
+YOUR NEXT MESSAGE, ALREADY WRITTEN
+
+Claude has just answered. Now what do you say? CONTEXA reads the reply and your own messages in that chat and writes the one message you might send next, in your language and about as long as you usually write. It appears in a small bubble above your message box, after each reply and when you come back to a chat. Tab or a click puts it in the box. Start typing and it is gone. Where it needs something only you know, it leaves a [blank] for you to fill in instead of making it up.
+
+This is off until you turn it on. CONTEXA asks you first and tells you what it sends. If you say no, you keep the button described below.
 
 MEASURED, NOT MODELLED
 
@@ -64,19 +70,19 @@ WHEN THE THREAD GETS HEAVY: SAME SESSION, NEW CHAT
 
 Past about 12,000 tokens, the CONTEXA card shows how much is re-read on every send and offers Same session, new chat. Press it and CONTEXA writes a brief from your side of the conversation: the goal, what is settled, what is open. It opens a new conversation (on Cowork, a new session in the same project) with the brief already in the message box. You read it, change it, and send it. The next thread starts at a few hundred tokens instead of a few hundred thousand. The brief is a summary and says so: what it does not carry stays behind, so on a thread where every detail still matters, stay.
 
-ONE PRESS, THE NEXT MESSAGE WRITTEN IN FULL
+OR ONLY WHEN YOU ASK: FOUR MESSAGES TO CHOOSE FROM
 
-When Claude finishes a reply, a small mascot appears above your message box. Press it and CONTEXA reads your own messages across the whole conversation, not just the last answer, and offers up to four next messages, each one complete: one ask, in your words, ready to send. Pick one and it lands in your box, whole. You edit it and send it yourself. A message that cannot draw a clarifying question is a round trip that never happens, and on a long thread the round trip is the expensive part.
+With automatic messages off, nothing is written until you want it. When Claude finishes a reply, a small mascot appears above your message box. Press it and CONTEXA reads your own messages across the whole conversation, not just the last answer, and offers up to four next messages, each one complete: one ask, in your words, ready to send. Pick one and it lands in your box, whole. You edit it and send it yourself. A message that cannot draw a clarifying question is a round trip that never happens, and on a long thread the round trip is the expensive part.
 
 Where a prompt needs something only you have, CONTEXA marks the spot as <paste here> instead of inventing it. Where the conversation already settled something, it may add a line starting "Assume:", so you change it before sending rather than discover it in the answer.
 
-NOTHING HAPPENS UNTIL YOU ASK
+NOTHING HAPPENS UNTIL YOU SAY SO
 
-The mascot is all that appears on its own. No request, no model call, nothing about your conversation leaves the page, and nothing counts against your daily allowance until you press. A reply you never ask about never leaves your browser.
+Until you turn automatic messages on, the mascot and that one question are all that appears on its own. Nothing about your conversation goes to our server or to Anthropic, and nothing counts against your daily allowance, until you press.
 
 WHEN IT HAS NOTHING TO SAY, IT SAYS NOTHING
 
-Every message CONTEXA offers has to be earned by something actually said in the conversation, by you or by Claude, and that is checked before anything reaches your screen. Nothing earned, nothing offered. On a one-question chat that is the usual result, and the correct one.
+Each of the four messages has to be earned by something actually said in the conversation, by you or by Claude, and that is checked before anything reaches your screen. Nothing earned, nothing offered. On a one-question chat that is the usual result, and the correct one.
 
 WHAT IT WILL NOT DO
 
@@ -85,18 +91,20 @@ It will not send anything on your behalf, ever. It will not rewrite what you typ
 HOW TO USE IT
 
 1. Install it and open a conversation on claude.ai.
-2. When a reply finishes, press the CONTEXA mascot above your message box.
-3. Pick one of the messages it offers. It lands in your box, whole. Edit if you want, send when you are ready.
+2. When a reply finishes, CONTEXA asks whether it should write your next message. Press Turn on, or Not now.
+3. Turned on: the message appears above your box. Press Tab or click it, edit if you want, and send it when you are ready. Not now: press the mascot whenever you want messages to choose from.
 4. On a long thread, press Same session, new chat, read the brief, click the chip. The new conversation opens with the brief in the box.
 
-No account. No sign-up. No API key needed. 20 presses a day are free, and picking a message costs nothing extra. With your own Anthropic API key the daily limit goes away and requests go straight from your browser to Anthropic, so nothing passes through our server at all.
+No account. No sign-up. No API key needed. Free every day: 20 automatic messages, and 20 presses of the button. With your own Anthropic API key requests go straight from your browser to Anthropic, so nothing passes through our server at all.
 
 PRIVACY, PLAINLY
 
 • CONTEXA runs only on claude.ai. It touches no other site.
-• Nothing is sent anywhere until you press. A reply you never ask about never leaves your browser.
+• Automatic messages are off until you turn them on. If you do, CONTEXA sends your own messages from the open chat and Claude's latest reply after each reply and when you open a chat. You can turn them off at any time in the settings.
+• With automatic messages off, nothing is sent until you press. A reply you never ask about never leaves your browser.
 • When you press, CONTEXA sends your own messages from that conversation and the reply you just received. Claude's earlier replies are never sent. Same session, new chat sends the same two things and gets a brief back; the brief stays in your browser until the new conversation opens.
 • To read your side of a long conversation whole, CONTEXA asks claude.ai's own API from your browser, with your existing login. That reading stays on your device.
+• To know when you have sent a message, and to stay out of the way while you type, CONTEXA reads the text in your message box. That stays on your device, in memory, and is never stored or sent.
 • Hard limits: at most 40 of your messages, 12,000 characters in total, and 6,000 characters of the reply. The backend enforces these itself.
 • Your conversation text is never stored. It is used to write the messages and then discarded.
 • No accounts, no profiles, no tracking, no analytics, no advertising, and nothing sold or shared.
@@ -144,5 +152,9 @@ listing never linked to it. The same address is `homepage_url` in
   `scripts/screenshots/slides.html` — designed illustrations rather than
   captures, each footed `Illustrative demo`. Upload in filename order: the new
   chat leads, because this copy does.
+- **For 0.9.101 none of the five shows the bubble.** What they show is still
+  there (with automatic messages off, and on long threads), so they are not wrong,
+  but the first thing a new user meets is missing. A new first slide is the one
+  worth making.
 - The live listing went to 0.9.68 on 2026-09-01. Check it against this file
   before pasting; this file is what it is supposed to say.

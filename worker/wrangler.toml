@@ -8,6 +8,16 @@ compatibility_date = "2026-08-01"
 binding = "CX_KV"
 id = "68d9d130c21741e8a5450f38f2942df7"
 
+# The automatic message's daily counters (class DayCounter in src/index.js). Created by the deploy
+# itself; nothing to set up. SQLite-backed, which is the kind the free plan has.
+[[durable_objects.bindings]]
+name = "CX_COUNT"
+class_name = "DayCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DayCounter"]
+
 [vars]
 # Model used for suggestions. Sonnet 5 on measured evidence: it obeys the label,
 # bullet and voice rules that Haiku ignores. Per-call cost is derived in

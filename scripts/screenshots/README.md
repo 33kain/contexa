@@ -35,6 +35,9 @@ shipped depends on it.
 - `capture.mjs` — the driver. Launches Chromium with the real `extension/`
   loaded, walks the product through five states, asserts the card's geometry,
   and writes the PNGs.
+- `auto-check.mjs` — the browser check of the automatic message (0.9.101), with
+  its own mock page and fake backend. `node scripts/screenshots/auto-check.mjs <outDir>`;
+  its header lists the variables it takes. About half a minute.
 - `mock-claude.html` — a mock of the DOM contract `content.js` reads. Read its
   header comment before editing: the nesting depth is load-bearing.
 

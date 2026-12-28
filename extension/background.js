@@ -121,6 +121,47 @@ Rules, in order of force:
 A session with nothing to carry over — one question, answered — earns an empty brief, and that is the honest answer: {"brief":""}.
 Reply with ONLY minified JSON: {"brief":"..."} — line breaks inside the string written as \\n.`;
 
+/* 0.9.101 - the automatic message. It is written without a click, for users who turned it on.
+   Backtested on 2026-12-28 as one unit: this text, the labels in nextContent, and the model and
+   effort in nextPayload. On the older claude-sonnet-5 the same text made up facts about the user in
+   10 of 20 chats, so none of the three moves without a new test. MUST stay byte-identical to the
+   other copy; build.mjs enforces it. */
+const NEXT_SYSTEM = `You write the user's next message in a claude.ai chat. You see what the user has written in this chat and Claude's latest reply. Write the ONE message this person would send now, the way they would type it. It appears as grey text in their message box: they take it or type over it. You are not improving a prompt, not offering options, and not talking to the user. You are the user, answering Claude.
+THREE KINDS OF PIECES. The message is built only from these:
+- An instruction to Claude: what it should do, make, change or start with next. You may decide this for the user.
+- A question to Claude.
+- A fact about the user, in one of two forms only: something they wrote themselves in this chat, or a blank in square brackets that says what goes in it, in their language, like [model] or [koliko cesto].
+WHAT COUNTS AS A FACT ABOUT THE USER. More than it seems:
+- Which one they mean, want to know about, own or are in. When the reply asks "which of these do you mean?", that is a fact, not a decision. It is a decision only when the reply asks what Claude should do or make next.
+- A "no". "It isn't mine", "I never ordered it" and "there is nothing there" are facts like any other.
+- What Claude guessed ("this is probably a gas boiler") and one side of an "if" ("if you rent"). The user has not confirmed either.
+- What they did. They have only just read the reply, so nothing it told them to do has been done. They have not checked, opened, sent or restarted anything.
+- A cause, a place, a time, a symptom or another person, even inside an "if", when it is there to make the message sound real.
+WHEN THE REPLY WANTS A FACT they have not written, take the first that works:
+1. The reply can answer for every case: ask for all of them in a few words.
+2. A question that helps whichever case is true, such as how to tell which one it is.
+3. A sentence with the fact as a blank, plus something useful around it: "it's a [model], where is the reset button". One blank, two at most. If the reply asked for more than that, leave the rest out. Do not fill it in.
+WHEN THE REPLY WANTS A DECISION, or offers to do something: decide what Claude does next, and name it.
+WHEN THE REPLY WANTS NOTHING: ask the concrete question it leaves open and has not already answered, or name the part of their first message that it missed.
+NEVER STALL. "I'll check and tell you", "one second", "let me explain" and "ok thanks" get nothing out of Claude. "Tell me more", "explain that again", "make it better" and "what do you suggest" fit under any reply. None of these is ever the message.
+HOW THEY WRITE. Copy the person, not a good writer.
+- The language of their latest message in this chat, even when the reply is in another one. If they type without diacritics, so do you.
+- Their length. Most real messages are under 100 characters and many are under 40. One sentence is normal, two is the limit, 200 characters is the ceiling.
+- Their capitals, punctuation and tone. No greeting, no thanks, no "please" unless they use it. No bullets, no headings, no quotes around the message.
+WORK IN THREE STEPS, and write all three.
+- "draft": the message that comes to mind first.
+- "claims": go through the draft and list every fact about the user in it, by the list above. For each one give "words": the user's own words that say it, copied exactly from the user's messages, never from the reply. If they did not write it, "words" is null. An instruction or a question is not a claim. [] when there are none.
+- "text": the final message. Keep a claim only when it has words. Turn every null claim into a blank or a question, or drop it. If the draft stalls, write a different message.
+Examples, all invented.
+- They wrote "how long is the ferry to the island". The reply gave the times of a north and a south route and ended "Which one are you taking?". {"draft":"the north one","claims":[{"fact":"takes the north route","words":null}],"text":"both, which one has the last boat back?"}
+- They wrote "my printer says paper jam but there is no paper". The reply gave four things to try and ended "Which printer is it?". {"draft":"it's a laser one, I opened the tray and it's empty","claims":[{"fact":"a laser printer","words":null},{"fact":"opened the tray","words":null},{"fact":"no paper in it","words":"there is no paper"}],"text":"it's a [model], where is the paper sensor on it?"}
+- They wrote "limun mi zuti, sta da radim". The reply said it is most likely watered too much and asked how often. {"draft":"da, zalivam ga svaki dan","claims":[{"fact":"zaliva svaki dan","words":null}],"text":"zalivam ga [koliko cesto], po cemu da znam da je previse?"}
+- They wrote "dinner idea for 6 people, two are vegetarian". The reply asked how many are coming and whether anyone has restrictions. {"draft":"6 people, two vegetarian, one dish that works for everyone","claims":[{"fact":"6 people","words":"for 6 people"},{"fact":"two vegetarians","words":"two are vegetarian"}],"text":"6 people, two vegetarian, one dish that works for everyone"}
+- They wrote "treba mi ime za kafic pored fakulteta". The reply listed eight names in three groups and asked which direction to continue in. {"draft":"ova druga grupa, daj jos pet u tom stilu ali krace","claims":[],"text":"ova druga grupa, daj jos pet u tom stilu ali krace"}
+- They wrote "I want to open a small shop". The reply asked what it would sell, where, and with what budget. {"draft":"a clothes shop in the centre, let me explain","claims":[{"fact":"sells clothes","words":null},{"fact":"in the centre","words":null}],"text":"it would sell [what], what should I check first before I spend anything?"}
+- They wrote "Write a cover email for the warehouse job, I start in March at the earliest". The reply is a good email that never says when they can start. {"draft":"Add that I can start in March at the earliest","claims":[{"fact":"can start in March at the earliest","words":"I start in March at the earliest"}],"text":"Add that I can start in March at the earliest"}
+Reply with ONLY minified JSON, keys in this order: {"draft":"...","claims":[{"fact":"...","words":null}],"text":"..."}`;
+
 async function getSettings() {
   return chrome.storage.local.get(DEFAULTS);
 }
@@ -657,6 +698,35 @@ function salvageTruncated(t, start) {
     return parsed;
   } catch { return null; }
 }
+/* 0.9.101 - the automatic message's request and its cleaner, one copy for both paths. The model is
+   fixed here and does not follow MODEL or a model typed in the settings: see NEXT_SYSTEM. There is no
+   `thinking` field because this model rejects turning it off; low effort keeps it short. */
+const NEXT_MODEL = 'claude-sonnet-5-6';
+const NEXT_MAX_CHARS = 400;
+function nextContent(turns, reply) {
+  return 'THIS CHAT, the user\'s messages:\n' + turns.map(t => '[' + t.i + '] ' + t.text).join('\n')
+    + '\n\nCLAUDE\'S LATEST REPLY:\n' + reply;
+}
+function nextPayload(turns, reply) {
+  return {
+    model: NEXT_MODEL,
+    max_tokens: 4000,
+    output_config: { effort: 'low' },
+    system: cachedSystem(NEXT_SYSTEM),
+    messages: [{ role: 'user', content: nextContent(turns, reply) }]
+  };
+}
+/* One line of text or nothing. A refusal, a broken answer and an overlong one all mean no message:
+   the user did not ask for this one, so there is nothing to apologise for. */
+function cleanNext(data) {
+  if (!data || data.stop_reason === 'refusal') return '';
+  const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text || '').join('');
+  let text;
+  try { text = extractJson(raw).text; } catch { return ''; }
+  if (typeof text !== 'string') return '';
+  text = text.replace(/\s+/g, ' ').trim();
+  return text.length <= NEXT_MAX_CHARS ? text : '';
+}
 /* end of the injected helper block — build.mjs reads to here for byte-identity */
 
 /* Hosted path: the proxy holds the API key, so the user needs nothing. Returns
@@ -810,9 +880,115 @@ async function cachePut(k, v) {
   } catch { /* a cache that cannot write is a cache miss, never an error */ }
 }
 
+/* ---------------- 0.9.101 - the automatic message ------------------------ */
+/* The one part of CONTEXA that sends something nobody clicked for at that moment, so it is off until
+   the user turns it on, for everyone: new installs, updates, own key or not. The question and its
+   wording are in next-message.js; the answer is kept and ENFORCED here, so a page script that asks
+   too early gets nothing.
+
+   AUTO_CONSENT is the version of what was agreed to. Raise it when what is sent, when, or where
+   changes, and everyone is asked again. `autoVia` is where the user agreed the text may go: a yes
+   given with an own key covers only Anthropic, so removing the key brings the question back. */
+const AUTO_CONSENT = 1;
+const AUTO_ASKS = 3;          // the question shows on at most this many page loads, then only the settings have it
+const AUTO_MIN_REPLY = 120;   // a one-liner has nothing to answer
+const AUTO_OWN_CAP = 150;     // a runaway loop must not eat someone's own key
+
+async function autoState() {
+  const s = await chrome.storage.local.get({ enabled: true, apiKey: '', auto: '', autoConsent: 0, autoVia: '', autoAsked: 0, autoPause: null });
+  const own = !!s.apiKey;
+  const answered = s.autoConsent === AUTO_CONSENT && (s.auto !== 'on' || s.autoVia === 'hosted' || own);
+  const state = s.enabled === false ? 'off'
+    : answered ? (s.auto === 'on' ? 'on' : 'off')
+    : s.autoAsked < AUTO_ASKS ? 'ask' : 'off';
+  /* The day's allowance is spent: until it turns, nothing goes out and content.js draws the mascot again,
+     which has an allowance of its own. In local storage, because a content script hears no session changes. */
+  const p = s.autoPause, paused = p && p.own === own && Date.now() < p.until ? p.until : 0;
+  return { state, own, paused };
+}
+const pauseAuto = (own, until) => chrome.storage.local.set({ autoPause: { own, until } });
+async function setAuto(on) {
+  const { own } = await autoState();
+  await chrome.storage.local.set({ auto: on ? 'on' : 'off', autoConsent: AUTO_CONSENT, autoVia: own ? 'own' : 'hosted', autoAsked: 0 });
+  return { ok: true };
+}
+
+async function autoHosted(reply, turns) {
+  const { proxyUrl } = await chrome.storage.local.get({ proxyUrl: DEFAULT_PROXY_URL });
+  const base = String(proxyUrl || DEFAULT_PROXY_URL).replace(/\/+$/, '');
+  if (/YOUR-SUBDOMAIN/.test(base)) return { error: 'proxy_not_configured' };
+  const res = await fetch(base + '/v1/next-message', {
+    method: 'POST', signal: AbortSignal.timeout(20000),
+    headers: { 'content-type': 'application/json', 'x-cx-device': await getDeviceToken() },
+    body: JSON.stringify({ reply, turns })
+  });
+  const data = await res.json().catch(() => null);
+  if (res.status === 429) {
+    await pauseAuto(false, Date.parse(data?.resetsAt) || Date.now() + 3600000);   // and the page says so once
+    return { error: 'quota', limit: data?.error === 'quota' ? data.limit : undefined, resetsAt: data?.resetsAt };
+  }
+  if (!res.ok) return { error: data?.error || 'proxy_' + res.status };
+  return typeof data?.text === 'string' ? { text: data.text } : { error: 'bad_response' };
+}
+async function autoOwn(reply, turns) {
+  const { apiKey } = await getSettings();
+  const day = new Date().toISOString().slice(0, 10);
+  const { autoOwnUse: u } = await chrome.storage.session.get({ autoOwnUse: null });
+  const calls = u && u.day === day ? u.calls : 0;
+  if (calls >= AUTO_OWN_CAP) {
+    const until = Date.parse(day) + 864e5;
+    await pauseAuto(true, until);
+    return { error: 'quota', limit: AUTO_OWN_CAP, resetsAt: new Date(until).toISOString() };
+  }
+  await chrome.storage.session.set({ autoOwnUse: { day, calls: calls + 1 } });
+  const res = await fetch(API_URL, {
+    method: 'POST', signal: AbortSignal.timeout(20000),
+    headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify(nextPayload(turns, reply))
+  });
+  if (!res.ok) {
+    console.warn('[CONTEXA] api error', res.status, (await res.text().catch(() => '')).slice(0, 300));
+    return { error: 'api_' + res.status };
+  }
+  const data = await res.json();
+  console.log('[CONTEXA] usage', usageOf(data));
+  return { text: cleanNext(data) };
+}
+async function nextMessage(msg) {
+  const { state, own, paused } = await autoState();
+  if (state !== 'on') return { error: 'off' };
+  const reply = String(msg.reply || '').slice(0, 6000), turns = cleanTurns(msg.turns);
+  if (!turns.length || reply.length < AUTO_MIN_REPLY) return { error: 'no_turns' };
+  /* The same cache as the row: a page reload shows what was already written instead of paying again. */
+  const key = 'next|' + String(msg.chat || '') + '|' + turns[turns.length - 1].text.slice(0, 200)
+    + '|' + reply.length + '|' + reply.slice(0, 120) + reply.slice(-120);
+  const hit = await cacheGet(key);
+  if (hit !== undefined) return hit;
+  if (paused) return { error: 'paused' };
+  let out;
+  try { out = await (own ? autoOwn : autoHosted)(reply, turns); }
+  catch (e) { return { error: 'network' }; }
+  if (!out.error) await cachePut(key, out);
+  return out;
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {
-    if (msg.type === 'nextSteps') {
+    if (msg.type === 'nextMessage') {
+      sendResponse(await nextMessage(msg));
+
+    } else if (msg.type === 'autoState') {
+      sendResponse(await autoState());
+
+    } else if (msg.type === 'setAuto') {
+      sendResponse(await setAuto(msg.on === true));
+
+    } else if (msg.type === 'autoAsked') {
+      const { autoAsked } = await chrome.storage.local.get({ autoAsked: 0 });
+      await chrome.storage.local.set({ autoAsked: autoAsked + 1 });
+      sendResponse({ ok: true });
+
+    } else if (msg.type === 'nextSteps') {
       const { apiKey } = await getSettings();
       const reply = (msg.reply || '').slice(0, 6000);
       /* Cleaned here as well as in the worker. The own-key path never touches
@@ -931,7 +1107,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         // real answer about which backend build is live, not just a reachability ping.
         sendResponse(res.ok && data.ok
           ? { ok: true, limit: data.limit, version: data.version, model: data.model,
-              configured: data.configured }
+              autoLimit: data.autoLimit, configured: data.configured }
           : { error: 'http_' + res.status });
       } catch (e) { sendResponse({ error: 'network' }); }
 

@@ -9,6 +9,61 @@ backend's live version separately so a deploy can be told from a no-op.
 
 ---
 
+## 0.9.101 — Extension + Worker (the automatic message, off until the user turns it on)
+
+*CONTEXA asks whether it should write your next message. Say yes, and it is
+waiting above the box after each reply and when you open a chat.*
+
+The owner's judgement of the row on 2026-12-28 was that it had become static:
+the same kinds of moves every time. The new idea was one message instead of a
+menu, the one the user would have typed, written from the latest reply and the
+user's own messages in the chat.
+
+**What was tested, and what was not.** The prompt went through three drafts
+against real past chats. The owner would have sent 19 of the 20 messages in the
+round they rated, as written or with a small edit. The third draft was then checked for made-up facts about the
+user: on `claude-sonnet-5` it still made them up in 10 of 20 chats, on
+`claude-sonnet-5-6` in 1 of 21. So prompt, input labels, model and effort ship as
+one unit (`NEXT_SYSTEM`, `nextContent`, `nextPayload`), and this call does not
+follow the shipped model or a model typed in the settings. A trial build then ran
+in the owner's own Chrome. Its rule was to count the first 20 suggestions before
+deciding; the owner decided to ship before they were counted, so how often people
+take the message is not known.
+
+**The question.** Until now nothing left the page without a click. Writing the
+message before the user asks means sending the text before the user asks, so it is
+off for everyone, updates included, until they press *Turn on* under a sentence
+that says what is sent, when and where. `background.js` holds the answer and
+refuses the request without it. Tab, typing and clicks made by the page are not a
+yes. *Not now* is final; an ignored question shows on at most three page loads. A
+yes given with an own key covers only Anthropic: remove the key and it asks again.
+
+**What changes on the page.** With it on, on ordinary chats, the mascot steps
+aside for the bubble; the thread's weight and *Same session, new chat* stay. With
+it off, and on Cowork, everything is as in 0.9.100. The bubble sits outside the
+page's own tree and pushes nothing but one margin. The first trial wrote grey text
+into the box and it ran over claude.ai's own "Reply".
+
+**What it costs.** A short chat is about 620 new input tokens, 2,070 cached and
+170 output per message. Pauses inside a reply each looked like its end, so the
+wait doubles every time a reply resumes. Coming back to a chat, or reloading it,
+is served from the cache. 20 a day per device, apart from the 20 presses; when they
+are spent, CONTEXA says so once and the mascot comes back for the rest of the day.
+
+**The worker** has `POST /v1/next-message`, and its counters are the first that
+are not in KV. Every admitted request writes two KV keys, the free plan allows
+1,000 writes a day, and a write over that throws, so messages nobody clicks for
+could have taken down the row and the brief as well. A Durable Object
+(`DayCounter`) counts them instead, and if it fails, no request goes out. The
+deploy creates it; there is nothing to set up.
+
+**Deploy order:** the worker first, then the package. An installed 0.9.100 never
+calls the new endpoint.
+
+Not done: the store screenshots do not show the bubble yet.
+
+---
+
 ## 0.9.100 — Extension (the mascot appears again on claude.ai; worker build number only)
 
 *CONTEXA shows up under Claude's replies again.*

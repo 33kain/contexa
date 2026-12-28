@@ -84,9 +84,9 @@
 
 <main id="main">
 <div class="prose">
-<p class="stamp">Describes version 0.9.100. Names in monospace are identifiers in the code. The numbers are read from <code>worker/src/index.js</code> and, where the table says so, <code>extension/content.js</code>; the code stays the source when the two disagree.</p>
+<p class="stamp">Describes version 0.9.101. Names in monospace are identifiers in the code. The numbers are read from <code>worker/src/index.js</code> and, where the table says so, <code>extension/content.js</code>; the code stays the source when the two disagree.</p>
 
-<p>There are two moments, and only the second costs anything.</p>
+<p>This is what happens with automatic messages off, which is how CONTEXA starts. <a href="#automatic">Automatic messages</a> are described below. There are two moments, and only the second costs anything.</p>
 <p>The first is the reply finishing. The content script watches claude.ai's <code>data-is-streaming</code> attribute; when it flips to false (a 1.2 s settle timer is the fallback), the script copies the reply out of the page and stops. It draws one trigger above the message box, and, to size the thread, asks claude.ai's own API from your browser how large the conversation is (<code>refineThread</code>; on a Cowork session, <code>coworkRead</code> takes the exact token count from the session record). That reading stays on your device. It makes no request to the backend and no model call. A reply you never ask about never leaves the page.</p>
 <p>The second is you pressing that trigger. Only now does it read your own messages, through the same API, and send them with the reply to the backend, or, with your own key, straight to Anthropic. The model returns candidate moves, two gates check each one, and what survives is a row of at most four. If nothing survives, there is no row.</p>
 
@@ -156,6 +156,23 @@ own key   extension → api.anthropic.com
 <h2 id="box">What lands in the box</h2>
 <p>Clicking a move puts its whole prompt in the message box in one step, as a single block of text. If you already have a draft there, the prompt goes below it; nothing you typed is replaced. Nothing is sent; you edit and send it yourself. Picking costs nothing, because the messages arrived already written. Everything the model returns (labels, texts, evidence) is rendered as text, never as markup, because it is generated text drawn into a third-party page. The row for a reply is kept in the extension's session storage (<code>chrome.storage.session</code>: gone when the browser closes, sixty entries, oldest out, errors never kept), so pressing twice under the same reply does not spend twice.</p>
 
+<h2 id="automatic">Automatic messages</h2>
+<p>From version 0.9.101 CONTEXA can write your next message without a press. It asks first, in a bubble above the message box that says what would be sent, when and where. Only a press on <em>Turn on</em>, there or in the settings, is a yes. The answer is kept by the service worker (<code>autoState</code>), which refuses the request without it, and it is asked again if what is sent, when or where ever changes (<code>AUTO_CONSENT</code>).</p>
+<p>Turned on, <code>next-message.js</code> watches the text of the latest reply. When it has stood still for a moment, or when you open a chat that already has a reply, it sends the same two things a press sends: your own messages and that reply. One message comes back. Tab or a click puts it in the box, typing removes it. It works on ordinary chats; on Cowork the button stays. The mascot steps aside, and the thread's weight and Same session, new chat stay where they were. When the day's automatic messages are used up, the mascot comes back until midnight UTC.</p>
+<p>The message is written by <code>claude-sonnet-5-6</code> on both paths, whatever model is set in the settings: the prompt was tested on that model, and on the older one it made up facts about the user. Where it needs a fact you have not written, it leaves a [blank]. It is one message rather than a menu, so the two gates above do not apply to it.</p>
+<div class="scroll">
+<table>
+  <caption>Limits of the automatic message</caption>
+  <thead><tr><th scope="col">Limit</th><th scope="col">Value</th><th scope="col">Constant</th><th scope="col">Enforced by</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Per device per day</th><td>20, reset at midnight UTC, separate from the 20 presses</td><td><code>AUTO_PER_DAY</code></td><td>the worker</td></tr>
+    <tr><th scope="row">Per hashed IP address per day</th><td>200</td><td><code>AUTO_IP_DAILY_LIMIT</code></td><td>the worker</td></tr>
+    <tr><th scope="row">Per day with your own key</th><td>150</td><td><code>AUTO_OWN_CAP</code></td><td>the extension</td></tr>
+    <tr><th scope="row">Text sent</th><td colspan="3">the same limits as in the table above</td></tr>
+  </tbody>
+</table>
+</div>
+
 <h2 id="start-fresh">Same session, new chat: the exit from a thread</h2>
 <p>The moves are ways into the thread you are in. Same session, new chat is the way out, and it is drawn only when there is a thread worth leaving. <code>threadTokens</code> sizes the conversation (the API count when it answers, the page at four characters per token when it does not); past <code>LONG_THREAD_TOKENS</code>, 12,000, the card's label row carries the number re-read on every send and the control. Pressing it reads the session exactly as a press for moves does and asks for a brief instead: <code>FORK_SYSTEM</code>, byte-identical on both paths like the moves prompt, returns the goal, what is settled, what is open, in a few hundred tokens, capped at <code>FORK_MAX_TOKENS</code>, 2,000. A brief cut at the ceiling is salvaged at a clean line and marked partial, never padded. It spends one of the day's twenty.</p>
 <p>The brief renders as one chip. Clicking it parks the brief with the service worker (<code>stageBrief</code>, session storage, two-minute life, consumed on read) and opens the new conversation: <code>claude.ai/new</code> for a chat, or on Cowork the session's project page, whose address is the session record's <code>chat_project_id</code> decoded (it is the project's uuid in base58). The content script loading there finds a message box with no messages and puts the brief in it, unsent. No URL carries the text.</p>
@@ -204,7 +221,7 @@ own key   extension → api.anthropic.com
     </div>
     <div class="footer-bottom">
       <span>© <span id="year">2026</span> CONTEXA. Independent project — not affiliated with, endorsed by, or sponsored by Anthropic.</span>
-      <span>Version 0.9.100 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
+      <span>Version 0.9.101 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
     </div>
   </div>
 </footer>

@@ -4,7 +4,8 @@ A thin Cloudflare Worker that proxies suggestion requests to Anthropic using
 **your** API key, so users of the extension never need one of their own. Two
 POST endpoints share every gate and the same daily quota: `/v1/next-steps`
 (the row of moves) and, since 0.9.73, `/v1/fork` (the brief that seeds a
-fresh chat).
+fresh chat). A third, `/v1/next-message` (0.9.101, the automatic message), passes
+the same gates and has a quota of its own.
 
 You run these commands — I never see or handle your key.
 
@@ -62,6 +63,7 @@ Read that response as four separate checks:
 | `model` | the tier that will actually serve requests (`env.MODEL` from `wrangler.toml`, falling back to the constant) |
 | `configured` | `false` means `ANTHROPIC_API_KEY` is missing and every suggestion request will fail with `server_not_configured` |
 | `limit` | the per-device daily quota the client will be held to |
+| `autoLimit`, `autoModel` | the same for the automatic message, and the model it always uses (missing: a build older than 0.9.101) |
 
 ## 5. Point the extension at it
 
@@ -158,8 +160,12 @@ Raise or lower the limits at the top of `src/index.js`.
 
 KV counters are eventually consistent, so a user firing several requests in the
 same instant might slip a couple past the limit. That is fine for a soft quota.
-If you ever need exact enforcement, move the counter to a Durable Object — the
-call sites in `bumpQuota()` are the only thing that changes.
+
+KV also has a hard edge on the free plan: 1,000 writes a day, two per admitted
+request, and a write over that throws. The automatic message is counted in a
+Durable Object for that reason (`DayCounter`, binding `CX_COUNT`; the migration in
+`wrangler.toml` creates it on deploy). `bumpQuota()` still uses KV. If the button
+ever gets near 500 presses a day in total, move it to `bumpAuto()` too.
 
 ## Monitoring
 

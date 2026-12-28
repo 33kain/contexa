@@ -969,13 +969,15 @@ const TURNS = [
   t('and states the quota in the unit the worker enforces',
     /20 replies a day/i.test(rdme));
 
-  t('manifest description names the row it renders, not the interview',
-    /next messages/i.test(desc) && !/question/i.test(desc));
+  t('manifest description names the message it writes, not the interview',
+    /next message/i.test(desc) && !/question/i.test(desc));
   /* "up to" is load-bearing in the one sentence most people read. Zero is a
      valid outcome, so a description promising four would be the floor this
      product spent three versions removing, printed on the storefront. */
-  t('and says "up to", so the storefront promises no floor',
-    /up to four/i.test(desc));
+  /* 0.9.101: the description names one message and no count. If a count comes
+     back, "up to" comes back with it. */
+  t('and any count says "up to", so the storefront promises no floor',
+    !/\b(four|4|three|3)\b/i.test(desc.replace(/up to (four|4)/gi, '')) && /ignore it/i.test(desc));
   /* Click COMPOSES; it never sends. The first draft of this line ended "Click
      one to send it", which fit the limit and inverted the product's central
      promise. Worth an assertion: it is the claim a reviewer checks first. */
@@ -1004,6 +1006,19 @@ const TURNS = [
   }
   t('and the runtime quota line agrees with the HTML it overwrites',
     /20 replies a day/.test(ojs) && /20 replies a day/.test(opts));
+
+  /* 0.9.101 - the automatic message sends text without a click, so what is said about it is part of
+     what the user agreed to. The numbers come from the code; the question says what, when and where. */
+  const wrk = readFileSync('../worker/src/index.js', 'utf8'), bg = readFileSync('./background.js', 'utf8'), nm = readFileSync('./next-message.js', 'utf8');
+  const per = (wrk.match(/const AUTO_PER_DAY = (\d+)/) || [])[1], own = (bg.match(/const AUTO_OWN_CAP = (\d+)/) || [])[1];
+  const policy = readFileSync('../publishing/PRIVACY.md', 'utf8').replace(/\s+/g, ' '), store = readFileSync('../publishing/STORE-LISTING.md', 'utf8');
+  t('the automatic quota is the same number everywhere it is promised',
+    !!per && [opts, ojs, rdme].every(s => s.includes(per + ' automatic messages')) && policy.includes('At most ' + per + ' a day on the hosted service') && store.includes(per + ' automatic messages'));
+  t('and so is the own-key stop', !!own && ojs.includes('(' + own + ' a day at most)') && policy.includes(own + ' a day with your own key') && rdme.includes(own + ' a day'));
+  for (const [where, s] of [['the question', nm], ['the settings', ojs]])
+    t(where + ' says what is sent and where', /your messages in that chat and Claude’s latest reply/.test(s) && /straight to Anthropic, on your own API key/.test(s) && /to our server, which passes them to Anthropic/.test(s));
+  t('the question says when, and that the chat is the user\'s', /after each reply and when you open a chat/.test(nm) && /nothing is ever sent there for you/.test(nm));
+  t('the store description in the listing is the one in the manifest', store.includes('\n' + desc + '\n'));
 }
 
 /* ---- v2: history mining, client side --------------------------------------
@@ -1830,6 +1845,54 @@ const TURNS = [
   t('the old body holding the new one counts as one reply', count(bothRow) === 2 && outerReplies(bothRow.querySelectorAll(RSEL)).length === 1);
   const tt = (c.match(/function threadTokens\(\)[\s\S]*?\n  \}/) || [''])[0];
   t('the thread size counts each reply once', /outerReplies\(document\.querySelectorAll\(RESPONSE_SEL\)\)/.test(tt));
+}
+
+/* ---- 0.9.101: the automatic message, the background half ---------------- */
+{
+  const REPLY = 'r'.repeat(130), MSG = { type: 'nextMessage', chat: 'c1', reply: REPLY, turns: TURNS };
+  /* load() answers with moves; here the answer is one text, or whatever the case needs. */
+  const go = (storage, { res, session } = {}) => {
+    const h = load({ storage, session }); h.calls = [];
+    h.sandbox.AbortSignal = AbortSignal;
+    h.sandbox.fetch = async (url, o) => { h.calls.push({ url, body: JSON.parse(o.body), headers: o.headers }); const a = res ? res(url) : null; if (a) return a;
+      const own = /api\.anthropic/.test(url);
+      return { ok: true, status: 200, async text() { return ''; }, async json() { return own ? { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"draft":"d","claims":[],"text":"own text"}' }] } : { text: 'hosted text', quota: { used: 1, limit: 20 } }; } }; };
+    return h;
+  };
+  const YES = { auto: 'on', autoConsent: 1, autoVia: 'hosted' }, KEY = 'sk-test';
+  let h = go({}), r;
+  t('a new install is asked, and nothing goes out before the answer', (await h.send({ type: 'autoState' })).state === 'ask' && (await h.send(MSG)).error === 'off' && h.calls.length === 0);
+  h = go({ apiKey: KEY }); r = await h.send(MSG); t('the same with an own key', r.error === 'off' && h.calls.length === 0 && (await h.send({ type: 'autoState' })).state === 'ask');
+  h = go({ auto: 'on' }); r = await h.send(MSG); t('"on" without a recorded consent is not a yes', r.error === 'off' && h.calls.length === 0);
+  h = go({ ...YES, autoConsent: 0 }); t('a yes to an older wording is asked again', (await h.send({ type: 'autoState' })).state === 'ask' && (await h.send(MSG)).error === 'off');
+  h = go({ ...YES, enabled: false }); r = await h.send(MSG); t('CONTEXA off means off', r.error === 'off' && h.calls.length === 0);
+
+  h = go({}); await h.send({ type: 'setAuto', on: false }); t('"Not now" is kept and not asked again', (await h.send({ type: 'autoState' })).state === 'off' && h.store.auto === 'off');
+  h = go({}); for (let i = 0; i < 3; i++) await h.send({ type: 'autoAsked' }); t('the question stops after three page loads without an answer', (await h.send({ type: 'autoState' })).state === 'off' && !h.store.auto);
+  await h.send({ type: 'setAuto', on: true }); t('and the settings can still turn it on', (await h.send({ type: 'autoState' })).state === 'on');
+
+  h = go({}); await h.send({ type: 'setAuto', on: true }); r = await h.send(MSG);
+  t('after a yes: one hosted call to its own endpoint', r.text === 'hosted text' && h.calls.length === 1 && /\/v1\/next-message$/.test(h.calls[0].url) && h.calls[0].headers['x-cx-device'].length >= 16);
+  t('with the reply and the turns, and nothing else', Object.keys(h.calls[0].body).sort().join() === 'reply,turns');
+  r = await h.send(MSG); t('the same chat again: from the cache', r.text === 'hosted text' && h.calls.length === 1);
+  const h2 = go({ ...YES }, { session: h.sess }); r = await h2.send(MSG); t('also after the service worker was torn down', r.text === 'hosted text' && h2.calls.length === 0);
+  r = await h.send({ ...MSG, chat: 'c2' }); t('another chat with the same words is not served from it', h.calls.length === 2);
+  r = await h.send({ ...MSG, reply: 'short' }); t('a one-line reply is not asked about', r.error === 'no_turns' && h.calls.length === 2);
+
+  h = go({ apiKey: KEY, model: 'claude-opus-5' }); await h.send({ type: 'setAuto', on: true }); r = await h.send(MSG); const p = h.calls[0].body;
+  t('own key: straight to Anthropic, the backtested request', r.text === 'own text' && h.calls[0].url === 'https://api.anthropic.com/v1/messages' && h.calls[0].headers['x-api-key'] === KEY && p.model === 'claude-sonnet-5-6' && p.output_config.effort === 'low' && !('thinking' in p) && p.messages[0].content.startsWith("THIS CHAT, the user's messages:\n[1] make me"));
+  delete h.store.apiKey; t('a yes given with an own key does not cover our server', (await h.send({ type: 'autoState' })).state === 'ask' && (await h.send({ ...MSG, chat: 'c3' })).error === 'off' && h.calls.length === 1);
+  h = go({ ...YES, apiKey: KEY }, { session: { autoOwnUse: { day: new Date().toISOString().slice(0, 10), calls: 150 } } }); r = await h.send(MSG);
+  t('own key: a runaway loop stops at 150 a day, and says so', r.error === 'quota' && r.limit === 150 && Date.parse(r.resetsAt) > Date.now() && h.calls.length === 0 && (await h.send({ type: 'autoState' })).paused === Date.parse(r.resetsAt) && (await h.send(MSG)).error === 'paused');
+
+  const later = new Date(Date.now() + 3600e3).toISOString();
+  h = go({ ...YES }, { res: () => ({ ok: false, status: 429, async json() { return { error: 'quota', limit: 20, resetsAt: later }; } }) });
+  r = await h.send(MSG); const r2 = await h.send({ ...MSG, chat: 'c9' });
+  t('the day is spent: said once, then no more calls', r.error === 'quota' && r.limit === 20 && r.resetsAt === later && r2.error === 'paused' && h.calls.length === 1);
+  t('the page is told until when, so the mascot can come back', (await h.send({ type: 'autoState' })).paused === Date.parse(later) && /Date\.now\(\) >= autoPaused/.test(readFileSync('./content.js', 'utf8')) && /ch\.autoPause/.test(readFileSync('./content.js', 'utf8')));
+  h.store.apiKey = KEY; r = await h.send({ ...MSG, chat: 'c9' }); t('an own key added then is not held back by it', r.text === undefined && h.calls.length === 2 && (await h.send({ type: 'autoState' })).paused === 0);
+  h = go({ ...YES, autoPause: { own: false, until: Date.now() - 1000 } }); r = await h.send(MSG); t('and a pause that is over is over', r.text === 'hosted text');
+  h = go({ ...YES }, { res: () => ({ ok: false, status: 503, async json() { return { error: 'server_not_configured' }; } }) }); r = await h.send(MSG); await h.send(MSG); t('an error is not cached', r.error === 'server_not_configured' && h.calls.length === 2);
 }
 
 console.log(fails.length ? '\nFAILED: ' + fails.join(', ') : '\nall extension checks passed');

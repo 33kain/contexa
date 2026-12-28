@@ -104,6 +104,8 @@
 
 <h2 id="versions">By version, newest first</h2>
 <dl>
+  <dt><code>0.9.101</code></dt>
+  <dd>CONTEXA can write one message by itself, after each reply and when you open a chat. That means sending text without a press, so it asks first, and the service worker refuses the request until the answer is yes. The first design put grey text inside the message box, where it ran over claude.ai's own; it is a bubble above the box now.</dd>
   <dt><code>0.9.100</code></dt>
   <dd>In October 2026 claude.ai renamed the element that holds a reply, and the extension went silent: no button, no error. It now reads both the old and the new page. The worker's build number follows the manifest; nothing it does changes.</dd>
   <dt><code>0.9.99</code></dt>
@@ -193,7 +195,7 @@
 </ul>
 
 <h2 id="status">Status</h2>
-<p>Version 0.9.100 is the number in the extension's manifest and in the worker's <code>BUILD</code> constant; the worker's <code>/v1/health</code> reports it with the model and the limit, so a deploy can be told from a no-op. The shipped model on both paths is <code>claude-sonnet-5</code>. The open questions of the field test are how often a press earns nothing, and how much of a long thread a brief actually replaces.</p>
+<p>Version 0.9.101 is the number in the extension's manifest and in the worker's <code>BUILD</code> constant; the worker's <code>/v1/health</code> reports it with the model and the limit, so a deploy can be told from a no-op. The shipped model on both paths is <code>claude-sonnet-5</code>, and <code>claude-sonnet-5-6</code> for the automatic message. The open questions of the field test are how often a press earns nothing, and how much of a long thread a brief actually replaces.</p>
 </div>
 </main>
 
@@ -214,7 +216,7 @@
     </div>
     <div class="footer-bottom">
       <span>© <span id="year">2026</span> CONTEXA. Independent project — not affiliated with, endorsed by, or sponsored by Anthropic.</span>
-      <span>Version 0.9.100 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
+      <span>Version 0.9.101 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
     </div>
   </div>
 </footer>
