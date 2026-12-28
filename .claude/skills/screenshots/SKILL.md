@@ -13,6 +13,8 @@ Three renderers take HTML to PNG, and one harness runs the real extension:
 | `node scripts/promo/render.mjs` | `scripts/promo/tiles.html` | `store-assets/promo-tile-440x280.png`, `promo-marquee-1400x560.png` |
 | `node scripts/icon/render.mjs` (first, when the icon changes) | `store-assets/contexa-mascot-icon.svg`, `…-16.svg` | the icon PNGs in `extension/icons/` and `store-assets/`, the favicon, and every inline copy |
 | `node scripts/website/render.mjs` | `scripts/website/assets.html` | `publishing/website/` social preview + `apple-touch-icon.png` |
+| `node scripts/website/gif.mjs` | `publishing/website/` (the home page's instrument) | `store-assets/contexa-demo.gif` (needs ffmpeg) |
+| `node scripts/website/check.mjs` | `publishing/website/` | nothing shipped: opens every page under the real CSP and fails on a dead link, an inline style, sideways scroll, a stale footer |
 | `xvfb-run -a node scripts/screenshots/capture.mjs` | `mock-claude.html` + the real `extension/` | depends on the mode (see below) |
 
 **Edit the HTML and re-render. Never retouch a PNG.** The shipped screenshots are

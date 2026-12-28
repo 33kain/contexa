@@ -19,6 +19,9 @@ root) — these are convenience scripts run by hand.
   dashboard field. Paste from there, never from the `.md` files.
 - `icon/` — exports the app icon from `store-assets/contexa-mascot-icon.svg` to every place
   that uses it: the extension, the store icon, the site and the boards of the store images.
+- `website/` — `check.mjs` opens every page of the site the way Cloudflare serves it (CSP
+  included) and fails on what would break there; `--serve` only serves it. `render.mjs` makes
+  the social preview and touch icon, `gif.mjs` the README's animation.
 - `gsc/` — weekly Search Console report for the website into `seo/reports/`,
   no dependencies, no model call. Setup (site verification, service account,
   Task Scheduler) in `scripts/gsc/README.md`.

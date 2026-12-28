@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>Notes - CONTEXA</title>
 <meta name="description" content="The rules CONTEXA follows, the versions that broke them, and what is deliberately not built. Things learned the hard way, newest first.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100f0d" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://contexa-website.pages.dev/notes/">
+<link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -21,206 +23,99 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="The CONTEXA icon, a yellow Tab key, beside the words: Your next message, written">
+<meta property="og:image:alt" content="The words Your next message, written, above a message box with a yellow Tab key">
 <meta name="twitter:card" content="summary_large_image">
-<script src="/demo.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<nav class="nav w" aria-label="Primary">
+  <a class="brand" href="/" aria-label="CONTEXA home"><svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>CONTEXA</a>
+  <a class="opt" href="/how-it-works/">How it works</a>
+  <a class="opt" href="/privacy/">Privacy</a>
+  <a class="get" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb">Add to Chrome</a>
+</nav>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
-  <symbol id="i-chrome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8h8.2M8.9 13.6 4.8 6.5M15.1 13.6 11 20.7"/></symbol>
-</svg>
-
-<header class="nav" id="nav">
-  <div class="container">
-    <nav class="nav-inner" aria-label="Primary">
-      <a href="/" class="wordmark focus-ring" aria-label="CONTEXA home">
-        <span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span>
-        <span class="brand-name">CONTEXA</span>
-      </a>
-      <div class="nav-links">
-        <a href="/">Overview</a>
-        <a href="/how-it-works/">How it works</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="/notes/" aria-current="page">Notes</a>
-      </div>
-      <div class="nav-actions">
-        <a class="btn btn-secondary btn-sm focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-github"/></svg> GitHub</a>
-        <a class="btn btn-primary btn-md focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome</a>
-      </div>
-      <button type="button" class="nav-toggle focus-ring" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="ico" width="20" height="20"><use href="#i-menu"/></svg></button>
-    </nav>
-  </div>
-</header>
-
-<div class="drawer-scrim" id="drawerScrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="Menu" hidden>
-  <div class="drawer-head">
-    <span class="wordmark"><span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span><span class="brand-name">CONTEXA</span></span>
-    <button type="button" class="nav-toggle focus-ring" id="drawerClose" aria-label="Close menu"><svg class="ico" width="20" height="20"><use href="#i-x"/></svg></button>
-  </div>
-  <div class="drawer-links">
-    <a href="/">Overview</a>
-    <a href="/how-it-works/">How it works</a>
-    <a href="/privacy/">Privacy</a>
-    <a href="/notes/">Notes</a>
-  </div>
-  <div class="drawer-actions">
-    <a class="btn btn-secondary btn-lg focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-github"/></svg> View on GitHub</a>
-    <a class="btn btn-primary btn-lg focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome</a>
-  </div>
-</aside>
-
-<div class="page-head">
-  <div class="container">
-    <span class="eyebrow"><span class="dot"></span> Notes</span>
-    <h1 style="font-family:var(--font-head);font-size:2rem;line-height:1.15;margin:16px 0 0">Notes</h1>
-  </div>
-</div>
-
-<main id="main">
-<div class="prose">
-<p class="stamp">The rules the product follows, the versions that broke them, and what is deliberately not built. Condensed from the <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">changelog</a>, which has the measurements. Nothing here is a roadmap.</p>
-
+<main id="main" tabindex="-1" class="w page">
+<h1>Notes.</h1>
+<p>The rules the product follows, the versions that broke them, and what is deliberately not built. Condensed from the <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">changelog</a>, which has the measurements. Nothing here is a roadmap.</p>
 <p>The rule that produced most of the others: zero is a valid outcome. There is no floor, no fallback move, no minimum count and no ceiling. Every failure class this project has recorded came from something that guaranteed a non-empty row.</p>
 
-<h2 id="rules">Rules, and the failure behind each</h2>
-<h3>Never fake output</h3>
-<p>Earlier builds fell back to canned suggestions when the API failed, which made a broken integration look like a working one. Degraded states now say what actually happened: a limit reached, a parse failure, a network error.</p>
-<h3>Clicking is the only input</h3>
-<p>There is no box to type into anywhere in the product. Material you have to supply becomes a <code>&lt;paste here&gt;</code> slot inside the written prompt, which you fill in the message box before sending.</p>
-<h3>One move, one verb</h3>
-<p>Within a single move, if a bullet could be sent on its own as a complete request, it is a second job and does not belong there. Between moves the rule inverts, deliberately: every move must stand alone as a complete request. That is the difference between a menu and a checklist, and it is the whole point of the row.</p>
-<h3>No categories or personas</h3>
-<p>An earlier version tagged suggestions by lens (sharpen, explore, constrain). It made the output feel like a taxonomy exercise instead of a colleague talking. Removed.</p>
-<h3>One control, one job</h3>
-<p>The trigger and a type-it-yourself chip once shared a row and did different things, which needed a rule to keep them apart. The second control is gone; the rule it needed is why a second one should not return without a reason better than convenience.</p>
-<h3>Selectors degrade quietly</h3>
-<p>If claude.ai's page structure changes, the extension goes silent rather than breaking the page. The selectors are pinned constants at the top of the content script.</p>
+<h2 id="rules">Rules, and the failure behind each.</h2>
+<ul class="rows">
+  <li><h3>Never fake output</h3><p>Earlier builds fell back to canned suggestions when the API failed, which made a broken integration look like a working one. Degraded states now say what actually happened: a limit reached, a parse failure, a network error.</p></li>
+  <li><h3>Clicking is the only input</h3><p>There is no box to type into anywhere in the product. Material you have to supply becomes a <code>&lt;paste here&gt;</code> slot inside the written prompt, which you fill in the message box before sending.</p></li>
+  <li><h3>One move, one verb</h3><p>Within a single move, if a bullet could be sent on its own as a complete request, it is a second job and does not belong there. Between moves the rule inverts, deliberately: every move must stand alone as a complete request. That is the difference between a menu and a checklist, and it is the whole point of the row.</p></li>
+  <li><h3>No categories or personas</h3><p>An earlier version tagged suggestions by lens (sharpen, explore, constrain). It made the output feel like a taxonomy exercise instead of a colleague talking. Removed.</p></li>
+  <li><h3>One control, one job</h3><p>The trigger and a type-it-yourself chip once shared a row and did different things, which needed a rule to keep them apart. The second control is gone; the rule it needed is why a second one should not return without a reason better than convenience.</p></li>
+  <li><h3>Selectors degrade quietly</h3><p>If claude.ai's page structure changes, the extension goes silent rather than breaking the page. The selectors are pinned constants at the top of the content script.</p></li>
+</ul>
 
-<h2 id="versions">By version, newest first</h2>
-<dl>
-  <dt><code>0.9.102</code></dt>
-  <dd>The star beside the name on the page is the Tab key too, so every place CONTEXA marks as its own carries one mark. Nothing it does changes.</dd>
-  <dt><code>0.9.101</code></dt>
-  <dd>CONTEXA can write one message by itself, after each reply and when you open a chat. That means sending text without a press, so it asks first, and the service worker refuses the request until the answer is yes. The first design put grey text inside the message box, where it ran over claude.ai's own; it is a bubble above the box now. The app icon and the button above the box are the Tab key now, the key that takes the message.</dd>
-  <dt><code>0.9.100</code></dt>
-  <dd>In October 2026 claude.ai renamed the element that holds a reply, and the extension went silent: no button, no error. It now reads both the old and the new page. The worker's build number follows the manifest; nothing it does changes.</dd>
-  <dt><code>0.9.99</code></dt>
-  <dd>The trigger above the message box is now the app icon's <em>C</em> with a face inside it, so the toolbar icon and the button are one mark. And a reply in which the model repeated its answer no longer costs a hosted user the row: both paths now read the model's output with one shared parser.</dd>
-  <dt><code>0.9.98</code></dt>
-  <dd>Start fresh is now <em>Same session, new chat</em>, because it carries the thread on rather than starting over. The cost line reads "≈ <em>n</em> tokens off every message", the trigger's bubble says <em>Next move ✦</em>, and the store description and screenshots lead with long sessions.</dd>
-  <dt><code>0.9.97</code></dt>
-  <dd>When the conversation could only be read from the page, which keeps just the rows near where you are, the diagnostic card and the console now say so instead of quietly working from the tail.</dd>
-  <dt><code>0.9.96</code></dt>
-  <dd>A new app icon: a frosted-glass <em>C</em> on a teal-to-violet field, replacing the rounded mascot. The extension icons, the store and website marks, the favicon, the social preview and the promo tiles all move to it. The worker's build number follows the manifest so the guard stays satisfied; nothing the extension or worker does changes.</dd>
-  <dt><code>0.9.95</code></dt>
-  <dd>The name says the promise: <em>CONTEXA for Claude - Save tokens</em>, and the short description leads with the saving and names Start fresh. Both are store fields, so the wording is a package version rather than a listing edit. <em>Every token earned</em> stays as the rule the copy has to pass, not as the copy. This site's tagline, title and preview title follow.</dd>
-  <dt><code>0.9.94</code></dt>
-  <dd>The session's project id turned out to be its uuid in another spelling (base58), so Start fresh on a Cowork session opens the right project with no lookup at all, and the chip names it. Five rounds of searching the API for a mapping are removed.</dd>
-  <dt><code>0.9.93</code></dt>
-  <dd>The session record itself is searched first for its project's uuid, and the diagnostic card shows every key it carries instead of the first twelve.</dd>
-  <dt><code>0.9.92</code></dt>
-  <dd>The session's project is also looked for on the session's own conversation record, in the org's conversation list and in each project's, and on the code API's session list.</dd>
-  <dt><code>0.9.91</code></dt>
-  <dd>The project list does not carry the session record's project id, so the lookup now also reads each project's detail, the code API's project list, and what the session page itself fetched to show its project's name. The last is used only when exactly one project was fetched.</dd>
-  <dt><code>0.9.90</code></dt>
-  <dd>The session page's first project link turned out to be the sidebar's first project, not the session's own. The project's address is now asked of claude.ai's project list by the id in the session record; when nothing answers, the chip copies the brief and opens no page it cannot name.</dd>
-  <dt><code>0.9.89</code></dt>
-  <dd>The project page's address comes from the session page's own link to it, not from an id in the session record, which turned out to be a different kind of id.</dd>
-  <dt><code>0.9.88</code></dt>
-  <dd>On a Cowork session, Start fresh now opens the session's project page and the brief lands in its composer by itself, which is what the field saw happen. The probe that found Cowork's endpoints is retired; the diagnostic card stays.</dd>
-  <dt><code>0.9.87</code></dt>
-  <dd>The first brief off a live Cowork session: 444 tokens instead of 124k per send, measured. And the landing stopped needing the new session's address: a parked brief lands on any claude.ai page that is not an existing conversation, has a message box and holds no messages yet.</dd>
-  <dt><code>0.9.86</code></dt>
-  <dd>The first live fork on a 123k-token Cowork session failed with a message that covered three causes. A brief cut at the output ceiling, or broken as JSON by raw line breaks, still carries its text, so both paths now salvage it, cut it at a clean line and flag it partial, as a cut row of moves has always been. The ceiling rises to 2,000 tokens, and the diagnostic card names the cause of a failed call.</dd>
-  <dt><code>0.9.85</code></dt>
-  <dd>On a Cowork session the moves and the brief now read the user's turns from both ends of the event stream, the first page for the goal and the last three thousand events for the present, instead of the earliest twenty-six of twenty-three thousand. Start fresh on Cowork copies the brief and opens the new-session screen, where the extension lands it if it finds a composer. The three-tap diagnostic opens from any card.</dd>
-  <dt><code>0.9.83</code></dt>
-  <dd>The line rendered on a live Cowork session: about 124k tokens re-read per send, exact, from the session's own record, where the page held six thousand characters. What is left is the brief, and this build asks the event stream how it can be read from the end rather than walked from the start.</dd>
-  <dt><code>0.9.82</code></dt>
-  <dd>Both session reads answer now. The extension sends the same headers the page sends, reads the token count wherever the record keeps it, recognises a user turn by the event's type or its payload's role, and walks the event pages on a click rather than at render.</dd>
-  <dt><code>0.9.81</code></dt>
-  <dd>The session record answered the extension with a 400 and the page with data, so the probe now records the request shape of the page's own session calls, header names and API-version values only, and the extension sends the API version header itself.</dd>
-  <dt><code>0.9.80</code></dt>
-  <dd>The number the plan was for. A Cowork session is a Claude Code session in Anthropic's cloud, and the page fetches its record, which carries the context the next message will re-read, exact. The session it was found on: 123,813 tokens, where the page's rendered part measured 6,324. The cost line on a Cowork page now shows that number, the moves and the brief are mined from the session's real turns, and the fork copies the brief for a new session rather than opening a chat that would not have the session's folders and tools.</dd>
-  <dt><code>0.9.79</code></dt>
-  <dd>Two cards from the field. On a chat, the page's API answered and the session the moves are mined from is now the whole one, six messages where the page showed three. On Cowork, the page's own calls showed the session's base and not its content, so the probe now also records WebSocket and EventSource connections and other hosts, and four read-only requests under the session's base report their status and key names, never values, into the card.</dd>
-  <dt><code>0.9.78</code></dt>
-  <dd>The card said where it was: a Cowork session, not a chat. Cowork keeps three to five blocks on the page and talks to an API this product does not know and will not guess. A small script in the page's own world now records the paths of the API calls the page itself makes, paths only, never a body or a header, and the diagnostic card lists them. A field diagnostic, to be removed once the endpoint is known.</dd>
-  <dt><code>0.9.77</code></dt>
-  <dd>The first diagnostic card from the field: a long chat on a phone held three blocks and one user turn in its DOM. So the moves and the brief were being mined from a single message, on the page where the whole session mattered most. When the page's API answers, the user's own messages now come from it, whole and in order, under the same clamps as before; the DOM read stays the fallback. The card also stopped saying "not asked" while the API was still answering: it tells pending, no conversation id, failed and ok apart, and updates itself when the answer lands.</dd>
-  <dt><code>0.9.76</code></dt>
-  <dd>The second field session said the cost line still never came, on threads whose every reply was huge, so the rendered read is blind on that page in a way no DOM arithmetic fixes. The extension now asks the page's own API for the conversation, same origin, read-only, with the page's own cookies, and counts it; the number is computed on the page and the JSON is dropped. A moved endpoint or a refusal is one console line and the rendered estimate stands, the same rule the selectors live under. And because a phone has no console and no tooltip, three taps on the CONTEXA wordmark now draw a diagnostic card: the version, what was measured and from where, what the API said or why it did not, the turns, the model.</dd>
-  <dt><code>0.9.75</code></dt>
-  <dd>The first field session of 0.9.74, on a phone, found two things in an hour. The model line rendered on real claude.ai, which verified the one selector nobody had checked. And a plainly long chat never drew the cost line: the page holds only the rendered part of a long thread, so the estimate read a fraction of it. The read now scales by how much taller the page is than the part on screen, capped, and the wordmark's tooltip (a long press on a phone) says what was measured. Also: a chat that loaded already finished, with no streaming flag on its last reply, could sit forever with no card, because the fallback timer was armed only by a change the page never made. It is armed once at attach as well.</dd>
-  <dt><code>0.9.74</code></dt>
-  <dd>Two nudges, one line, no button. Three short messages in a row on a thread heavy enough for it to matter, and the card says that each of them re-read the whole thread and that one message asking for the whole thing reads it once. A short question sent on Opus, and the card says Opus spends about 2.5× Sonnet's usage per token (the API list price; claude.ai's own weighting is not published) and that a question this short is what Sonnet is for. The page's model is read from claude.ai's own selector; no selector, no line. The long-thread cost line outranks both, because it has an action. The extension cannot switch the model or merge messages for you; it can only say, at the one moment the pattern is complete and the composer is empty.</dd>
-  <dt><code>0.9.73</code></dt>
-  <dd>The exit from a long thread. Every message sent on claude.ai re-reads the whole thread, so on a long one the cost of the next send is the size of everything on the page. Above about 12,000 estimated tokens the card now says that number next to the mascot, with one control beside it: <em>Start fresh</em>. It spends one call on a brief of the thread, written by the same rules as a move (nothing the session did not say, the user's own words for facts, a paste slot for anything the new chat will not have), shows the brief as the hover text of one chip, and that chip opens a new chat with the brief already in its message box. Nothing is sent; the user reads it and presses send. A thread with nothing to carry over gets an empty brief and says so. The console logs tokens before against tokens after on every fork, which is the measurement the thesis's open question was waiting on. The worker grew a second endpoint for it, sharing every gate and the same daily twenty. The second control since the pencil chip went, and it earns its place by being the way out of a thread rather than a second way into it.</dd>
-  <dt><code>0.9.72</code></dt>
-  <dd>The first gap the thesis named is closed. The worker had sent the system prompt as a cacheable block since 2026-08-27; the extension, on your own key, sent the same prompt as a plain string, so a press paid full input price for the ~2,400-token prefix while the row looked identical. Both paths now send the same block from the same code, with the same fallback to an uncached request if the API ever refuses it, and the build fails if the two copies drift. Nothing a user sees changes; what an own-key press costs does. Both paths also log what the API reports about the cache on every call, and the diagnostics carry the same two numbers, so a cache that has silently stopped working is visible in a console instead of only on an invoice.</dd>
-  <dt><code>0.9.71</code></dt>
-  <dd>The motto. Every rule in this list refuses to spend a token that was not earned: the empty card, the lazy call, the pinned first turn, the one-verb prompt. Written down as <em>Every token earned</em>, with the argument in <code>docs/token-savings-thesis.md</code>, and carried into the extension's name, the store listing, the promo tiles and this site's tagline, which had said "Claude prompts, without the writing" since the site existed. No change to what the extension or the worker does; the worker's build number moves with the manifest because the build guard requires it.</dd>
-  <dt><code>0.9.70</code></dt>
-  <dd>On phones, a browser's force-dark mode was inverting the mascot's face. It inverts flat fills darker than one brightness threshold, and gradient fills (SVG paint servers) only when brighter than a higher one, which dark ink never reaches. A scan of all 16,777,216 sRGB colours found no flat colour that holds 4.5:1 against the white of the eye in all four render modes (no force-dark, and the cielab, hsl and rgb inversions); the best possible was 3.13:1. So the escape was the role, not the colour: the pupils, mouth and whisper now paint through single-colour gradients, and every pixel of ink is byte-identical across all four modes. The test suite asserts the rule in both directions.</dd>
-  <dt><code>0.9.69</code></dt>
-  <dd>A field screenshot from a phone showed washed-out pupils, so 0.9.69 darkened the ink. The next screenshot from the same phone had no pupils at all and a white mouth: darker in, lighter out. A fix pointed the wrong way, and the direction of the failure was the diagnosis. 0.9.70 has it.</dd>
-  <dt><code>0.9.67</code></dt>
-  <dd>The action gate's drops were read for the first time, from a live tail of the worker across ten sessions, half of them in Serbian. 36 moves came back and 14 were dropped; nine of the drops were doable clicks the verb list did not know. The gate fails closed, so an unknown verb does not degrade a row, it empties one. Verbs were added; 0.9.68 added one more, found by verifying that release.</dd>
-  <dt><code>0.9.66</code></dt>
-  <dd>A third gate, which required a spread of sources across the row, was removed after measurement: one run in six was emptied by it, and every row it took was good.</dd>
-  <dt><code>0.9.64</code></dt>
-  <dd>An empty row started saying which kind of empty it is. Three causes had drawn one identical card: the model earning nothing (the product working), the action gate finding no verb it knew, and the spread gate dropping an all-reply row. Only the first is honest. The diagnostics were console-only, and the product is field-tested on a phone, which has no console, so the card now carries the reason. The same release moved the result cache out of the service worker, which Chrome tears down at will; a second press under the same reply had been a fresh sample.</dd>
-  <dt><code>0.9.59</code></dt>
-  <dd>The field test reached a phone: 0.9.58 sideloaded on Android with an own key, and mobile worked with nothing changed. The defect it found: on a short session with a long enumerative reply, the row transcribed the reply's own list of options, and the evidence gate scored that as flawless. The gate built to prevent invention was quietly selecting for transcription. The prompt now names copying the reply's list as the most seductive failure.</dd>
-  <dt><code>0.9.58</code></dt>
-  <dd>The history-mining pivot. It stopped reading the reply for a question and started reading your own messages across the whole session for an idea: up to four independent moves, each send-ready. The click-to-answer interview, its pagination, the free-text box, the fifth chip, and the three-generation schema negotiation were deleted, 4,222 lines in all. The first message was pinned and the oldest middle ones made to drop first, whole messages only. Grounding widened to your messages plus the reply; checked against the reply alone, a working product would have reported itself broken.</dd>
-  <dt><code>0.9.55</code></dt>
-  <dd>The mascot became the trigger: a real button with the label "What now?", a hover bubble that can never intercept a click, a fade instead of a pop-in under reduced motion.</dd>
-  <dt><code>0.9.53</code></dt>
-  <dd>The model call stopped happening for every reply and started happening on the press. Before, every completed reply spent a call, so a twenty-message conversation could exhaust the day without a single click. The larger consequence was a side effect: nothing about the conversation leaves the page until a deliberate click. Capture of the reply stayed eager, because it is free and the page is settled at that moment; only the call moved.</dd>
-  <dt><code>0.9.31</code></dt>
-  <dd>The Chrome Web Store approves updates on its own clock, so no deploy order avoids a window in which old and new clients hit the same backend. The worker learned to serve two client generations at once. A bug caught by its own test: a parser that read one key only would have turned every legacy call into "the model earned nothing", a total outage wearing the mask of correct behaviour.</dd>
-  <dt><code>0.9.30</code></dt>
-  <dd>The product became a click-to-answer interview: one question at a time, numbered options, a free-text "Something else". All of it was deleted at 0.9.58.</dd>
+<h2 id="versions">By version, newest first.</h2>
+<dl class="rows">
+  <div><dt>0.9.102</dt><dd>The star beside the name on the page is the Tab key too, so every place CONTEXA marks as its own carries one mark. Nothing it does changes.</dd></div>
+  <div><dt>0.9.101</dt><dd>CONTEXA can write one message by itself, after each reply and when you open a chat. That means sending text without a press, so it asks first, and the service worker refuses the request until the answer is yes. The first design put grey text inside the message box, where it ran over claude.ai's own; it is a bubble above the box now. The app icon and the button above the box are the Tab key now, the key that takes the message.</dd></div>
+  <div><dt>0.9.100</dt><dd>In October 2026 claude.ai renamed the element that holds a reply, and the extension went silent: no button, no error. It now reads both the old and the new page. The worker's build number follows the manifest; nothing it does changes.</dd></div>
+  <div><dt>0.9.99</dt><dd>The trigger above the message box is now the app icon's <em>C</em> with a face inside it, so the toolbar icon and the button are one mark. And a reply in which the model repeated its answer no longer costs a hosted user the row: both paths now read the model's output with one shared parser.</dd></div>
 </dl>
+<details class="fold">
+<summary><h3>Older versions, 0.9.98 to 0.9.30</h3></summary>
+<div>
+<dl class="rows">
+  <div><dt>0.9.98</dt><dd>Start fresh is now <em>Same session, new chat</em>, because it carries the thread on rather than starting over. The cost line reads "≈ <em>n</em> tokens off every message", the trigger's bubble says <em>Next move ✦</em>, and the store description and screenshots lead with long sessions.</dd></div>
+  <div><dt>0.9.97</dt><dd>When the conversation could only be read from the page, which keeps just the rows near where you are, the diagnostic card and the console now say so instead of quietly working from the tail.</dd></div>
+  <div><dt>0.9.96</dt><dd>A new app icon: a frosted-glass <em>C</em> on a teal-to-violet field, replacing the rounded mascot. The extension icons, the store and website marks, the favicon, the social preview and the promo tiles all move to it. The worker's build number follows the manifest so the guard stays satisfied; nothing the extension or worker does changes.</dd></div>
+  <div><dt>0.9.95</dt><dd>The name says the promise: <em>CONTEXA for Claude - Save tokens</em>, and the short description leads with the saving and names Start fresh. Both are store fields, so the wording is a package version rather than a listing edit. <em>Every token earned</em> stays as the rule the copy has to pass, not as the copy. This site's tagline, title and preview title follow.</dd></div>
+  <div><dt>0.9.94</dt><dd>The session's project id turned out to be its uuid in another spelling (base58), so Start fresh on a Cowork session opens the right project with no lookup at all, and the chip names it. Five rounds of searching the API for a mapping are removed.</dd></div>
+  <div><dt>0.9.93</dt><dd>The session record itself is searched first for its project's uuid, and the diagnostic card shows every key it carries instead of the first twelve.</dd></div>
+  <div><dt>0.9.92</dt><dd>The session's project is also looked for on the session's own conversation record, in the org's conversation list and in each project's, and on the code API's session list.</dd></div>
+  <div><dt>0.9.91</dt><dd>The project list does not carry the session record's project id, so the lookup now also reads each project's detail, the code API's project list, and what the session page itself fetched to show its project's name. The last is used only when exactly one project was fetched.</dd></div>
+  <div><dt>0.9.90</dt><dd>The session page's first project link turned out to be the sidebar's first project, not the session's own. The project's address is now asked of claude.ai's project list by the id in the session record; when nothing answers, the chip copies the brief and opens no page it cannot name.</dd></div>
+  <div><dt>0.9.89</dt><dd>The project page's address comes from the session page's own link to it, not from an id in the session record, which turned out to be a different kind of id.</dd></div>
+  <div><dt>0.9.88</dt><dd>On a Cowork session, Start fresh now opens the session's project page and the brief lands in its composer by itself, which is what the field saw happen. The probe that found Cowork's endpoints is retired; the diagnostic card stays.</dd></div>
+  <div><dt>0.9.87</dt><dd>The first brief off a live Cowork session: 444 tokens instead of 124k per send, measured. And the landing stopped needing the new session's address: a parked brief lands on any claude.ai page that is not an existing conversation, has a message box and holds no messages yet.</dd></div>
+  <div><dt>0.9.86</dt><dd>The first live fork on a 123k-token Cowork session failed with a message that covered three causes. A brief cut at the output ceiling, or broken as JSON by raw line breaks, still carries its text, so both paths now salvage it, cut it at a clean line and flag it partial, as a cut row of moves has always been. The ceiling rises to 2,000 tokens, and the diagnostic card names the cause of a failed call.</dd></div>
+  <div><dt>0.9.85</dt><dd>On a Cowork session the moves and the brief now read the user's turns from both ends of the event stream, the first page for the goal and the last three thousand events for the present, instead of the earliest twenty-six of twenty-three thousand. Start fresh on Cowork copies the brief and opens the new-session screen, where the extension lands it if it finds a composer. The three-tap diagnostic opens from any card.</dd></div>
+  <div><dt>0.9.83</dt><dd>The line rendered on a live Cowork session: about 124k tokens re-read per send, exact, from the session's own record, where the page held six thousand characters. What is left is the brief, and this build asks the event stream how it can be read from the end rather than walked from the start.</dd></div>
+  <div><dt>0.9.82</dt><dd>Both session reads answer now. The extension sends the same headers the page sends, reads the token count wherever the record keeps it, recognises a user turn by the event's type or its payload's role, and walks the event pages on a click rather than at render.</dd></div>
+  <div><dt>0.9.81</dt><dd>The session record answered the extension with a 400 and the page with data, so the probe now records the request shape of the page's own session calls, header names and API-version values only, and the extension sends the API version header itself.</dd></div>
+  <div><dt>0.9.80</dt><dd>The number the plan was for. A Cowork session is a Claude Code session in Anthropic's cloud, and the page fetches its record, which carries the context the next message will re-read, exact. The session it was found on: 123,813 tokens, where the page's rendered part measured 6,324. The cost line on a Cowork page now shows that number, the moves and the brief are mined from the session's real turns, and the fork copies the brief for a new session rather than opening a chat that would not have the session's folders and tools.</dd></div>
+  <div><dt>0.9.79</dt><dd>Two cards from the field. On a chat, the page's API answered and the session the moves are mined from is now the whole one, six messages where the page showed three. On Cowork, the page's own calls showed the session's base and not its content, so the probe now also records WebSocket and EventSource connections and other hosts, and four read-only requests under the session's base report their status and key names, never values, into the card.</dd></div>
+  <div><dt>0.9.78</dt><dd>The card said where it was: a Cowork session, not a chat. Cowork keeps three to five blocks on the page and talks to an API this product does not know and will not guess. A small script in the page's own world now records the paths of the API calls the page itself makes, paths only, never a body or a header, and the diagnostic card lists them. A field diagnostic, to be removed once the endpoint is known.</dd></div>
+  <div><dt>0.9.77</dt><dd>The first diagnostic card from the field: a long chat on a phone held three blocks and one user turn in its DOM. So the moves and the brief were being mined from a single message, on the page where the whole session mattered most. When the page's API answers, the user's own messages now come from it, whole and in order, under the same clamps as before; the DOM read stays the fallback. The card also stopped saying "not asked" while the API was still answering: it tells pending, no conversation id, failed and ok apart, and updates itself when the answer lands.</dd></div>
+  <div><dt>0.9.76</dt><dd>The second field session said the cost line still never came, on threads whose every reply was huge, so the rendered read is blind on that page in a way no DOM arithmetic fixes. The extension now asks the page's own API for the conversation, same origin, read-only, with the page's own cookies, and counts it; the number is computed on the page and the JSON is dropped. A moved endpoint or a refusal is one console line and the rendered estimate stands, the same rule the selectors live under. And because a phone has no console and no tooltip, three taps on the CONTEXA wordmark now draw a diagnostic card: the version, what was measured and from where, what the API said or why it did not, the turns, the model.</dd></div>
+  <div><dt>0.9.75</dt><dd>The first field session of 0.9.74, on a phone, found two things in an hour. The model line rendered on real claude.ai, which verified the one selector nobody had checked. And a plainly long chat never drew the cost line: the page holds only the rendered part of a long thread, so the estimate read a fraction of it. The read now scales by how much taller the page is than the part on screen, capped, and the wordmark's tooltip (a long press on a phone) says what was measured. Also: a chat that loaded already finished, with no streaming flag on its last reply, could sit forever with no card, because the fallback timer was armed only by a change the page never made. It is armed once at attach as well.</dd></div>
+  <div><dt>0.9.74</dt><dd>Two nudges, one line, no button. Three short messages in a row on a thread heavy enough for it to matter, and the card says that each of them re-read the whole thread and that one message asking for the whole thing reads it once. A short question sent on Opus, and the card says Opus spends about 2.5× Sonnet's usage per token (the API list price; claude.ai's own weighting is not published) and that a question this short is what Sonnet is for. The page's model is read from claude.ai's own selector; no selector, no line. The long-thread cost line outranks both, because it has an action. The extension cannot switch the model or merge messages for you; it can only say, at the one moment the pattern is complete and the composer is empty.</dd></div>
+  <div><dt>0.9.73</dt><dd>The exit from a long thread. Every message sent on claude.ai re-reads the whole thread, so on a long one the cost of the next send is the size of everything on the page. Above about 12,000 estimated tokens the card now says that number next to the mascot, with one control beside it: <em>Start fresh</em>. It spends one call on a brief of the thread, written by the same rules as a move (nothing the session did not say, the user's own words for facts, a paste slot for anything the new chat will not have), shows the brief as the hover text of one chip, and that chip opens a new chat with the brief already in its message box. Nothing is sent; the user reads it and presses send. A thread with nothing to carry over gets an empty brief and says so. The console logs tokens before against tokens after on every fork, which is the measurement the thesis's open question was waiting on. The worker grew a second endpoint for it, sharing every gate and the same daily twenty. The second control since the pencil chip went, and it earns its place by being the way out of a thread rather than a second way into it.</dd></div>
+  <div><dt>0.9.72</dt><dd>The first gap the thesis named is closed. The worker had sent the system prompt as a cacheable block since 2026-08-27; the extension, on your own key, sent the same prompt as a plain string, so a press paid full input price for the ~2,400-token prefix while the row looked identical. Both paths now send the same block from the same code, with the same fallback to an uncached request if the API ever refuses it, and the build fails if the two copies drift. Nothing a user sees changes; what an own-key press costs does. Both paths also log what the API reports about the cache on every call, and the diagnostics carry the same two numbers, so a cache that has silently stopped working is visible in a console instead of only on an invoice.</dd></div>
+  <div><dt>0.9.71</dt><dd>The motto. Every rule in this list refuses to spend a token that was not earned: the empty card, the lazy call, the pinned first turn, the one-verb prompt. Written down as <em>Every token earned</em>, with the argument in <code>docs/token-savings-thesis.md</code>, and carried into the extension's name, the store listing, the promo tiles and this site's tagline, which had said "Claude prompts, without the writing" since the site existed. No change to what the extension or the worker does; the worker's build number moves with the manifest because the build guard requires it.</dd></div>
+  <div><dt>0.9.70</dt><dd>On phones, a browser's force-dark mode was inverting the mascot's face. It inverts flat fills darker than one brightness threshold, and gradient fills (SVG paint servers) only when brighter than a higher one, which dark ink never reaches. A scan of all 16,777,216 sRGB colours found no flat colour that holds 4.5:1 against the white of the eye in all four render modes (no force-dark, and the cielab, hsl and rgb inversions); the best possible was 3.13:1. So the escape was the role, not the colour: the pupils, mouth and whisper now paint through single-colour gradients, and every pixel of ink is byte-identical across all four modes. The test suite asserts the rule in both directions.</dd></div>
+  <div><dt>0.9.69</dt><dd>A field screenshot from a phone showed washed-out pupils, so 0.9.69 darkened the ink. The next screenshot from the same phone had no pupils at all and a white mouth: darker in, lighter out. A fix pointed the wrong way, and the direction of the failure was the diagnosis. 0.9.70 has it.</dd></div>
+  <div><dt>0.9.67</dt><dd>The action gate's drops were read for the first time, from a live tail of the worker across ten sessions, half of them in Serbian. 36 moves came back and 14 were dropped; nine of the drops were doable clicks the verb list did not know. The gate fails closed, so an unknown verb does not degrade a row, it empties one. Verbs were added; 0.9.68 added one more, found by verifying that release.</dd></div>
+  <div><dt>0.9.66</dt><dd>A third gate, which required a spread of sources across the row, was removed after measurement: one run in six was emptied by it, and every row it took was good.</dd></div>
+  <div><dt>0.9.64</dt><dd>An empty row started saying which kind of empty it is. Three causes had drawn one identical card: the model earning nothing (the product working), the action gate finding no verb it knew, and the spread gate dropping an all-reply row. Only the first is honest. The diagnostics were console-only, and the product is field-tested on a phone, which has no console, so the card now carries the reason. The same release moved the result cache out of the service worker, which Chrome tears down at will; a second press under the same reply had been a fresh sample.</dd></div>
+  <div><dt>0.9.59</dt><dd>The field test reached a phone: 0.9.58 sideloaded on Android with an own key, and mobile worked with nothing changed. The defect it found: on a short session with a long enumerative reply, the row transcribed the reply's own list of options, and the evidence gate scored that as flawless. The gate built to prevent invention was quietly selecting for transcription. The prompt now names copying the reply's list as the most seductive failure.</dd></div>
+  <div><dt>0.9.58</dt><dd>The history-mining pivot. It stopped reading the reply for a question and started reading your own messages across the whole session for an idea: up to four independent moves, each send-ready. The click-to-answer interview, its pagination, the free-text box, the fifth chip, and the three-generation schema negotiation were deleted, 4,222 lines in all. The first message was pinned and the oldest middle ones made to drop first, whole messages only. Grounding widened to your messages plus the reply; checked against the reply alone, a working product would have reported itself broken.</dd></div>
+  <div><dt>0.9.55</dt><dd>The mascot became the trigger: a real button with the label "What now?", a hover bubble that can never intercept a click, a fade instead of a pop-in under reduced motion.</dd></div>
+  <div><dt>0.9.53</dt><dd>The model call stopped happening for every reply and started happening on the press. Before, every completed reply spent a call, so a twenty-message conversation could exhaust the day without a single click. The larger consequence was a side effect: nothing about the conversation leaves the page until a deliberate click. Capture of the reply stayed eager, because it is free and the page is settled at that moment; only the call moved.</dd></div>
+  <div><dt>0.9.31</dt><dd>The Chrome Web Store approves updates on its own clock, so no deploy order avoids a window in which old and new clients hit the same backend. The worker learned to serve two client generations at once. A bug caught by its own test: a parser that read one key only would have turned every legacy call into "the model earned nothing", a total outage wearing the mask of correct behaviour.</dd></div>
+  <div><dt>0.9.30</dt><dd>The product became a click-to-answer interview: one question at a time, numbered options, a free-text "Something else". All of it was deleted at 0.9.58.</dd></div>
+</dl>
+</div>
+</details>
 
-<h2 id="not-built">Not built</h2>
+<h2 id="not-built">Not built.</h2>
 <ul>
   <li>A prompt library, or templates with variables.</li>
   <li>Cross-device sync. It would need accounts, and the device token is anonymous by design.</li>
 </ul>
 
-<h2 id="status">Status</h2>
-<p>Version 0.9.101 is the number in the extension's manifest and in the worker's <code>BUILD</code> constant; the worker's <code>/v1/health</code> reports it with the model and the limit, so a deploy can be told from a no-op. The shipped model on both paths is <code>claude-sonnet-5</code>, and <code>claude-sonnet-5-6</code> for the automatic message. The open questions of the field test are how often a press earns nothing, and how much of a long thread a brief actually replaces.</p>
-</div>
+<h2 id="status">Status.</h2>
+<p>Version 0.9.102 is the number in the extension's manifest and in the worker's <code>BUILD</code> constant; the worker's <code>/v1/health</code> reports it with the model and the limit, so a deploy can be told from a no-op. The shipped model on both paths is <code>claude-sonnet-5</code>, and <code>claude-sonnet-5-6</code> for the automatic message. The open questions of the field test are how often a press earns nothing, and how much of a long thread a brief actually replaces.</p>
 </main>
 
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-blurb">
-        <span class="wordmark"><span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span><span class="brand-name">CONTEXA</span></span>
-        <p>A small Chrome extension that reads where your Claude chat is going and offers your next move — one click at a time.</p>
-      </div>
-      <div class="footer-links">
-        <a href="/">Overview</a>
-        <a href="/how-it-works/">How it works</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">Chrome Web Store</a>
-        <a href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="15" height="15"><use href="#i-github"/></svg> GitHub</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span id="year">2026</span> CONTEXA. Independent project — not affiliated with, endorsed by, or sponsored by Anthropic.</span>
-      <span>Version 0.9.102 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
-    </div>
-  </div>
+<footer class="foot w">
+  <p><span>Independent project, not affiliated with, endorsed by, or sponsored by Anthropic.</span><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/notes/">Notes</a><a href="https://github.com/33kain/contexa">GitHub</a></p>
+  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.102 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
 </footer>
 </body>
 </html>

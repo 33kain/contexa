@@ -24,7 +24,7 @@ Chrome takes at most four dot-separated integers.
 |---|---|
 | `extension/manifest.json` | `"version"`: the source of truth. `build.mjs` reads it from here, never from a literal |
 | `worker/src/index.js` | `const BUILD = '…'`. Change **only the version string**, not the long comment after it. `/v1/health` reports this, and the settings page shows it as "backend v…" |
-| `publishing/website/index.html` | the footer `Version …`. No check covers it and it has drifted before, so grep `publishing/website/` for the old number |
+| `publishing/website/` | the footer `Version …` on all five pages, and the version in How it works (Under the hood) and Notes (Status). `scripts/website/check.mjs` checks the footers only, so grep for the old number |
 | `CHANGELOG.md` | a new entry at the top (step 3) |
 
 Bump the worker's `BUILD` even when no worker code changed ("worker build number

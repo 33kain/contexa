@@ -4,28 +4,28 @@
 <meta charset="utf-8">
 <title>CONTEXA website assets (source for og.png and apple-touch-icon.png)</title>
 <style>
-  /* Rendered by render.mjs into publishing/website/. Same tokens as the site:
-     system sans, black-ish on white, the Tab-key icon as the only
-     illustration. */
-  body { margin: 0; background: #888; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial, sans-serif; }
-  .board { background: #fff; color: #111; overflow: hidden; position: relative; margin: 20px; }
-  #og { width: 1200px; height: 630px; display: flex; align-items: center; gap: 64px; padding: 0 120px; box-sizing: border-box; }
-  #og svg { width: 232px; height: 232px; flex: none; }
-  #og h1 { font-size: 84px; font-weight: 400; margin: 0; line-height: 1.05; letter-spacing: 0; }
-  #og p { font-size: 40px; margin: 14px 0 0; color: #555; font-style: italic; line-height: 1.25; }
-  #og .url { position: absolute; left: 120px; bottom: 48px; font-size: 24px; color: #666; font-style: normal; margin: 0; }
-  #touch { width: 180px; height: 180px; display: grid; place-items: center; }
-  #touch svg { width: 150px; height: 150px; }
+  /* Rendered by render.mjs into publishing/website/. The home page's own instrument at night:
+     the site's typeface and tokens (site.css), the yellow key, the line of light. */
+  @font-face { font-family: Figtree; font-weight: 300 900; src: url(../../publishing/website/fonts/figtree-latin.woff2) format("woff2"); }
+  body { margin: 0; background: #888; font-family: Figtree; }
+  .board { overflow: hidden; position: relative; margin: 20px; box-sizing: border-box; }
+  #og { width: 1200px; height: 630px; padding: 84px 84px 0; background: #100f0d; color: #f1ede3; }
+  #og .brand { display: flex; align-items: center; gap: 18px; margin: 0; font-size: 24px; font-weight: 500; letter-spacing: .14em; }
+  #og .brand svg { width: 42px; height: 42px; }
+  #og h1 { margin: 62px 0 0; font-size: 84px; font-weight: 300; line-height: 1.06; letter-spacing: -.03em; white-space: nowrap; }
+  #og .box { display: flex; align-items: center; justify-content: space-between; height: 128px; margin-top: 88px; padding: 0 26px 0 40px; box-sizing: border-box; border: 1px solid #2d2a24; border-radius: 26px; background: #171512; color: #989080; font-size: 32px; }
+  #og .box svg { width: 78px; height: 78px; }
+  #og .beam { height: 3px; margin: 0 28px; border-radius: 3px; background: #ffcb2e; box-shadow: 0 0 30px rgba(255, 203, 46, .5); }
+  #touch { width: 180px; height: 180px; display: grid; place-items: center; background: #f3f0e9; }
+  #touch svg { width: 132px; height: 132px; }
 </style>
 </head>
 <body>
 <div class="board" id="og">
-  <svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>
-  <div>
-    <h1>CONTEXA</h1>
-    <p>Your next message, written</p>
-  </div>
-  <p class="url">A Chrome extension for claude.ai. Take it or ignore it: you send it.</p>
+  <p class="brand"><svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>CONTEXA</p>
+  <h1>Your next message, written.</h1>
+  <div class="box">Take it, or type your own.<svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></div>
+  <div class="beam"></div>
 </div>
 <div class="board" id="touch">
   <svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>

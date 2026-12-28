@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>CONTEXA - Save tokens on Claude</title>
 <meta name="description" content="Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it into a new one and save tokens.">
 <meta name="google-site-verification" content="iqbEo4CsMUyQiOWbxJJawKHHRRmxm7BHKOX40oPisAA">
-<meta name="theme-color" content="#9CD8CC">
+<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100f0d" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://contexa-website.pages.dev/">
+<link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<noscript><link rel="stylesheet" href="/nojs.css"></noscript>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -23,497 +24,64 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="The CONTEXA icon, a yellow Tab key, beside the words: Your next message, written">
+<meta property="og:image:alt" content="The words Your next message, written, above a message box with a yellow Tab key">
 <meta name="twitter:card" content="summary_large_image">
-<script src="/demo.js" defer></script>
+<script src="/demo.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<nav class="nav w" aria-label="Primary">
+  <a class="brand" href="/" aria-label="CONTEXA home"><svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>CONTEXA</a>
+  <a class="opt" href="/how-it-works/">How it works</a>
+  <a class="opt" href="/privacy/">Privacy</a>
+  <a class="get" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb">Add to Chrome</a>
+</nav>
 
-<!-- Icon sprite: lucide-style strokes, extension-owned, no external library -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
-  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
-  <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
-  <symbol id="i-mpc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></symbol>
-  <symbol id="i-list-checks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
-  <symbol id="i-msg-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M7 9h10"/><path d="M7 13h6"/></symbol>
-  <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
-  <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
-  <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
-  <symbol id="i-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></symbol>
-  <symbol id="i-chrome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8h8.2M8.9 13.6 4.8 6.5M15.1 13.6 11 20.7"/></symbol>
-  <symbol id="i-cursor" viewBox="0 0 24 24" fill="#0B1220" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"><path d="M5 3l14 8-6 1.3L11 19 5 3z"/></symbol>
-</svg>
-
-<!-- ===================== Opening intro (landing only) =====================
-     Covers the page on load and animates in; "See how it works" (or Esc /
-     Skip) reveals the site. Dismissed by demo.js; hidden by nojs.css with JS off. -->
-<div class="intro" id="intro" role="dialog" aria-label="Welcome to CONTEXA">
-  <span class="intro-grain" aria-hidden="true"></span>
-  <span class="intro-vignette" aria-hidden="true"></span>
-  <div class="intro-inner">
-    <span class="intro-orb">
-      <span class="intro-glow" aria-hidden="true"></span>
-      <span class="ring ring-1" aria-hidden="true"></span>
-      <span class="ring ring-2" aria-hidden="true"></span>
-      <span class="intro-mark">
-        <svg viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="The CONTEXA icon" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>
-      </span>
-    </span>
-    <div class="intro-word">CONTEXA</div>
-    <p class="intro-tag">Save tokens on Claude — your next move, one click away.</p>
-    <button type="button" class="intro-cta" id="introEnter">
-      See how it works
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-    </button>
+<main id="main" tabindex="-1">
+  <div class="top w">
+    <div class="say">
+      <h1>Your next message, written.</h1>
+      <p class="sub">CONTEXA reads Claude’s reply and has yours ready. Take it, or just type your own.</p>
+      <a class="btn" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb">Add to Chrome</a>
+    </div>
+    <div class="dash" id="dash" role="group" aria-label="What it looks like">
+      <p class="reply"><span class="vh">Claude’s reply: </span>Page 2 chart, fixed. The one-page summary is next when you’re ready.</p>
+      <div class="next"><p><span class="vh">Your next message: </span>Write the summary now, and open with the three numbers that changed most.</p><button class="key" id="key" type="button" aria-label="Put the message in the box"><svg viewBox="0 0 128 128" aria-hidden="true" data-cx-key><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><g class="cap"><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></g></svg></button></div>
+      <div class="box"><span class="ph">Reply to Claude…</span><span class="put">Write the summary now, and open with the three numbers that changed most.</span></div>
+      <div class="beam"></div>
+    </div>
   </div>
-</div>
 
-<!-- ============================= Nav ============================= -->
-<header class="nav" id="nav">
-  <div class="container">
-    <nav class="nav-inner" aria-label="Primary">
-      <a href="#top" class="wordmark focus-ring" aria-label="CONTEXA home">
-        <span class="brandmark">
-          <svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>
-        </span>
-        <span class="brand-name">CONTEXA</span>
-      </a>
-
-      <div class="nav-links">
-        <a href="#how-it-works">How it works</a>
-        <a href="#features">Features</a>
-        <a href="#benefits">Benefits</a>
-        <a href="/how-it-works/">Details</a>
-        <a href="/privacy/">Privacy</a>
-      </div>
-
-      <div class="nav-actions">
-        <a class="btn btn-secondary btn-sm focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer">
-          <svg class="ico" width="16" height="16"><use href="#i-github"/></svg> GitHub
-        </a>
-        <a class="btn btn-primary btn-md focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">
-          <svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome
-        </a>
-      </div>
-
-      <button type="button" class="nav-toggle focus-ring" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
-        <svg class="ico" width="20" height="20"><use href="#i-menu"/></svg>
-      </button>
-    </nav>
+  <div class="part w">
+    <ul class="rows">
+      <li><h2>Tab takes it.</h2><p>It lands in your message box, where you can still change it.</p></li>
+      <li><h2>Typing removes it.</h2><p>Start writing and it is gone. Nothing to close.</p></li>
+      <li><h2>You send it.</h2><p>CONTEXA never sends a message for you.</p></li>
+      <li><h2>Off until you turn it on.</h2><p>It asks first, and says what it would send.</p></li>
+    </ul>
   </div>
-</header>
 
-<!-- Mobile drawer -->
-<div class="drawer-scrim" id="drawerScrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="Menu" hidden>
-  <div class="drawer-head">
-    <span class="wordmark">
-      <span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span>
-      <span class="brand-name">CONTEXA</span>
-    </span>
-    <button type="button" class="nav-toggle focus-ring" id="drawerClose" aria-label="Close menu">
-      <svg class="ico" width="20" height="20"><use href="#i-x"/></svg>
-    </button>
-  </div>
-  <div class="drawer-links">
-    <a href="#how-it-works">How it works</a>
-    <a href="#features">Features</a>
-    <a href="#benefits">Benefits</a>
-    <a href="/how-it-works/">Details</a>
-    <a href="/privacy/">Privacy</a>
-  </div>
-  <div class="drawer-actions">
-    <a class="btn btn-secondary btn-lg focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer">
-      <svg class="ico" width="16" height="16"><use href="#i-github"/></svg> View on GitHub
-    </a>
-    <a class="btn btn-primary btn-lg focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">
-      <svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome
-    </a>
-  </div>
-</aside>
-
-<span id="top"></span>
-
-<main id="main">
-  <!-- ============================= Hero ============================= -->
-  <section class="hero">
-    <div class="hero-bg" aria-hidden="true"></div>
-    <div class="container">
-      <div class="hero-grid">
-        <div>
-          <div class="badge fade-in-up" style="--fd:0s"><span class="dot"></span> Save tokens with CONTEXA for Claude</div>
-          <h1>
-            <span class="sr-only">Long session? Keep going.</span>
-            <span class="words" aria-hidden="true">
-              <span class="anim-word" style="--wd:.15s">Long</span>
-              <span class="anim-word" style="--wd:.21s">session?</span>
-              <span class="anim-word accent" style="--wd:.33s;white-space:nowrap">Keep going.</span>
-            </span>
-          </h1>
-          <p class="hero-lead fade-in-up" style="--fd:.65s">
-            Every message on claude.ai re-reads the whole thread. When it grows heavy, CONTEXA carries
-            it into a new chat as a short brief: same session, fewer tokens. And after any reply it can
-            write your next message. You take it or ignore it, and you send it yourself.
-          </p>
-          <div class="hero-cta fade-in-up" style="--fd:.8s">
-            <a class="btn btn-primary btn-lg focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">
-              <svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome
-            </a>
-            <a class="btn btn-secondary btn-lg focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer">
-              <svg class="ico" width="16" height="16"><use href="#i-github"/></svg> View on GitHub
-            </a>
-          </div>
-          <ul class="proof fade-in-up" style="--fd:1s">
-            <li><span class="check-dot"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M5 12l4.5 4.5L19 7" stroke="#087A79" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Free Chrome extension</li>
-            <li><span class="check-dot"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M5 12l4.5 4.5L19 7" stroke="#087A79" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> No account or API key</li>
-            <li><span class="check-dot"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M5 12l4.5 4.5L19 7" stroke="#087A79" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Privacy-first</li>
-          </ul>
-        </div>
-
-        <!-- Hero demo: Same session, new chat — click-driven; rests on the thread until the button is pressed -->
-        <div>
-          <div class="demo-wrap">
-            <div class="demo-badge top"><span class="dot"></span> Nothing is sent for you</div>
-            <div class="demo-window" id="sf-window" data-view="thread">
-              <div class="demo-chrome">
-                <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-                <span class="demo-url-wrap"><span class="demo-url"><span class="lock"></span> claude.ai<span id="sf-newchat"> · new chat</span></span></span>
-              </div>
-              <div class="sf-convo">
-                <div class="sf-fade" aria-hidden="true"></div>
-                <div class="sf-thread" id="sf-thread">
-                  <div class="sf-earlier"><span>··· 38 earlier messages</span></div>
-                  <div class="bubble-user"><span>Can you help me understand how to factor a quadratic when the number in front isn't one?</span></div>
-                  <div class="bubble-claude"><span class="avatar">C</span><div class="body">The trick is to split the middle term into two pieces, then factor by grouping.</div></div>
-                  <div class="bubble-user"><span>The grouping step always trips me up — how do I know which two pieces to pick?</span></div>
-                  <div class="bubble-claude"><span class="avatar">C</span><div class="body">Look for two values whose product matches the outer terms and whose sum is the middle one, then rewrite and group.</div></div>
-                  <div class="bubble-user"><span>That clicked. When would I complete the square instead of factoring?</span></div>
-                  <div class="bubble-claude"><span class="avatar">C</span><div class="body">Reach for it when you want the vertex form, or when the roots won't come out clean.</div></div>
-                  <div class="bubble-user"><span>And that's where the quadratic formula actually comes from?</span></div>
-                  <div class="bubble-claude"><span class="avatar">C</span><div class="body">Exactly — the formula is completing the square done once, in general, for any quadratic.</div></div>
-                  <div class="bubble-user"><span>Could we move on to how derivatives connect to all of this?</span></div>
-                </div>
-                <div class="sf-new" id="sf-new">
-                  <span class="brief-ready"><svg class="ico" width="13" height="13"><use href="#i-sparkles"/></svg> Brief ready</span>
-                  <div class="t">A fresh chat, with your thread carried over</div>
-                  <div class="h">Written in the thread's own words — nothing sent yet</div>
-                  <button type="button" class="sf-reset" id="sf-reset"><svg class="ico" width="12" height="12"><use href="#i-rotate-ccw"/></svg> Watch again</button>
-                </div>
-              </div>
-              <div class="demo-dock">
-                <div class="weight-card" id="sf-weightcard">
-                  <div class="inner">
-                    <div class="head">
-                      <span class="tag"><svg width="16" height="16" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg> CONTEXA</span>
-                      <span class="count">≈ 689k tokens off every message</span>
-                    </div>
-                    <p>This thread is getting heavy. Carry it into a new chat as a short brief and keep going.</p>
-                    <div class="sf-row">
-                        <button type="button" class="startfresh-btn" id="sf-btn" aria-label="Same session, new chat — write a brief and open a new chat"><svg class="ico" width="15" height="15"><use href="#i-rotate-ccw"/></svg> Same session, new chat</button>
-                      <span class="sf-mascot" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 128 128" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg><span class="sf-ask">Next move</span></span>
-                    </div>
-                  </div>
-                </div>
-                <div class="composer" id="sf-composer">
-                  <div class="field empty" id="sf-field">Message Claude…</div>
-                  <span class="send"><svg class="ico" width="16" height="16"><use href="#i-arrow-up"/></svg></span>
-                </div>
-              </div>
-            </div>
-            <div class="demo-badge bottom"><div class="big">↓ re-read</div><div class="small">skip the heavy thread</div></div>
-          </div>
-        </div>
-      </div>
+  <section class="part w" id="measured">
+    <h2>Long session? Keep going.</h2>
+    <p class="sub">A long chat is read again with every message. CONTEXA carries it into a new one as a short brief.</p>
+    <div class="scale">
+      <div class="nums"><div><b>441</b><span>tokens, the brief</span></div><div><b>689k</b><span>tokens, the long session</span></div></div>
+      <div class="bar"><i></i></div>
+      <p class="note">The yellow mark is the brief, and at this scale even that is drawn too wide. Five messages spent 9% of the five-hour limit in the long session and 3% in the new one. <a href="/how-it-works/#measured">All the numbers</a></p>
     </div>
   </section>
 
-  <!-- ============================= Next moves ============================= -->
-  <section id="next-moves" class="section">
-    <div class="container">
-      <div class="split demo-left">
-        <div class="demo-col">
-          <div class="demo-wrap">
-            <div class="demo-badge top"><span class="dot"></span> You choose, you send</div>
-            <div class="demo-window" id="moves-window" data-menu="on">
-              <div class="demo-chrome">
-                <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-                <span class="demo-url-wrap"><span class="demo-url"><span class="lock"></span> claude.ai</span></span>
-              </div>
-              <div class="demo-convo">
-                <div class="bubbles">
-                  <div class="bubble-user"><span>Help me plan a 3-day trip to Lisbon.</span></div>
-                  <div class="bubble-claude">
-                    <span class="avatar">C</span>
-                    <div class="body">
-                      <span class="typing" id="moves-typing" hidden><span></span><span></span><span></span></span>
-                      <span id="moves-reply">Here is a simple 3-day outline: Day 1 Alfama &amp; the cathedral, Day 2 Belém &amp; the river, Day 3 a local market and a sunset viewpoint.</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="demo-dock">
-                <div class="contexa-panel when-menu" id="moves-panel">
-                  <div class="contexa-label"><svg width="16" height="16" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg> CONTEXA · next moves</div>
-                  <div class="chips" id="moves-chips">
-                    <button type="button" class="chip is-selected" tabindex="-1"><svg class="tick ico" width="13" height="13"><use href="#i-check"/></svg> Add food stops for each day</button>
-                    <button type="button" class="chip is-dim" tabindex="-1"><svg class="tick ico" width="13" height="13"><use href="#i-check"/></svg> Make it more budget-friendly</button>
-                    <button type="button" class="chip is-dim" tabindex="-1"><svg class="tick ico" width="13" height="13"><use href="#i-check"/></svg> Suggest a day trip nearby</button>
-                    <button type="button" class="chip is-dim" tabindex="-1"><svg class="tick ico" width="13" height="13"><use href="#i-check"/></svg> Turn this into a checklist</button>
-                  </div>
-                </div>
-                <div class="composer armed" id="moves-composer">
-                  <div class="field" id="moves-field">Add food stops for each day — one lunch and one dinner near the places you listed.</div>
-                  <span class="send"><svg class="ico" width="16" height="16"><use href="#i-arrow-up"/></svg></span>
-                </div>
-              </div>
-              <span class="demo-cursor" id="moves-cursor" aria-hidden="true"><svg width="22" height="22"><use href="#i-cursor"/></svg><span class="ripple"></span></span>
-            </div>
-            <div class="demo-badge bottom"><div class="big">↓ tokens</div><div class="small">fewer wasted messages</div></div>
-          </div>
-        </div>
-
-        <div class="copy">
-          <div class="reveal"><span class="eyebrow"><span class="dot"></span> Next moves</span></div>
-          <div class="reveal" style="--reveal-delay:.05s"><h2>Up to four ways forward. Pick one.</h2></div>
-          <div class="reveal" style="--reveal-delay:.1s">
-            <p>When a reply finishes, CONTEXA offers up to four independent next moves — each a
-            complete, ready-to-send message mined from your own side of the whole conversation.
-            Click one and it lands in the box, unsent.</p>
-          </div>
-          <div class="reveal" style="--reveal-delay:.15s">
-            <ul class="ticklist">
-              <li><span class="tick"><svg class="ico" width="13" height="13"><use href="#i-check"/></svg></span> Four independent options — pick one, discard the rest</li>
-              <li><span class="tick"><svg class="ico" width="13" height="13"><use href="#i-check"/></svg></span> Each stands alone, complete and ready to send</li>
-              <li><span class="tick"><svg class="ico" width="13" height="13"><use href="#i-check"/></svg></span> Lands in the message box unsent — you edit and send</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================= Measured ============================= -->
-  <section id="measured" class="section section-tint">
-    <div class="container">
-      <div class="section-head">
-        <div class="reveal"><span class="eyebrow"><span class="dot"></span> Measured, not claimed</span></div>
-        <div class="reveal" style="--reveal-delay:.05s"><h2>The savings, in real numbers.</h2></div>
-        <div class="reveal" style="--reveal-delay:.1s"><p>On claude.ai every message is processed with the whole conversation behind it — so on a long thread that cost is paid again on every send. Here is what that looks like, measured and modelled.</p></div>
-      </div>
-      <div class="measured">
-        <div class="data-card reveal">
-          <p class="cap">The same five messages, in a 689k-token session and in a new chat with its brief</p>
-          <div class="scroll">
-            <table>
-              <thead><tr><th scope="col">Five messages, one after another</th><th scope="col">Five-hour limit spent</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Continuing the 689k-token thread</th><td>9%</td></tr>
-                <tr><th scope="row">In the new conversation, with the brief</th><td>3%</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note">One live session, one phone, same model on both sides, the usage page read before and after each set of five. Three times cheaper per message.</p>
-        </div>
-
-        <div class="data-card reveal" style="--reveal-delay:.05s">
-          <p class="cap">The brief against the thread it replaces, five sessions</p>
-          <div class="scroll">
-            <table>
-              <thead><tr><th scope="col">Where it was pressed</th><th scope="col">Re-read per send</th><th scope="col">The brief</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Cowork session</th><td>689k tokens</td><td>441 tokens</td></tr>
-                <tr><th scope="row">Cowork session</th><td>214k tokens</td><td>313 tokens</td></tr>
-                <tr><th scope="row">Cowork session</th><td>124k tokens</td><td>444 tokens</td></tr>
-                <tr><th scope="row">Chat</th><td>22k tokens</td><td>427 tokens</td></tr>
-                <tr><th scope="row">Chat</th><td>14k tokens</td><td>442 tokens</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note">Five sessions, one day. The brief lands between 300 and 450 tokens whatever the thread was.</p>
-        </div>
-
-        <div class="data-card full reveal" style="--reveal-delay:.1s">
-          <p class="cap">Modelled spend on one session, without and with CONTEXA</p>
-          <div class="scroll">
-            <table>
-              <thead><tr><th scope="col">Session</th><th scope="col">Messages sent</th><th scope="col">Tokens read</th><th scope="col">Saved</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">10 asks, at 1.7 messages per ask today</th><td>17 → 11</td><td>146k → 60k</td><td>about 59%</td></tr>
-                <tr><th scope="row">20 asks, at 1.7 messages per ask today</th><td>34 → 22</td><td>596k → 247k</td><td>about 59%</td></tr>
-                <tr><th scope="row">40 asks, at 1.7 messages per ask today</th><td>68 → 44</td><td>2.4M → 1.0M</td><td>about 58%</td></tr>
-                <tr><th scope="row">40 asks, at 1.5 messages per ask today</th><td>60 → 44</td><td>1.9M → 1.0M</td><td>about 46%</td></tr>
-                <tr><th scope="row">40 asks, at 2 messages per ask today</th><td>80 → 44</td><td>3.3M → 1.0M</td><td>about 70%</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note">A model, not a measurement, and it says so: an <em>ask</em> is one thing you want done, each exchange taken as ~150 tokens from you and ~900 from Claude. The percentage barely moves with length; the absolute saving is what grows. The full method, with every caveat, is on <a href="/how-it-works/#start-fresh">How it works</a> and in <a href="https://github.com/33kain/contexa/blob/main/docs/token-savings-thesis.md">the token-savings thesis</a>.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================= How it works ============================= -->
-  <section id="how-it-works" class="section">
-    <div class="container">
-      <div class="section-head">
-        <div class="reveal"><span class="eyebrow"><span class="dot"></span> How it works</span></div>
-        <div class="reveal" style="--reveal-delay:.05s"><h2>Three steps. No new habits.</h2></div>
-        <div class="reveal" style="--reveal-delay:.1s"><p>CONTEXA works right inside your Claude chat. You stay in flow — it just hands you the next move.</p></div>
-      </div>
-      <div class="steps">
-        <div class="connector" aria-hidden="true"></div>
-        <div class="step reveal">
-          <div class="icon"><svg class="ico" width="26" height="26"><use href="#i-msg-text"/></svg><span class="num">1</span></div>
-          <h3>Claude replies</h3>
-          <p>The first time, CONTEXA asks whether it should write your next message from now on, and says what it would send.</p>
-        </div>
-        <div class="step reveal" style="--reveal-delay:.08s">
-          <div class="icon"><svg class="ico" width="26" height="26"><use href="#i-layers"/></svg><span class="num">2</span></div>
-          <h3>Your message is there</h3>
-          <p>Turned on, one message appears above the box by itself. Turned off, press the yellow button for up to four to choose from.</p>
-        </div>
-        <div class="step reveal" style="--reveal-delay:.16s">
-          <div class="icon"><svg class="ico" width="26" height="26"><use href="#i-mpc"/></svg><span class="num">3</span></div>
-          <h3>Take it or ignore it</h3>
-          <p>Tab or a click puts it in the box, unsent. Edit it if you like, then send. Or just type your own.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================= Features ============================= -->
-  <section id="features" class="section section-tint">
-    <div class="container">
-      <div class="section-head">
-        <div class="reveal"><span class="eyebrow"><span class="dot"></span> Features</span></div>
-        <div class="reveal" style="--reveal-delay:.05s"><h2>Small tool. Big on respect.</h2></div>
-        <div class="reveal" style="--reveal-delay:.1s"><p>Everything you need to keep a conversation moving — and nothing you don't.</p></div>
-      </div>
-      <div class="bento">
-        <div class="card wide col-span-2 lg-col-3 reveal">
-          <span class="glow" aria-hidden="true"></span>
-          <span class="icon-tile"><svg class="ico" width="22" height="22"><use href="#i-shield-check"/></svg></span>
-          <h3>Privacy-first by design</h3>
-          <p>Automatic messages are off until you turn them on. Without that, nothing about your conversation
-          leaves the browser until you press the button. Your conversation is never stored. <a href="/privacy/">What is sent, and when</a>.</p>
-          <div class="chip-row">
-            <span class="chip-static">No tracking</span>
-            <span class="chip-static">Off until you say yes</span>
-            <span class="chip-static">You decide</span>
-          </div>
-        </div>
-        <div class="card card-hover lg-col-3 reveal" style="--reveal-delay:.05s">
-          <span class="icon-tile"><svg class="ico" width="20" height="20"><use href="#i-layers"/></svg></span>
-          <h3>Up to four next moves</h3>
-          <p>Independent options based on the chat. Pick one, discard the rest.</p>
-        </div>
-        <div class="card card-hover col-span-2 lg-col-2 reveal">
-          <span class="icon-tile"><svg class="ico" width="20" height="20"><use href="#i-gift"/></svg></span>
-          <h3>Free to use</h3>
-          <p>No paywall for the core workflow. Just install and go.</p>
-        </div>
-        <div class="card card-hover col-span-2 lg-col-2 reveal" style="--reveal-delay:.05s">
-          <span class="icon-tile"><svg class="ico" width="20" height="20"><use href="#i-list-checks"/></svg></span>
-          <h3>No account needed</h3>
-          <p>Nothing to sign up for. It works the moment it's installed.</p>
-        </div>
-        <div class="card card-hover col-span-2 lg-col-2 reveal" style="--reveal-delay:.1s">
-          <span class="icon-tile"><svg class="ico" width="20" height="20"><use href="#i-key"/></svg></span>
-          <h3>Optional API key</h3>
-          <p>Add your own personal key to remove usage limits.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================= Benefits ============================= -->
-  <section id="benefits" class="section">
-    <div class="container">
-      <div class="section-head">
-        <div class="reveal"><span class="eyebrow"><span class="dot"></span> Benefits</span></div>
-        <div class="reveal" style="--reveal-delay:.05s"><h2>Why people keep it on.</h2></div>
-        <div class="reveal" style="--reveal-delay:.1s"><p>CONTEXA makes each reply count — so your conversations go further on fewer tokens.</p></div>
-      </div>
-      <div class="benefits">
-        <div class="benefit reveal">
-          <div class="top"><span class="icon-tile"><svg class="ico" width="20" height="20"><use href="#i-coins"/></svg></span><span class="kicker">Spend less</span></div>
-          <h3>Save tokens</h3>
-          <p>Fewer wasted messages and fewer reruns on long threads.</p>
-        </div>
-        <div class="benefit reveal" style="--reveal-delay:.05s">
-          <div class="top"><span class="icon-tile"><svg class="ico" width="20" height="20"><use href="#i-sparkles"/></svg></span><span class="kicker">Ask better</span></div>
-          <h3>Better follow-ups</h3>
-          <p>Clear, single-purpose prompts that keep your context intact.</p>
-        </div>
-        <div class="benefit reveal" style="--reveal-delay:.1s">
-          <div class="top"><span class="icon-tile"><svg class="ico" width="20" height="20"><use href="#i-wind"/></svg></span><span class="kicker">Move faster</span></div>
-          <h3>Stay in flow</h3>
-          <p>No tab-switching. No prompt library. Just pick and go.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================= Final CTA ============================= -->
-  <section class="final-cta">
-    <div class="container">
-      <div class="reveal">
-        <div class="cta-band">
-          <div class="glow2" aria-hidden="true"></div>
-          <div class="inner">
-            <h2>Keep your Claude sessions moving.</h2>
-            <p>Install CONTEXA and get a menu of smart next moves — one click at a time.</p>
-            <div class="cta-actions">
-              <a class="btn btn-primary btn-lg focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">
-                <svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome
-              </a>
-              <a class="btn btn-secondary btn-lg focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer">
-                <svg class="ico" width="16" height="16"><use href="#i-github"/></svg> View on GitHub
-              </a>
-            </div>
-            <p class="cta-fine">Free · No account · Works with claude.ai</p>
-          </div>
-        </div>
-      </div>
+  <section class="end">
+    <div class="part w">
+      <h2>Free. No account.<br>Your chat is never stored.</h2>
+      <a class="btn" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb">Add to Chrome</a>
     </div>
   </section>
 </main>
 
-<!-- ============================= Footer ============================= -->
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-blurb">
-        <span class="wordmark">
-          <span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span>
-          <span class="brand-name">CONTEXA</span>
-        </span>
-        <p>A small Chrome extension that reads where your Claude chat is going and offers your next
-        move — one click at a time.</p>
-      </div>
-      <div class="footer-links">
-        <a href="#how-it-works">How it works</a>
-        <a href="/how-it-works/">Details</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="/notes/">Notes</a>
-        <a href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">Chrome Web Store</a>
-        <a href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="15" height="15"><use href="#i-github"/></svg> GitHub</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span id="year">2026</span> CONTEXA. Independent project — not affiliated with, endorsed by, or sponsored by Anthropic.</span>
-      <span>Version 0.9.102 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
-    </div>
-    <p class="footer-bottom" style="border:0;padding-top:0;margin-top:8px">This site is static files served from one origin: no fonts, scripts, images or analytics are loaded from anywhere else.</p>
-  </div>
+<footer class="foot w">
+  <p><span>Independent project, not affiliated with, endorsed by, or sponsored by Anthropic.</span><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/notes/">Notes</a><a href="https://github.com/33kain/contexa">GitHub</a></p>
+  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.102 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
 </footer>
 </body>
 </html>

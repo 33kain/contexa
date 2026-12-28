@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>How it works - CONTEXA</title>
 <meta name="description" content="What physically happens between a Claude reply finishing and a prompt appearing in your message box: the pipeline, the limits, the two gates, and the known limits.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100f0d" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://contexa-website.pages.dev/how-it-works/">
+<link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -21,76 +23,96 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="The CONTEXA icon, a yellow Tab key, beside the words: Your next message, written">
+<meta property="og:image:alt" content="The words Your next message, written, above a message box with a yellow Tab key">
 <meta name="twitter:card" content="summary_large_image">
-<script src="/demo.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<nav class="nav w" aria-label="Primary">
+  <a class="brand" href="/" aria-label="CONTEXA home"><svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>CONTEXA</a>
+  <a class="opt" href="/how-it-works/" aria-current="page">How it works</a>
+  <a class="opt" href="/privacy/">Privacy</a>
+  <a class="get" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb">Add to Chrome</a>
+</nav>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
-  <symbol id="i-chrome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8h8.2M8.9 13.6 4.8 6.5M15.1 13.6 11 20.7"/></symbol>
-</svg>
+<main id="main" tabindex="-1" class="w page">
+<h1>How it works.</h1>
+<p>It lives inside your Claude chat, above the message box. There is nothing to learn and nowhere else to go.</p>
 
-<header class="nav" id="nav">
-  <div class="container">
-    <nav class="nav-inner" aria-label="Primary">
-      <a href="/" class="wordmark focus-ring" aria-label="CONTEXA home">
-        <span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span>
-        <span class="brand-name">CONTEXA</span>
-      </a>
-      <div class="nav-links">
-        <a href="/">Overview</a>
-        <a href="/how-it-works/" aria-current="page">How it works</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="/notes/">Notes</a>
-      </div>
-      <div class="nav-actions">
-        <a class="btn btn-secondary btn-sm focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-github"/></svg> GitHub</a>
-        <a class="btn btn-primary btn-md focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome</a>
-      </div>
-      <button type="button" class="nav-toggle focus-ring" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="ico" width="20" height="20"><use href="#i-menu"/></svg></button>
-    </nav>
-  </div>
-</header>
+<ul class="rows">
+  <li><h2>Claude replies.</h2><p>The first time, CONTEXA asks whether it should write your next message from now on, and says what it would send.</p></li>
+  <li><h2>Your message is there.</h2><p>Turned on, one message appears above the box by itself. Turned off, press the yellow button for up to four to choose from.</p></li>
+  <li><h2>Take it or ignore it.</h2><p>Tab or a click puts it in the box, unsent. Edit it if you like, then send. Or just type your own.</p></li>
+  <li><h2>The chat gets long.</h2><p>CONTEXA shows how much is read again with every message, and offers Same session, new chat: a short brief that lands in a new chat, unsent.</p></li>
+  <li><h2>Free, with a daily limit.</h2><p>Twenty automatic messages and twenty presses a day. With your own API key it is 150 automatic messages, and presses have no limit.</p></li>
+</ul>
 
-<div class="drawer-scrim" id="drawerScrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="Menu" hidden>
-  <div class="drawer-head">
-    <span class="wordmark"><span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span><span class="brand-name">CONTEXA</span></span>
-    <button type="button" class="nav-toggle focus-ring" id="drawerClose" aria-label="Close menu"><svg class="ico" width="20" height="20"><use href="#i-x"/></svg></button>
-  </div>
-  <div class="drawer-links">
-    <a href="/">Overview</a>
-    <a href="/how-it-works/">How it works</a>
-    <a href="/privacy/">Privacy</a>
-    <a href="/notes/">Notes</a>
-  </div>
-  <div class="drawer-actions">
-    <a class="btn btn-secondary btn-lg focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-github"/></svg> View on GitHub</a>
-    <a class="btn btn-primary btn-lg focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome</a>
-  </div>
-</aside>
-
-<div class="page-head">
-  <div class="container">
-    <span class="eyebrow"><span class="dot"></span> How it works</span>
-    <h1 style="font-family:var(--font-head);font-size:2rem;line-height:1.15;margin:16px 0 0">How it works</h1>
-  </div>
+<h2 id="measured">The savings, in real numbers.</h2>
+<p>On claude.ai every message is processed with the whole conversation behind it, so on a long thread that is paid again on every send. Here is what that looks like, measured and modelled.</p>
+<div class="figure">
+<table class="nice">
+  <caption>The same five messages, in a 689k-token session and in a new chat with its brief</caption>
+  <thead><tr><th scope="col">Five messages, one after another</th><th scope="col">Five-hour limit spent</th></tr></thead>
+  <tbody>
+      <tr><th scope="row">Continuing the 689k-token thread</th><td data-l="Five-hour limit spent">9%</td></tr>
+      <tr><th scope="row">In the new conversation, with the brief</th><td data-l="Five-hour limit spent">3%</td></tr>
+  </tbody>
+</table>
+<p>One live session, one phone, same model on both sides, the usage page read before and after each set of five. A third of the limit per message.</p>
+</div>
+<div class="figure">
+<table class="nice">
+  <caption>The brief against the thread it replaces, five sessions</caption>
+  <thead><tr><th scope="col">Where it was pressed</th><th scope="col">Re-read per send</th><th scope="col">The brief</th></tr></thead>
+  <tbody>
+      <tr><th scope="row">Cowork session</th><td data-l="Re-read per send">689k tokens</td><td data-l="The brief">441 tokens</td></tr>
+      <tr><th scope="row">Cowork session</th><td data-l="Re-read per send">214k tokens</td><td data-l="The brief">313 tokens</td></tr>
+      <tr><th scope="row">Cowork session</th><td data-l="Re-read per send">124k tokens</td><td data-l="The brief">444 tokens</td></tr>
+      <tr><th scope="row">Chat</th><td data-l="Re-read per send">22k tokens</td><td data-l="The brief">427 tokens</td></tr>
+      <tr><th scope="row">Chat</th><td data-l="Re-read per send">14k tokens</td><td data-l="The brief">442 tokens</td></tr>
+  </tbody>
+</table>
+<p>Five sessions, one day. The brief lands between 300 and 450 tokens whatever the thread was.</p>
+</div>
+<div class="figure">
+<table class="nice stack">
+  <caption>Modelled spend on one session, without and with CONTEXA</caption>
+  <thead><tr><th scope="col">Session</th><th scope="col">Messages sent</th><th scope="col">Tokens read</th><th scope="col">Saved</th></tr></thead>
+  <tbody>
+      <tr><th scope="row">10 asks, at 1.7 messages per ask today</th><td data-l="Messages sent">17 → 11</td><td data-l="Tokens read">146k → 60k</td><td data-l="Saved">about 59%</td></tr>
+      <tr><th scope="row">20 asks, at 1.7 messages per ask today</th><td data-l="Messages sent">34 → 22</td><td data-l="Tokens read">596k → 247k</td><td data-l="Saved">about 59%</td></tr>
+      <tr><th scope="row">40 asks, at 1.7 messages per ask today</th><td data-l="Messages sent">68 → 44</td><td data-l="Tokens read">2.4M → 1.0M</td><td data-l="Saved">about 58%</td></tr>
+      <tr><th scope="row">40 asks, at 1.5 messages per ask today</th><td data-l="Messages sent">60 → 44</td><td data-l="Tokens read">1.9M → 1.0M</td><td data-l="Saved">about 46%</td></tr>
+      <tr><th scope="row">40 asks, at 2 messages per ask today</th><td data-l="Messages sent">80 → 44</td><td data-l="Tokens read">3.3M → 1.0M</td><td data-l="Saved">about 70%</td></tr>
+  </tbody>
+</table>
+<p>A model, not a measurement, and it says so: an <em>ask</em> is one thing you want done, each exchange taken as ~150 tokens from you and ~900 from Claude. The percentage barely moves with length; the absolute saving is what grows. The full method, with every caveat, is in <a href="https://github.com/33kain/contexa/blob/main/docs/token-savings-thesis.md">the token-savings thesis</a>.</p>
 </div>
 
-<main id="main">
-<div class="prose">
-<p class="stamp">Describes version 0.9.102. Names in monospace are identifiers in the code. The numbers are read from <code>worker/src/index.js</code> and, where the table says so, <code>extension/content.js</code>; the code stays the source when the two disagree.</p>
+<h2 id="known-limits">Known limits.</h2>
+<ul>
+  <li>The conversation is read through claude.ai's own API, which is not a published interface: if it changes, the read falls back to the page, which keeps only the rows near where you are, and the capture then sees the tail, not the whole conversation. The prompt is written for that case: the earliest message it is given "is not guaranteed to be the conversation's true first", and it is told to "treat it as the oldest thing you can see rather than as the beginning". The diagnostic card (three taps on any card) says which source answered and how much it read.</li>
+  <li>The brief is a summary. What it does not carry is gone from the new thread, and on a thread where every detail still matters the right move is to stay.</li>
+  <li>The selectors for claude.ai's own elements are pinned constants. If claude.ai changes its structure, the extension goes quiet rather than breaking the page.</li>
+  <li>The action gate's verb list is an allowlist, so a good move with a verb it does not know is dropped. The list is extended as drops are read; the reading is on <a href="/notes/">Notes</a>.</li>
+  <li>Zero moves is a real outcome. How often a press earns nothing in real use is what the field test is measuring.</li>
+  <li>Not built: a prompt library or templates with variables; cross-device sync, which would need accounts, and the device token is anonymous by design.</li>
+</ul>
 
+<h2 id="inside">Under the hood.</h2>
+<p>Describes version 0.9.102. Names in monospace are identifiers in the code. The numbers are read from <code>worker/src/index.js</code> and, where the table says so, <code>extension/content.js</code>; the code stays the source when the two disagree.</p>
+<div class="folds">
+<details class="fold">
+<summary><h3>What happens, and what it spends</h3></summary>
+<div id="moments">
 <p>This is what happens with automatic messages off, which is how CONTEXA starts. <a href="#automatic">Automatic messages</a> are described below. There are two moments, and only the second costs anything.</p>
 <p>The first is the reply finishing. The content script watches claude.ai's <code>data-is-streaming</code> attribute; when it flips to false (a 1.2 s settle timer is the fallback), the script copies the reply out of the page and stops. It draws one trigger above the message box, and, to size the thread, asks claude.ai's own API from your browser how large the conversation is (<code>refineThread</code>; on a Cowork session, <code>coworkRead</code> takes the exact token count from the session record). That reading stays on your device. It makes no request to the backend and no model call. A reply you never ask about never leaves the page.</p>
 <p>The second is you pressing that trigger. Only now does it read your own messages, through the same API, and send them with the reply to the backend, or, with your own key, straight to Anthropic. The model returns candidate moves, two gates check each one, and what survives is a row of at most four. If nothing survives, there is no row.</p>
-
-<h2 id="pipeline">The pipeline</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h3>The pipeline</h3></summary>
+<div id="pipeline">
 <pre>claude.ai reply finishes
  └─ content.js detects [data-is-streaming] flipping to false
     └─ captures the reply from the DOM, and STOPS
@@ -110,30 +132,34 @@ you click the trigger
                 └─ moves earned → a flat row of up to four
                    nothing      → no row at all
                    └─ you click one; its whole prompt lands in the box</pre>
-
-<h2 id="what-is-read">What is read, and how much</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h3>What is read, and how much</h3></summary>
+<div id="what-is-read">
 <p>The capture is your own messages in the conversation, read at the moment you press through claude.ai's conversation API (<code>apiThread</code>), because the page keeps only the rows near where you are and unloads the rest. On a Cowork session, which is a Claude Code Remote session, <code>coworkTurns</code> reads the first page of the event stream, where the goal is, and the last three thousand events, where the present is. If the API does not answer, every <code>[data-testid="user-message"]</code> still on the page is the fallback. Claude's earlier replies are not read; only the reply you pressed under is. The session is then trimmed to fit, by a policy with a wrong answer that still looks right. The first captured message is pinned: it is the closest thing to a stated goal, and a conversation read without its opening has lost the point of itself. When the budget is exceeded, the oldest <em>middle</em> messages go first, whole messages only, down to a floor of two. A window that kept the last <em>n</em> messages would have tested perfectly and silently decapitated every long session.</p>
-<div class="scroll">
-<table>
+<table class="stack lead-col">
   <caption>Limits, and where each one binds</caption>
   <thead><tr><th scope="col">Limit</th><th scope="col">Value</th><th scope="col">Constant</th><th scope="col">Enforced by</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Your messages sent</th><td>at most 40</td><td><code>MAX_TURNS</code></td><td>the extension, then the worker</td></tr>
-    <tr><th scope="row">Characters per message</th><td>2,000</td><td><code>MAX_TURN_CHARS</code></td><td>the extension, then the worker</td></tr>
-    <tr><th scope="row">Characters of your messages, in total</th><td>12,000</td><td><code>MAX_TURNS_TOTAL_CHARS</code></td><td>the extension, then the worker</td></tr>
-    <tr><th scope="row">Characters of the reply</th><td>6,000</td><td><code>MAX_REPLY_CHARS</code></td><td>the extension, then the worker</td></tr>
-    <tr><th scope="row">Shortest reply that gets a trigger</th><td>120 characters</td><td>a literal in <code>scan()</code>, <code>extension/content.js</code></td><td>the extension, before any trigger is drawn</td></tr>
-    <tr><th scope="row">Shortest reply the backend accepts</th><td>50 characters</td><td><code>MIN_REPLY_CHARS</code></td><td>the worker, before any upstream call</td></tr>
-    <tr><th scope="row">Presses per device per day</th><td>20, reset at midnight UTC</td><td><code>REPLIES_PER_DAY</code></td><td>the worker</td></tr>
-    <tr><th scope="row">Presses per hashed IP address per day</th><td>200</td><td><code>IP_DAILY_LIMIT</code></td><td>the worker</td></tr>
-    <tr><th scope="row">Moves returned</th><td>0 to 4</td><td></td><td>the prompt, then the gates</td></tr>
-    <tr><th scope="row">Model, shipped default on both paths</th><td><code>claude-sonnet-5</code></td><td><code>MODEL</code> (worker), <code>SHIPPED_MODEL</code> (extension)</td><td>the worker; the extension, unless a model name is set in its settings</td></tr>
+    <tr><th scope="row">Your messages sent</th><td data-l="Value">at most 40</td><td data-l="Constant"><code>MAX_TURNS</code></td><td data-l="Enforced by">the extension, then the worker</td></tr>
+    <tr><th scope="row">Characters per message</th><td data-l="Value">2,000</td><td data-l="Constant"><code>MAX_TURN_CHARS</code></td><td data-l="Enforced by">the extension, then the worker</td></tr>
+    <tr><th scope="row">Characters of your messages, in total</th><td data-l="Value">12,000</td><td data-l="Constant"><code>MAX_TURNS_TOTAL_CHARS</code></td><td data-l="Enforced by">the extension, then the worker</td></tr>
+    <tr><th scope="row">Characters of the reply</th><td data-l="Value">6,000</td><td data-l="Constant"><code>MAX_REPLY_CHARS</code></td><td data-l="Enforced by">the extension, then the worker</td></tr>
+    <tr><th scope="row">Shortest reply that gets a trigger</th><td data-l="Value">120 characters</td><td data-l="Constant">a literal in <code>scan()</code>, <code>extension/content.js</code></td><td data-l="Enforced by">the extension, before any trigger is drawn</td></tr>
+    <tr><th scope="row">Shortest reply the backend accepts</th><td data-l="Value">50 characters</td><td data-l="Constant"><code>MIN_REPLY_CHARS</code></td><td data-l="Enforced by">the worker, before any upstream call</td></tr>
+    <tr><th scope="row">Presses per device per day</th><td data-l="Value">20, reset at midnight UTC</td><td data-l="Constant"><code>REPLIES_PER_DAY</code></td><td data-l="Enforced by">the worker</td></tr>
+    <tr><th scope="row">Presses per hashed IP address per day</th><td data-l="Value">200</td><td data-l="Constant"><code>IP_DAILY_LIMIT</code></td><td data-l="Enforced by">the worker</td></tr>
+    <tr><th scope="row">Moves returned</th><td data-l="Value">0 to 4</td><td data-l="Constant"></td><td data-l="Enforced by">the prompt, then the gates</td></tr>
+    <tr><th scope="row">Model, shipped default on both paths</th><td data-l="Value"><code>claude-sonnet-5</code></td><td data-l="Constant"><code>MODEL</code> (worker), <code>SHIPPED_MODEL</code> (extension)</td><td data-l="Enforced by">the worker; the extension, unless a model name is set in its settings</td></tr>
   </tbody>
 </table>
-</div>
 <p>The caps are applied twice, by the extension before it sends and again by the worker before anything is forwarded, and the second one is what binds: a modified client cannot make a request cost more. With your own key there is no daily limit, and the size caps are the extension's own.</p>
-
-<h2 id="request">The request, and the two paths</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h3>The request, and the two paths</h3></summary>
+<div id="request">
 <pre>request   { reply, turns[] }
 response  { moves: [{ label, text, evidence }], grounding, quota }</pre>
 <p>A request with no turns is refused before either quota is charged. Error bodies from upstream are never forwarded to the browser.</p>
@@ -142,88 +168,77 @@ response  { moves: [{ label, text, evidence }], grounding, quota }</pre>
 own key   extension → api.anthropic.com
           (no server involved, no daily limit)</pre>
 <p>Both paths send a byte-identical system prompt and run byte-identical gate code. The build script extracts both copies and fails the build if they differ, on the rule that a gate living only in the worker is a gate half the users do not have.</p>
-
-<h2 id="gate-one">Gate one: evidence</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h3>Gate one: evidence</h3></summary>
+<div id="gate-one">
 <p><code>groundMoves</code> checks every returned move for a verbatim quote, over your messages and the reply as two separate haystacks, in that order, so the session's own material is never credited to the reply. Each move records which haystack earned it (<code>sources</code>), and the row tallies them as <code>fromTurns</code> and <code>fromReply</code>. No evidence at all: dropped. A near-miss quote renders, but is counted and logged.</p>
 <p>A perfect quote is not proof of a good row. A row transcribed from the reply's own list of options grounds flawlessly. The prompt names that as the most seductive failure: the reply is material, never the subject. Once a session has more than a couple of messages, at least one move has to be earned by something you wrote. It was the first defect the field test found; the entry is on <a href="/notes/">Notes</a>.</p>
-
-<h2 id="gate-two">Gate two: action</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h3>Gate two: action</h3></summary>
+<div id="gate-two">
 <p><code>enforceAction</code> drops any move whose label does not open with a doable imperative verb from an allowlist (<code>ACTION_OPENERS</code>, English and Serbian). It fails closed: an unknown verb is a drop, not a warning, so a row of good moves can be emptied by the verb list rather than by the model. The label rule itself is the prompt's, not the gate's: up to six words, naming the action and the thing it acts on, as in <em>Plan three weeks of rehearsal</em>. The code only clamps a label at 60 characters.</p>
-
-<h2 id="empty">An empty row has two causes</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h3>An empty row has two causes</h3></summary>
+<div id="empty">
 <p>The model can honestly earn nothing, or the action gate can drop everything it returned. The grounding result carries <code>total</code>, the number of moves before any gate ran. <code>total = 0</code> is an honest zero; <code>total &gt; 0</code> with nothing left is a gate emptying the row. The card says which. It is inert, with no pointer events, because an element that looks clickable would be a floor, and it removes itself after a moment. Until 0.9.64 every cause drew the same card; since 0.9.66 only these two remain.</p>
-
-<h2 id="box">What lands in the box</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h3>What lands in the box</h3></summary>
+<div id="box">
 <p>Clicking a move puts its whole prompt in the message box in one step, as a single block of text. If you already have a draft there, the prompt goes below it; nothing you typed is replaced. Nothing is sent; you edit and send it yourself. Picking costs nothing, because the messages arrived already written. Everything the model returns (labels, texts, evidence) is rendered as text, never as markup, because it is generated text drawn into a third-party page. The row for a reply is kept in the extension's session storage (<code>chrome.storage.session</code>: gone when the browser closes, sixty entries, oldest out, errors never kept), so pressing twice under the same reply does not spend twice.</p>
-
-<h2 id="automatic">Automatic messages</h2>
+</div>
+</details>
+<details class="fold">
+<summary><h3>Automatic messages</h3></summary>
+<div id="automatic">
 <p>From version 0.9.101 CONTEXA can write your next message without a press. It asks first, in a bubble above the message box that says what would be sent, when and where. Only a press on <em>Turn on</em>, there or in the settings, is a yes. The answer is kept by the service worker (<code>autoState</code>), which refuses the request without it, and it is asked again if what is sent, when or where ever changes (<code>AUTO_CONSENT</code>).</p>
-<p>Turned on, <code>next-message.js</code> watches the text of the latest reply. When it has stood still for a moment, or when you open a chat that already has a reply, it sends the same two things a press sends: your own messages and that reply. One message comes back. Tab or a click puts it in the box, typing removes it. It works on ordinary chats; on Cowork the button stays. The yellow button steps aside, and the thread's weight and Same session, new chat stay where they were. When the day's automatic messages are used up, the mascot comes back until midnight UTC.</p>
+<p>Turned on, <code>next-message.js</code> watches the text of the latest reply. When it has stood still for a moment, or when you open a chat that already has a reply, it sends the same two things a press sends: your own messages and that reply. One message comes back. Tab or a click puts it in the box, typing removes it. It works on ordinary chats; on Cowork the button stays. The yellow button steps aside, and the thread's weight and Same session, new chat stay where they were. When the day's automatic messages are used up, the yellow button comes back until midnight UTC.</p>
 <p>The message is written by <code>claude-sonnet-5-6</code> on both paths, whatever model is set in the settings: the prompt was tested on that model, and on the older one it made up facts about the user. Where it needs a fact you have not written, it leaves a [blank]. It is one message rather than a menu, so the two gates above do not apply to it.</p>
-<div class="scroll">
-<table>
+<table class="stack lead-col">
   <caption>Limits of the automatic message</caption>
   <thead><tr><th scope="col">Limit</th><th scope="col">Value</th><th scope="col">Constant</th><th scope="col">Enforced by</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Per device per day</th><td>20, reset at midnight UTC, separate from the 20 presses</td><td><code>AUTO_PER_DAY</code></td><td>the worker</td></tr>
-    <tr><th scope="row">Per hashed IP address per day</th><td>200</td><td><code>AUTO_IP_DAILY_LIMIT</code></td><td>the worker</td></tr>
-    <tr><th scope="row">Per day with your own key</th><td>150</td><td><code>AUTO_OWN_CAP</code></td><td>the extension</td></tr>
-    <tr><th scope="row">Text sent</th><td colspan="3">the same limits as in the table above</td></tr>
+    <tr><th scope="row">Per device per day</th><td data-l="Value">20, reset at midnight UTC, separate from the 20 presses</td><td data-l="Constant"><code>AUTO_PER_DAY</code></td><td data-l="Enforced by">the worker</td></tr>
+    <tr><th scope="row">Per hashed IP address per day</th><td data-l="Value">200</td><td data-l="Constant"><code>AUTO_IP_DAILY_LIMIT</code></td><td data-l="Enforced by">the worker</td></tr>
+    <tr><th scope="row">Per day with your own key</th><td data-l="Value">150</td><td data-l="Constant"><code>AUTO_OWN_CAP</code></td><td data-l="Enforced by">the extension</td></tr>
+    <tr><th scope="row">Text sent</th><td data-l="Value" colspan="3">the same limits as in the table above</td></tr>
   </tbody>
 </table>
 </div>
-
-<h2 id="start-fresh">Same session, new chat: the exit from a thread</h2>
+</details>
+<details class="fold">
+<summary><h3>Same session, new chat: the exit from a thread</h3></summary>
+<div id="start-fresh">
 <p>The moves are ways into the thread you are in. Same session, new chat is the way out, and it is drawn only when there is a thread worth leaving. <code>threadTokens</code> sizes the conversation (the API count when it answers, the page at four characters per token when it does not); past <code>LONG_THREAD_TOKENS</code>, 12,000, the card's label row carries the number re-read on every send and the control. Pressing it reads the session exactly as a press for moves does and asks for a brief instead: <code>FORK_SYSTEM</code>, byte-identical on both paths like the moves prompt, returns the goal, what is settled, what is open, in a few hundred tokens, capped at <code>FORK_MAX_TOKENS</code>, 2,000. A brief cut at the ceiling is salvaged at a clean line and marked partial, never padded. It spends one of the day's twenty.</p>
 <p>The brief renders as one chip. Clicking it parks the brief with the service worker (<code>stageBrief</code>, session storage, two-minute life, consumed on read) and opens the new conversation: <code>claude.ai/new</code> for a chat, or on Cowork the session's project page, whose address is the session record's <code>chat_project_id</code> decoded (it is the project's uuid in base58). The content script loading there finds a message box with no messages and puts the brief in it, unsent. No URL carries the text.</p>
 <p>Why this is the control that earns a place, in numbers from one working day of one session on the API:</p>
-<div class="scroll">
-<table>
+<table class="stack lead-col">
   <caption>One working day in one session: what the model read against what it wrote</caption>
   <thead><tr><th scope="col">Tokens</th><th scope="col">Count</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Re-read from cache, every turn</th><td>96,300,000</td></tr>
-    <tr><th scope="row">Written by the model</th><td>470,000</td></tr>
-    <tr><th scope="row">Ratio</th><td>200 to 1</td></tr>
+    <tr><th scope="row">Re-read from cache, every turn</th><td data-l="Count">96,300,000</td></tr>
+    <tr><th scope="row">Written by the model</th><td data-l="Count">470,000</td></tr>
+    <tr><th scope="row">Ratio</th><td data-l="Count">200 to 1</td></tr>
   </tbody>
 </table>
+<p>Cached re-reads are billed at a tenth of the input price and still made up 58% of that day's cost. The subscription limit discounts them too, and still counts them: five messages in a 689k-token session spent 9% of the five-hour limit, the same five in a new chat with the brief 3%. The measurement and its caveats are <a href="#measured">at the top of this page</a>.</p>
 </div>
-<p>Cached re-reads are billed at a tenth of the input price and still made up 58% of that day's cost. The subscription limit discounts them too, and still counts them: five messages in a 689k-token session spent 9% of the five-hour limit, the same five in a new chat with the brief 3%. The measurement and its caveats are on <a href="/#measured">the overview</a> and in the handoff.</p>
-
-<h2 id="known-limits">Known limits</h2>
-<ul>
-  <li>The conversation is read through claude.ai's own API, which is not a published interface: if it changes, the read falls back to the page, which keeps only the rows near where you are, and the capture then sees the tail, not the whole conversation. The prompt is written for that case: the earliest message it is given "is not guaranteed to be the conversation's true first", and it is told to "treat it as the oldest thing you can see rather than as the beginning". The diagnostic card (three taps on any card) says which source answered and how much it read.</li>
-  <li>The brief is a summary. What it does not carry is gone from the new thread, and on a thread where every detail still matters the right move is to stay.</li>
-  <li>The selectors for claude.ai's own elements are pinned constants. If claude.ai changes its structure, the extension goes quiet rather than breaking the page.</li>
-  <li>The action gate's verb list is an allowlist, so a good move with a verb it does not know is dropped. The list is extended as drops are read; the reading is on <a href="/notes/">Notes</a>.</li>
-  <li>Zero moves is a real outcome. How often a press earns nothing in real use is what the field test is measuring.</li>
-  <li>Not built: a prompt library or templates with variables; cross-device sync, which would need accounts, and the device token is anonymous by design.</li>
-</ul>
+</details>
+</div>
 
 <p><a href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb">Install it from the Chrome Web Store</a>, or read the source: the content script is <code>extension/content.js</code>, the backend is <code>worker/src/index.js</code>, and the gates are duplicated across both on purpose.</p>
-</div>
 </main>
 
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-blurb">
-        <span class="wordmark"><span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span><span class="brand-name">CONTEXA</span></span>
-        <p>A small Chrome extension that reads where your Claude chat is going and offers your next move — one click at a time.</p>
-      </div>
-      <div class="footer-links">
-        <a href="/">Overview</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="/notes/">Notes</a>
-        <a href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">Chrome Web Store</a>
-        <a href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="15" height="15"><use href="#i-github"/></svg> GitHub</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span id="year">2026</span> CONTEXA. Independent project — not affiliated with, endorsed by, or sponsored by Anthropic.</span>
-      <span>Version 0.9.102 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
-    </div>
-  </div>
+<footer class="foot w">
+  <p><span>Independent project, not affiliated with, endorsed by, or sponsored by Anthropic.</span><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/notes/">Notes</a><a href="https://github.com/33kain/contexa">GitHub</a></p>
+  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.102 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
 </footer>
 </body>
 </html>
