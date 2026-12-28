@@ -69,11 +69,11 @@ Copy comes from `publishing/STORE-LISTING.md`, which since 2026-08-31 IS the lis
 - [ ] Category: Productivity.
 - [ ] Homepage URL: `https://contexa-website.pages.dev/` (the same as
       `homepage_url` in `manifest.json`; see `STORE-LISTING.md`).
-- [ ] Icon: `extension/icons/icon128.png`.
-- [ ] Screenshots: the five 1280×800 PNGs in `publishing/screenshots/`.
-      Order them `1-new-chat` → `2-brief` → `3-moves` → `4-composed` →
-      `5-trigger`; the first is what most people judge the listing by, and it
-      leads on the saving because the name and short description do.
+- [ ] Icon: `store-assets/store-icon-128.png` (the same file as `extension/icons/icon128.png`). The dashboard keeps its own copy: replace it by hand when the icon changes.
+- [ ] Screenshots: the four 1280×800 PNGs in `publishing/screenshots/`.
+      Order them `1-next-message` → `2-asks-first` → `3-new-chat` →
+      `4-brief`; the first is what most people judge the listing by, and it
+      leads on the automatic message because the short description does.
 - [ ] ⚠️ **Retake the screenshots on real claude.ai** before you submit. The set
       authored 2026-09-07 is **designed illustrations, not captures** — each
       frame says `Illustrative demo` in its footer, which is what makes it
@@ -109,7 +109,7 @@ implying endorsement is not.
 - [ ] The disclaimer is present: *"CONTEXA is an independent project. It is not
       affiliated with, endorsed by, or sponsored by Anthropic."*
 - [ ] No Anthropic logo, and no icon or promo image resembling Anthropic's marks.
-      Your icon is your own spark mark — keep it that way.
+      Your icon is your own Tab key — keep it that way.
 - [ ] Description never says "official", "partner", or "integrated with Anthropic".
 
 **⚠️ Data handling.** You transmit personal communications, which draws real

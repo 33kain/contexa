@@ -22,12 +22,10 @@ On a machine with Edge and no Playwright browsers (the Windows dev box):
 `CX_CHANNEL` picks an installed browser; the launch and PNG code is shared with
 the screenshot renderer in `scripts/lib/render-png.mjs`.
 
-- `tiles.html` — the two boards, as HTML. The product parts (the mascot, the
-  `✦ CONTEXA` label, the row of moves, the composed prompt) are drawn with
-  the tokens `content.js` uses, and the session and moves are the same canned
-  Lisbon thread the screenshots show (`MOVES` in
-  `scripts/screenshots/capture.mjs`), so the tiles and the screenshots
-  describe one product. Copy comes from `publishing/STORE-LISTING.md`.
+- `tiles.html` — the two boards, as HTML. The headline, the example and the
+  message are those of store screenshot 1 (`scripts/screenshots/slides.html`), and
+  the bubble is drawn the way `extension/next-message.js` draws it, so the tiles
+  and the screenshots describe one product. Change them together.
 - `render.mjs` — screenshots each board, checks the exact dimensions, checks
   that nothing spilled past an edge or onto the footer, and re-encodes the
   PNG as 24-bit RGB with no alpha channel (what the store asks for, and not

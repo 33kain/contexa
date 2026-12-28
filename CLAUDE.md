@@ -95,7 +95,7 @@ One message instead of a menu, written without a click after each reply and when
 - **It is off until the user says yes, and `background.js` enforces that.** `autoState()` answers `on`, `off` or `ask`; `nextMessage()` refuses unless it is `on`. The build fails if that check goes. If *what* is sent, *when* or *where* changes, raise `AUTO_CONSENT` so that everyone is asked again, and re-read `SUBMISSION.md` and `publishing/PRIVACY.md`. The Chrome Web Store requires the disclosure and the click inside the product.
 - **Prompt, labels, model and effort are one tested unit** (`NEXT_SYSTEM`, `nextContent`, `nextPayload`; all byte-identical on both sides). The model is `claude-sonnet-5-6` whatever `MODEL` or the settings say, because on `claude-sonnet-5` the same prompt invents facts about the user. Do not change one of the four without a new test.
 - **Hosted path:** `POST /v1/next-message` `{ reply, turns[] }` returns `{ text, quota }`, through the same `admit()` with `auto` set, and counted in the `DayCounter` Durable Object, not in KV (1,000 KV writes a day on the free plan). An empty text is a normal answer and shows nothing.
-- **While it is on, `content.js` draws no mascot** on those pages (`autoHere`), only the thread's weight and Same session, new chat. Off, unanswered, paused for the day (`autoPause`), or on Cowork: nothing differs from 0.9.100.
+- **While it is on, `content.js` draws no mascot** (the trigger: the Tab-key icon since 0.9.101, "the yellow button" in the copy) on those pages (`autoHere`), only the thread's weight and Same session, new chat. Off, unanswered, paused for the day (`autoPause`), or on Cowork: nothing differs from 0.9.100.
 - **The browser check** is `scripts/screenshots/auto-check.mjs`: the real extension, a mock claude.ai, a fake backend. Run it after any change to this file; the two suites cannot see the page.
 
 ### Content script flow (`extension/content.js`)
@@ -126,6 +126,7 @@ store-assets/         store listing images, promo tiles, mascot brand source ass
 scripts/              dev/release tooling (release-commit, dogfood-test, reproduce-test)
 scripts/screenshots/  captures the card by driving the real extension against a mock claude.ai DOM (Playwright + Xvfb; not part of the test suite). It made every store set up to 0.9.68; what ships since 2026-09-07 is designed illustrations — since 0.9.98 rendered from `scripts/screenshots/slides.html` by `render-slides.mjs` — and the harness writes the same five filenames (default run: 3–5; `CX_FORK=1`: 1–2) into `build-ready/capture/`, over the shipped frames only with `CX_SHIP=1`
 scripts/promo/        renders the store promo tiles into store-assets/ from an HTML source
+scripts/icon/         exports the app icon (the Tab key) from store-assets/contexa-mascot-icon.svg everywhere it is used
 scripts/website/      renders the site's social preview and touch icon into publishing/website/ from an HTML source
 scripts/archive/      one-off scripts from closed investigations — not part of the workflow
 docs/history-mining-audit.md   the pre-pivot audit, annotated with what was overruled afterwards

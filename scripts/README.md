@@ -15,6 +15,8 @@ root) — these are convenience scripts run by hand.
   `scripts/screenshots/README.md`.
 - `promo/` — generates the two Chrome Web Store promo tiles into
   `store-assets/` from an HTML source, headless. See `scripts/promo/README.md`.
+- `icon/` — exports the app icon from `store-assets/contexa-mascot-icon.svg` to every place
+  that uses it: the extension, the store icon, the site and the boards of the store images.
 - `gsc/` — weekly Search Console report for the website into `seo/reports/`,
   no dependencies, no model call. Setup (site verification, service account,
   Task Scheduler) in `scripts/gsc/README.md`.
