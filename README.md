@@ -2,10 +2,10 @@
 
 [![CI](https://github.com/33kain/contexa/actions/workflows/ci.yml/badge.svg)](https://github.com/33kain/contexa/actions/workflows/ci.yml)
 
-**CONTEXA reads where your conversation has been going and writes the messages
-you could send next — as a menu you pick from with one click.**
+**CONTEXA reads where your conversation has been going and writes the message
+you could send next. Take it with one key, or just type your own.**
 
-![CONTEXA offering a row of next moves and landing one in the message box](store-assets/contexa-demo.gif)
+![CONTEXA writing the next message above the message box, and the Tab key putting it in the box, unsent](store-assets/contexa-demo.gif)
 
 CONTEXA is a Chrome extension for claude.ai. When Claude finishes a reply, a
 single chip appears above your message box. **Nothing happens until you click

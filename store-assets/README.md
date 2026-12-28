@@ -19,13 +19,8 @@ extension or the worker at runtime — the shipped extension icons live in
   `node scripts/icon/render.mjs`: it writes these PNGs, `extension/icons/`,
   `store-icon-128.png`, the site's favicon and every inline copy. The 16 px size has
   its own drawing, fitted to the pixel grid.
-- `contexa-demo.gif` — the root README's hero. **Stale as of 2026-08-31:** it
-  shows the interview card answering three questions and composing a prompt one
-  click at a time, and the interview no longer exists. It was a faithful
-  recreation of the UI when made (same markup, CSS and animation timings as
-  `content.js`) and is no longer one. Needs remaking against the automatic message before
-  it is used anywhere public; `publishing/screenshots/1-next-message.png` is the current
-  shape, not a literal screen recording of the extension running on
-  claude.ai — good for the README and social use, but it is **not** a
-  substitute for real Chrome Web Store screenshots. See
+- `contexa-demo.gif` — the root README's hero: the website's own instrument, stepped
+  frame by frame by `node scripts/website/gif.mjs` (2026-12-28). An illustration of the
+  automatic message, not a recording of the extension on claude.ai, so it is **not** a
+  substitute for Chrome Web Store screenshots. See
   `publishing/screenshots/README.md` for what those actually require.
