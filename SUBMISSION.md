@@ -69,7 +69,7 @@ sends ever changes, both move in the same release, along with
   at most) and every field pasted from `store-text/`, which
   `node scripts/store-text.mjs` writes. The fields below are written for the
   automatic message: it sends text without a press for users who turned that on, and
-  the fields 0.9.100 was reviewed with say it never does. Worker at 0.9.101.
+  the fields 0.9.100 was reviewed with say it never does. Worker at 0.9.102 the same day.
 - **Visibility: PUBLIC** as of 2026-08-26. The control was greyed out for days
   and finally unlocked.
 - **`ALLOWED_EXTENSION_IDS` pinned to `phhamigkjeeabbjncpmhkppkjccfglhb`** —
