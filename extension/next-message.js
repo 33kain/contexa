@@ -323,7 +323,7 @@ kbd{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--li
     let text = '';
     if (r.error === 'quota') {
       const t = new Date(r.resetsAt || NaN), at = isNaN(t) ? 'tomorrow' : 'at ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      text = `That’s all ${r.limit ? r.limit + ' ' : ''}automatic messages for today. They come back ${at}. Until then, the mascot is here when you want ideas.`;
+      text = `That’s all ${r.limit ? r.limit + ' ' : ''}automatic messages for today. They come back ${at}. Until then, the yellow button is here when you want ideas.`;
     } else if (r.error === 'api_401') text = 'Anthropic did not accept your API key, so CONTEXA could not write your next message.';
     if (text) { told.add(r.error); show({ kind: 'notice', text }); }
   }

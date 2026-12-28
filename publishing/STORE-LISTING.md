@@ -72,13 +72,13 @@ Past about 12,000 tokens, the CONTEXA card shows how much is re-read on every se
 
 OR ONLY WHEN YOU ASK: FOUR MESSAGES TO CHOOSE FROM
 
-With automatic messages off, nothing is written until you want it. When Claude finishes a reply, a small mascot appears above your message box. Press it and CONTEXA reads your own messages across the whole conversation, not just the last answer, and offers up to four next messages, each one complete: one ask, in your words, ready to send. Pick one and it lands in your box, whole. You edit it and send it yourself. A message that cannot draw a clarifying question is a round trip that never happens, and on a long thread the round trip is the expensive part.
+With automatic messages off, nothing is written until you want it. When Claude finishes a reply, a small yellow button appears above your message box. Press it and CONTEXA reads your own messages across the whole conversation, not just the last answer, and offers up to four next messages, each one complete: one ask, in your words, ready to send. Pick one and it lands in your box, whole. You edit it and send it yourself. A message that cannot draw a clarifying question is a round trip that never happens, and on a long thread the round trip is the expensive part.
 
 Where a prompt needs something only you have, CONTEXA marks the spot as <paste here> instead of inventing it. Where the conversation already settled something, it may add a line starting "Assume:", so you change it before sending rather than discover it in the answer.
 
 NOTHING HAPPENS UNTIL YOU SAY SO
 
-Until you turn automatic messages on, the mascot and that one question are all that appears on its own. Nothing about your conversation goes to our server or to Anthropic, and nothing counts against your daily allowance, until you press.
+Until you turn automatic messages on, the button and that one question are all that appears on its own. Nothing about your conversation goes to our server or to Anthropic, and nothing counts against your daily allowance, until you press.
 
 WHEN IT HAS NOTHING TO SAY, IT SAYS NOTHING
 
@@ -92,7 +92,7 @@ HOW TO USE IT
 
 1. Install it and open a conversation on claude.ai.
 2. When a reply finishes, CONTEXA asks whether it should write your next message. Press Turn on, or Not now.
-3. Turned on: the message appears above your box. Press Tab or click it, edit if you want, and send it when you are ready. Not now: press the mascot whenever you want messages to choose from.
+3. Turned on: the message appears above your box. Press Tab or click it, edit if you want, and send it when you are ready. Not now: press the yellow button whenever you want messages to choose from.
 4. On a long thread, press Same session, new chat, read the brief, click the chip. The new conversation opens with the brief in the box.
 
 No account. No sign-up. No API key needed. Free every day: 20 automatic messages, and 20 presses of the button. With your own Anthropic API key requests go straight from your browser to Anthropic, so nothing passes through our server at all.

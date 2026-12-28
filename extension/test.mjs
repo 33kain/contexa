@@ -702,16 +702,13 @@ const TURNS = [
     humanTexts.every(x => /[.!?]$/.test(x)));
 }
 
-/* ---- v0.9.70: the mascot survives force-dark ----------------------------
-   A phone running the browser's night mode erased the mascot's face, and 0.9.69
+/* ---- v0.9.70: the trigger survives force-dark ---------------------------
+   A phone running the browser's night mode erased the old mascot's face, and 0.9.69
    made it worse by darkening the ink. Chromium force-dark inverts a FLAT fill or
    stroke when its Rec.601 brightness is under 150, and inverts the output of a
    PAINT SERVER only when it is over 205 — so dark ink is safe only as
-   `url(#...)`, and white is safe only as a flat fill. Both directions are
-   asserted because the rule is asymmetric: turning the sclera into a gradient
-   inverts the whole eye to near-black, which is the same bug wearing the
-   opposite costume. Nothing checked the mascot before this; the earlier
-   structural set went with 0.9.55's card. */
+   `url(#...)`, and a light colour only as a flat fill. Since 0.9.101 the trigger
+   is the Tab key, dark ink on yellow, and the same rule holds. */
 {
   const c = readFileSync('./content.js', 'utf8');
   const svg = (c.match(/const MASCOT_SVG = `([\s\S]*?)`;/) || [])[1] || '';
@@ -732,12 +729,14 @@ const TURNS = [
   t('and every gradient stop is dark enough that force-dark leaves it alone',
     stops.length > 0 && tooLight.length === 0, tooLight.join(' '));
   t('so the dark ink reaches the page through a paint server, never a flat paint',
-    (svg.match(/fill="url\(#ctxaPg\)"/g) || []).length === 2 &&
-    svg.includes('stroke="url(#ctxaOg)"') && svg.includes('fill="url(#ctxaWg)"'));
+    stops.every(h => b601(h) < 150) && svg.includes('stroke="url(#ctxaInk)"') && (svg.match(/url\(#/g) || []).length === 1);
   /* An objectBoundingBox paint server paints nothing when a shape's box is flat
-     in either axis, and the mouth is 1.25 units tall. */
-  t('and those gradients are anchored in user space, not the shape bounding box',
-    (svg.match(/gradientUnits="userSpaceOnUse"/g) || []).length === 3);
+     in either axis, and the shaft and the bar are straight lines. */
+  t('and that gradient is anchored in user space, not the shape bounding box',
+    (svg.match(/<linearGradient/g) || []).length === 1 && svg.includes('gradientUnits="userSpaceOnUse"'));
+  const shapes = x => (x.match(/<(?:rect|path)[^>]*>/g) || []).join('\n');
+  t('the trigger is the app icon, shape for shape',
+    shapes(svg).length > 0 && shapes(svg) === shapes(readFileSync('../store-assets/contexa-mascot-icon.svg', 'utf8')));
 }
 
 /* ---- v0.9.46: the scroll watcher, actually run --------------------------

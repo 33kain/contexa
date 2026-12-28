@@ -175,9 +175,7 @@
   .ctxa-mas-slot{display:inline-flex;align-items:center;gap:8px}
   .ctxa-mas{background:none;border:none;padding:0;cursor:pointer;position:relative;
     display:inline-flex;line-height:0}
-  /* field round 1 — owner: "bar 30% manja". The §1c constant stays verbatim at
-     58×50; the render shrinks to 40×34.5 (−31%) here, in CSS. */
-  .ctxa-mas svg{width:40px;height:34.5px;display:block}
+  .ctxa-mas svg{width:34px;height:34px;display:block}
   .ctxa-mas:disabled{cursor:default}
   .ctxa-mas:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:12px}
   .ctxa-mas-bubble{position:absolute;bottom:100%;left:50%;
@@ -200,21 +198,14 @@
   .ctxa-mas{animation:ctxa-popin .55s cubic-bezier(.3,1.2,.4,1);transform-origin:50% 100%}
   @keyframes ctxa-popin{0%{transform:scale(0)}62%{transform:scale(1.12,.86)}
                         82%{transform:scale(.95,1.06)}100%{transform:scale(1)}}
-  /* IDLE — rare snappy wink + occasional glance; nothing else */
-  .ctxa-mas-wink{animation:ctxa-winkIdle 6s infinite;transform-box:fill-box;transform-origin:center}
-  @keyframes ctxa-winkIdle{0%,93%,100%{transform:scaleY(1)}94.5%,96.5%{transform:scaleY(.08)}}
-  .ctxa-mas-pup{animation:ctxa-glance 8s ease-in-out infinite}
-  @keyframes ctxa-glance{0%,72%,100%{transform:translateX(0)}80%,90%{transform:translateX(1.5px)}}
-  /* HOVER / FOCUS — winks at you, hand to mouth, bubble whispers.
-     Round 2 adds the .ctxa-peek route; keyframes stay §1d verbatim. */
-  .ctxa-mas:hover .ctxa-mas-wink,
-  .ctxa-mas:focus-visible .ctxa-mas-wink,
-  .ctxa-mas.ctxa-peek .ctxa-mas-wink{animation:ctxa-winkOnce .4s ease}
-  @keyframes ctxa-winkOnce{0%,100%{transform:scaleY(1)}35%,65%{transform:scaleY(.08)}}
-  .ctxa-mas-whisp{opacity:0;transition:.2s}
-  .ctxa-mas:hover .ctxa-mas-whisp,
-  .ctxa-mas:focus-visible .ctxa-mas-whisp,
-  .ctxa-mas.ctxa-peek .ctxa-mas-whisp{opacity:1}
+  /* 0.9.101 - a key does what a key does: the cap goes down and comes back, rarely
+     by itself and once when you point at it or focus it (.ctxa-peek, as above). */
+  .ctxa-mas-cap{animation:ctxa-tapIdle 9s infinite}
+  @keyframes ctxa-tapIdle{0%,95%,100%{transform:translateY(0)}96.5%,98%{transform:translateY(8px)}}
+  .ctxa-mas:hover .ctxa-mas-cap,
+  .ctxa-mas:focus-visible .ctxa-mas-cap,
+  .ctxa-mas.ctxa-peek .ctxa-mas-cap{animation:ctxa-tapOnce .4s ease}
+  @keyframes ctxa-tapOnce{0%,100%{transform:translateY(0)}35%,65%{transform:translateY(8px)}}
   /* CLICK — small hop; then the existing flow runs unchanged */
   .ctxa-mas.ctxa-hop{animation:ctxa-hop .35s ease}
   @keyframes ctxa-hop{40%{transform:translateY(-8px)}}
@@ -222,7 +213,7 @@
   @media (prefers-reduced-motion:reduce){
     .ctxa-mas{animation:ctxa-fadein .3s ease}
     @keyframes ctxa-fadein{from{opacity:0}to{opacity:1}}
-    .ctxa-mas-wink,.ctxa-mas-pup{animation:none}
+    .ctxa-mas-cap{animation:none}
   }
   /* 0.9.33 — collapse rather than fade. A transparent card still occupies its
      height, and the complaint was about reading space, not visibility.
@@ -1581,61 +1572,26 @@
     return wrap;
   }
 
-  /* 0.9.70 — every dark paint here goes through a paint server, and that is
-     load-bearing, not decoration. A phone running the browser's force-dark
-     ("night mode") erased the mascot's face: pupils vanished, the mouth turned
-     white. Chromium force-dark classifies each paint into one of two roles and
-     inverts on Rec.601 brightness B = .299R + .587G + .114B — a FLAT fill or
-     stroke is a foreground, inverted iff B < 150; the output of a PAINT SERVER
-     (fill="url(#...)") is a background, inverted iff B > 205. So flat #000
-     pupils invert to pure white and disappear into the white sclera, while the
-     body has always been safe: it was already a gradient.
-     0.9.69 read the same symptom as an anti-aliasing problem and made the ink
-     DARKER, which is exactly backwards — lower B is further under the
-     threshold, so the fix is what turned "pale" into "gone".
-     A sweep of all 16,777,216 sRGB colours says no flat colour can be picked
-     out of this: zero of them hold 4.5:1 against the white sclera in all four
-     render modes (best is 3.13:1). The escape is the ROLE, not the colour.
-     Wrapped in a two-stop gradient of one colour, #000 stays #000 under every
-     inversion method, pixel for pixel, and renders flat as before.
-     The asymmetry is the trap: white must stay FLAT (255 >= 150, safe as a
-     foreground; as a gradient stop its 255 clears 205 and the whole eye
-     inverts to near-black). extension/test.mjs guards both directions.
-     gradientUnits="userSpaceOnUse" because an objectBoundingBox paint server
-     paints NOTHING when a shape's box is flat in either axis — the mouth is
-     1.25 units tall today, and one "straighten the smile" edit away from
-     invisible in every mode, force-dark or not.
-     Known ceiling, so it is not re-derived as a bug later: a remapper that
-     inverts even pure white as a foreground would darken the sclera and leave
-     the pupils black (1.12:1). No role assignment survives both ends — white
-     is only safe flat, dark ink only as a paint server. Windows
-     forced-colors mode is a separate subsystem this does not address, and
-     could not be exercised on the build these measurements came from. */
-  const MASCOT_SVG = `<svg width="58" height="50" viewBox="0 0 58 50" aria-hidden="true">
-  <defs><linearGradient id="ctxaMg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#19c3ad"/><stop offset=".55" stop-color="#2a9fd0"/><stop offset="1" stop-color="#6a4fe0"/>
-  </linearGradient>
-  <linearGradient id="ctxaPg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="58" y2="0">
-    <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000"/>
-  </linearGradient>
-  <linearGradient id="ctxaOg" gradientUnits="userSpaceOnUse" x1="27.5" y1="31" x2="34.5" y2="33">
-    <stop offset="0" stop-color="#19c3ad"/><stop offset="1" stop-color="#6a4fe0"/>
-  </linearGradient>
-  <linearGradient id="ctxaWg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="58" y2="0">
-    <stop offset="0" stop-color="#8f7cf0"/><stop offset="1" stop-color="#8f7cf0"/>
+  /* The trigger is the app icon, the Tab key (0.9.101; before it a C with a face, hence the
+     "mascot" in the names). The shapes are those of store-assets/contexa-mascot-icon.svg, and
+     extension/test.mjs compares them.
+
+     0.9.70 — the dark ink goes through a paint server, and that is load-bearing, not
+     decoration. A phone browser's force-dark ("night mode") inverts a FLAT fill or stroke
+     when its Rec.601 brightness B = .299R + .587G + .114B is under 150, and the output of a
+     PAINT SERVER (stroke="url(#...)") only when it is over 205. So flat ink would turn white
+     on the yellow key, and a two-stop gradient of one colour keeps it. The asymmetry is the
+     trap: the two yellows (201 and 155) must stay FLAT. extension/test.mjs guards both.
+     gradientUnits="userSpaceOnUse" because an objectBoundingBox paint server paints NOTHING
+     when a shape's box is flat in either axis, and the arrow's shaft and the bar are straight
+     lines. Windows forced-colors mode is a separate subsystem this does not address. */
+  const MASCOT_SVG = `<svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true">
+  <defs><linearGradient id="ctxaInk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="128" y2="0">
+    <stop offset="0" stop-color="#1d1a12"/><stop offset="1" stop-color="#1d1a12"/>
   </linearGradient></defs>
-  <path d="M42.5 12.5 A17 17 0 1 0 42.5 37.5" fill="none" stroke="url(#ctxaMg)" stroke-width="11" stroke-linecap="round"/>
-  <path d="M40 11 A15.5 15.5 0 0 0 14 17" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>
-  <g class="ctxa-mas-pup">
-    <g><ellipse cx="26" cy="22.5" rx="4.4" ry="5.2" fill="#fff"/>
-       <circle cx="26.4" cy="23.4" r="2.5" fill="url(#ctxaPg)"/>
-       <circle cx="25.6" cy="22.3" r=".9" fill="#fff" opacity=".95"/></g>
-    <g class="ctxa-mas-wink"><ellipse cx="36" cy="22.5" rx="4.4" ry="5.2" fill="#fff"/>
-       <circle cx="36.4" cy="23.4" r="2.5" fill="url(#ctxaPg)"/>
-       <circle cx="35.6" cy="22.3" r=".9" fill="#fff" opacity=".95"/></g>
-  </g>
-  <path d="M27.5 31 Q31 33.5 34.5 31" stroke="url(#ctxaOg)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  <ellipse class="ctxa-mas-whisp" cx="39.6" cy="30.2" rx="2.4" ry="1.6" fill="url(#ctxaWg)"/>
+  <rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/>
+  <g class="ctxa-mas-cap"><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/>
+    <g fill="none" stroke="url(#ctxaInk)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></g>
 </svg>`;
 
   /* 0.9.101 - the automatic message (next-message.js) replaces the mascot where it works, on ordinary
@@ -1699,7 +1655,7 @@
          on every entry (probed three hovers, normal and reduced-motion), so
          the cause is environmental. Harden anyway: the gesture is driven by
          a class the button toggles itself, with a forced reflow between
-         remove and add so the one-shot wink RESTARTS deterministically on
+         remove and add so the one-shot press RESTARTS deterministically on
          every entry — and keyboard focus gets the same. Appearance only: no
          call, no fetch, nothing leaves the page. */
       const peekOn = () => {

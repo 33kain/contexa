@@ -10,7 +10,7 @@
 
   The product parts are drawn with content.js's own copy: the "✦ CONTEXA"
   label, the cost line ("≈ <n> tokens off every message"), the "Same session, new chat"
-  button, the mascot trigger. When any of those strings
+  button, the trigger (the app icon). When any of those strings
   changes in content.js, change it here and re-render.
 
   Since 0.9.101 the set opens on the automatic message and the question that
@@ -70,7 +70,7 @@
     background:transparent;border:1.5px solid var(--accent);border-radius:999px;padding:6px 14px;font-weight:600}
   .cost button.hot{background:var(--accent);color:var(--frame)}
   .mascot{display:flex;align-items:center;gap:12px;margin-top:8px}
-  .mascot svg{width:44px;height:38px}
+  .mascot svg{width:38px;height:38px}
   .ask{border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px;color:var(--text)}
   .box{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;height:98px;position:relative;
     padding:14px 22px;font-size:17px;color:#8f8d85}
@@ -98,7 +98,6 @@
   .nc .hd{display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.12em;color:var(--muted)}
   .nc .hd span+span{letter-spacing:0}
   .nc .box{margin-top:14px;font-size:16.5px;line-height:1.6}
-  .ctxa-mas-whisp{opacity:0}
 
   /* the automatic message, as next-message.js draws it */
   .bub{position:relative;width:fit-content;max-width:100%;padding:11px 16px;border:1px solid var(--line);border-radius:16px;
@@ -117,8 +116,6 @@
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <symbol id="logo" viewBox="0 0 128 128" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></symbol>
-    <!-- content.js MASCOT_SVG, the in-page trigger -->
-    <symbol id="mascot" viewBox="0 0 58 50"><defs><linearGradient id="ctxaMg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c3ad"/><stop offset=".55" stop-color="#2a9fd0"/><stop offset="1" stop-color="#6a4fe0"/></linearGradient><linearGradient id="ctxaPg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="58" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="ctxaOg" gradientUnits="userSpaceOnUse" x1="27.5" y1="31" x2="34.5" y2="33"><stop offset="0" stop-color="#19c3ad"/><stop offset="1" stop-color="#6a4fe0"/></linearGradient><linearGradient id="ctxaWg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="58" y2="0"><stop offset="0" stop-color="#8f7cf0"/><stop offset="1" stop-color="#8f7cf0"/></linearGradient></defs><path d="M42.5 12.5 A17 17 0 1 0 42.5 37.5" fill="none" stroke="url(#ctxaMg)" stroke-width="11" stroke-linecap="round"/><path d="M40 11 A15.5 15.5 0 0 0 14 17" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/><g class="ctxa-mas-pup"><g><ellipse cx="26" cy="22.5" rx="4.4" ry="5.2" fill="#fff"/><circle cx="26.4" cy="23.4" r="2.5" fill="url(#ctxaPg)"/><circle cx="25.6" cy="22.3" r=".9" fill="#fff" opacity=".95"/></g><g class="ctxa-mas-wink"><ellipse cx="36" cy="22.5" rx="4.4" ry="5.2" fill="#fff"/><circle cx="36.4" cy="23.4" r="2.5" fill="url(#ctxaPg)"/><circle cx="35.6" cy="22.3" r=".9" fill="#fff" opacity=".95"/></g></g><path d="M27.5 31 Q31 33.5 34.5 31" stroke="url(#ctxaOg)" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse class="ctxa-mas-whisp" cx="39.6" cy="30.2" rx="2.4" ry="1.6" fill="url(#ctxaWg)"/></symbol>
   </defs>
 </svg>
 
@@ -174,7 +171,7 @@
       <div class="turn">The chart on page 2 still shows September twice. Can you fix it?</div>
       <div class="reply"><b>Page 2 chart, fixed.</b>September appears once now, and the regions follow the same order as the table. The one-page summary is next when you’re ready.</div>
       <div class="label"><b>✦</b> CONTEXA <span class="cost">≈ 689k tokens off every message <button class="hot">Same session, new chat</button></span></div>
-      <div class="mascot"><svg><use href="#mascot"/></svg></div>
+      <div class="mascot"><svg><use href="#logo"/></svg></div>
       <div class="box" style="margin-top:10px">Reply to Claude…<span class="m">Sonnet ▾</span><span class="go">↑</span></div>
     </div>
   </div>
