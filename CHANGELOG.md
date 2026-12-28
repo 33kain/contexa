@@ -9,6 +9,36 @@ backend's live version separately so a deploy can be told from a no-op.
 
 ---
 
+## 0.9.100 — Extension (the mascot appears again on claude.ai; worker build number only)
+
+*CONTEXA shows up under Claude's replies again.*
+
+In October 2026 claude.ai renamed the element that holds a reply:
+`.font-claude-response` is gone, and the body is now `.standard-markdown` inside
+the `[data-is-streaming]` row. 0.9.99 knew only the old class, so `scan()` found
+no reply and returned. No mascot, no row, no error, and nothing in the console.
+A fresh store install on 2026-12-28 showed exactly that:
+`document.querySelectorAll('.font-claude-response').length` was 0 with a reply on
+screen.
+
+`RESPONSE_SEL` now reads both bodies, because nothing says the old one is gone
+for every account. Where the old body holds the new one both match, so
+`outerReplies` keeps the outermost and the thread size counts each reply once.
+
+**The fix waited eleven weeks.** It was written on 2026-10-09 on the
+questions-card branch (`de7eb24`) and stayed there for a larger release. A
+selector fix goes out on its own.
+
+**The browser check could not see this.** `mock-claude.html` kept the old class
+on its earlier replies, so a build that knew only the old class mounted on one of
+those and passed. Every reply on the mock now has the new body, and 0.9.99 fails
+the check as it should.
+
+Going silent on an unknown page is still deliberate. What is still missing is
+anything that tells us it happened.
+
+---
+
 ## 0.9.99 — Extension + Worker (one extractJson for both paths; the mascot becomes the C)
 
 *A model that repeats its answer no longer costs hosted users the row.*
