@@ -148,13 +148,9 @@ listing never linked to it. The same address is `homepage_url` in
   data usage, certifications — are **not** here. They are in `SUBMISSION.md`,
   and they are written to match this copy. If you change what the product reads
   or sends, all three files move in the same release.
-- Screenshots: `publishing/screenshots/`, rendered 2026-09-26 for 0.9.98 from
+- Screenshots: `publishing/screenshots/`, rendered 2026-12-28 for 0.9.101 from
   `scripts/screenshots/slides.html` — designed illustrations rather than
-  captures, each footed `Illustrative demo`. Upload in filename order: the new
-  chat leads, because this copy does.
-- **For 0.9.101 none of the five shows the bubble.** What they show is still
-  there (with automatic messages off, and on long threads), so they are not wrong,
-  but the first thing a new user meets is missing. A new first slide is the one
-  worth making.
+  captures, each footed `Illustrative demo`. Upload in filename order: the
+  automatic message leads, because this copy does.
 - The live listing went to 0.9.68 on 2026-09-01. Check it against this file
   before pasting; this file is what it is supposed to say.

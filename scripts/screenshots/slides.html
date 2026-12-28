@@ -6,17 +6,20 @@
   1280 x 800 board per frame (#s1 .. #s5). These are designed illustrations,
   not captures: every frame says "Illustrative demo" in its footer. The one
   number that is not illustrative — 689k against 441, 9% against 3% — is the
-  measurement in publishing/STORE-LISTING.md, and frame 2 labels it as such.
+  measurement in publishing/STORE-LISTING.md, and frame 4 labels it as such.
 
   The product parts are drawn with content.js's own copy: the "✦ CONTEXA"
   label, the cost line ("≈ <n> tokens off every message"), the "Same session, new chat"
   button, the mascot trigger, the row of moves. When any of those strings
   changes in content.js, change it here and re-render.
 
+  Since 0.9.101 the set opens on the automatic message and the question that
+  comes before it. The question on frame 2 is next-message.js's own text, and
+  extension/test.mjs fails when the two differ.
+
   One session runs through all five: a long working session on a quarterly
-  sales report, because the set leads with long sessions and a 689k-token
-  thread has to be a plausible one. The example texts never carry a
-  <paste here> slot; frame 2's side note is the only place it is named.
+  sales report, because a 689k-token thread has to be a plausible one. The example texts never carry a
+  <paste here> slot; frame 4's side note is the only place it is named.
   No Anthropic wordmark or logo anywhere; claude.ai
   is named as the site the extension works on.
 -->
@@ -98,6 +101,18 @@
   .nc .hd span+span{letter-spacing:0}
   .nc .box{margin-top:14px;font-size:16.5px;line-height:1.6}
   .ctxa-mas-whisp{opacity:0}
+
+  /* the automatic message, as next-message.js draws it */
+  .bub{position:relative;width:fit-content;max-width:100%;padding:11px 16px;border:1px solid var(--line);border-radius:16px;
+    background:#fff;color:var(--text);font-size:17px;line-height:1.45;box-shadow:0 2px 10px #0002}
+  .dark .bub{background:#30302e;border-color:#6a6963}
+  .bub::after{content:"";position:absolute;left:22px;bottom:-6px;width:10px;height:10px;background:inherit;
+    border:solid var(--line);border-width:0 1px 1px 0;transform:rotate(45deg)}
+  .dark .bub::after{border-color:#6a6963}
+  .bub kbd{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--muted);border-radius:5px;font-family:inherit;font-size:13px;line-height:18px;color:var(--muted)}
+  .ask1{max-width:640px;padding:13px 18px 14px}.ask1 b{font-weight:600}.ask1 p{margin-top:4px;font-size:14.5px;color:#55544d}
+  .btns{display:flex;align-items:center;gap:10px;margin-top:11px;font-size:14.5px}
+  .btns span{padding:6px 15px;border:1px solid #b9b6ab;border-radius:9px}.btns .yes{background:var(--text);border-color:var(--text);color:#fff;font-weight:600}
 </style>
 
 <!-- one SVG pair, reused by every frame -->
@@ -109,8 +124,48 @@
   </defs>
 </svg>
 
-<!-- ============ 1 — same session, new chat ============ -->
-<section class="s light" id="s1" data-file="1-new-chat.png">
+<!-- ============ 1 — the automatic message ============ -->
+<section class="s dark" id="s1" data-file="1-next-message.png">
+  <div class="brand"><svg><use href="#logo"/></svg><span>CONTEXA</span></div>
+  <div class="motto">SAVE TOKENS. KEEP GOING.</div>
+  <h1>Claude has answered.<em>Your reply is written.</em></h1>
+  <p class="side">One message, ready above the box. Press Tab to take it, or just type your own. You send it.</p>
+  <div class="frame">
+    <div class="bar"><span class="d"><i></i><i></i><i></i></span><span>Q3 sales report</span><span>claude.ai</span></div>
+    <div class="chat">
+      <div class="turn">The chart on page 2 still shows September twice. Can you fix it?</div>
+      <div class="reply"><b>Page 2 chart, fixed.</b>September appears once now, and the regions follow the same order as the table. The one-page summary is next when you’re ready.</div>
+      <div class="bub" style="margin-top:34px">Write the summary now, and open with the three numbers that changed most <kbd>Tab</kbd></div>
+      <div class="box" style="margin-top:14px">Reply to Claude…<span class="m">Sonnet ▾</span><span class="go">↑</span></div>
+    </div>
+  </div>
+  <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+</section>
+
+<!-- ============ 2 — the question that comes first ============ -->
+<section class="s light" id="s2" data-file="2-asks-first.png">
+  <div class="brand"><svg><use href="#logo"/></svg><span>CONTEXA</span></div>
+  <div class="motto">SAVE TOKENS. KEEP GOING.</div>
+  <h1>It asks first.<em>You decide.</em></h1>
+  <p class="side">Off until you turn it on. Say no, and nothing is sent until you press the button.</p>
+  <div class="frame">
+    <div class="bar"><span class="d"><i></i><i></i><i></i></span><span>Q3 sales report</span><span>claude.ai</span></div>
+    <div class="chat">
+      <div class="reply" style="margin-top:0"><b>Page 2 chart, fixed.</b>September appears once now, and the regions follow the same order as the table.</div>
+      <div class="bub ask1" style="margin-top:20px"><b>Should CONTEXA write your next message?</b>
+        <p>It appears here after each reply and when you open a chat. To write it, CONTEXA sends your messages in that chat and Claude’s latest reply to our server, which passes them to Anthropic. We don’t store them.</p>
+        <p>You decide what goes into the chat: nothing is ever sent there for you.</p>
+        <div class="btns"><span class="yes">Turn on</span><span>Not now</span><u>Privacy policy</u></div></div>
+      <div class="box" style="margin-top:14px">Reply to Claude…<span class="m">Sonnet ▾</span><span class="go">↑</span></div>
+    </div>
+  </div>
+  <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
+  <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+</section>
+
+<!-- ============ 3 — same session, new chat ============ -->
+<section class="s light" id="s3" data-file="3-new-chat.png">
   <div class="brand"><svg><use href="#logo"/></svg><span>CONTEXA</span></div>
   <div class="motto">SAVE TOKENS. KEEP GOING.</div>
   <h1>Long session?<em>Keep going.</em></h1>
@@ -126,11 +181,11 @@
     </div>
   </div>
   <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
-  <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
 </section>
 
-<!-- ============ 2 — the brief and the numbers ============ -->
-<section class="s light" id="s2" data-file="2-brief.png">
+<!-- ============ 4 — the brief and the numbers ============ -->
+<section class="s light" id="s4" data-file="4-brief.png">
   <div class="brand"><svg><use href="#logo"/></svg><span>CONTEXA</span></div>
   <div class="motto">SAVE TOKENS. KEEP GOING.</div>
   <h1>Same work.<em>A lighter thread.</em></h1>
@@ -159,15 +214,15 @@ Next: write the one-page summary for the team.<span class="m">Sonnet ▾</span><
     </div>
   </div>
   <div class="foot">Independent extension for claude.ai · Illustrative demo · measured figures from the listing</div>
-  <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
 </section>
 
-<!-- ============ 3 — the row of moves ============ -->
-<section class="s dark" id="s3" data-file="3-moves.png">
+<!-- ============ 5 — the row of moves ============ -->
+<section class="s dark" id="s5" data-file="5-moves.png">
   <div class="brand"><svg><use href="#logo"/></svg><span>CONTEXA</span></div>
   <div class="motto">SAVE TOKENS. KEEP GOING.</div>
-  <h1>Deep in a session?<em>Your next move.</em></h1>
-  <p class="side">Next steps mined from your own messages, each already written as a complete request.</p>
+  <h1>Rather choose?<em>Press and pick.</em></h1>
+  <p class="side">Leave automatic messages off and press the mascot: up to four, each a complete request.</p>
   <div class="frame">
     <div class="bar"><span class="d"><i></i><i></i><i></i></span><span>Q3 sales report</span><span>claude.ai</span></div>
     <div class="chat">
@@ -180,50 +235,6 @@ Next: write the one-page summary for the team.<span class="m">Sonnet ▾</span><
         <span class="chip">List what is still missing from the report</span>
       </div>
       <div class="box">Reply to Claude…<span class="m">Sonnet ▾</span><span class="go">↑</span></div>
-    </div>
-  </div>
-  <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
-  <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
-</section>
-
-<!-- ============ 4 — one click, a complete prompt ============ -->
-<section class="s light" id="s4" data-file="4-composed.png">
-  <div class="brand"><svg><use href="#logo"/></svg><span>CONTEXA</span></div>
-  <div class="motto">SAVE TOKENS. KEEP GOING.</div>
-  <h1>One click.<em>A complete prompt.</em></h1>
-  <p class="side">One clear ask per message, so the next reply is an answer, not a question back.</p>
-  <div class="frame">
-    <div class="bar"><span class="d"><i></i><i></i><i></i></span><span>Q3 sales report</span><span>claude.ai</span></div>
-    <div class="chat">
-      <div class="reply" style="margin-top:0;font-size:17px;color:var(--muted)">You picked: Write the one-page summary for the team</div>
-      <div class="label" style="margin-top:14px"><b>✦</b> CONTEXA</div>
-      <div class="box full" style="margin-top:10px">Write a one-page summary of the Q3 sales report for the team.
-• Open with the three numbers that changed most since Q2
-• One short paragraph per region, in the same order as the table
-• End with the two decisions we still have to make
-
-Keep it easy to read on a phone, with no tables in the summary.<span class="m">Sonnet ▾</span><span class="go">↑</span></div>
-    </div>
-  </div>
-  <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
-  <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
-</section>
-
-<!-- ============ 5 — the trigger ============ -->
-<section class="s dark" id="s5" data-file="5-trigger.png">
-  <div class="brand"><svg><use href="#logo"/></svg><span>CONTEXA</span></div>
-  <div class="motto">SAVE TOKENS. KEEP GOING.</div>
-  <h1>Ready when<em>you ask.</em></h1>
-  <p class="side">Nothing goes to CONTEXA until you click. You choose every message you send.</p>
-  <div class="frame">
-    <div class="bar"><span class="d"><i></i><i></i><i></i></span><span>Q3 sales report</span><span>claude.ai</span></div>
-    <div class="chat">
-      <div class="turn">The chart on page 2 still shows September twice. Can you fix it?</div>
-      <div class="reply"><b>Page 2 chart, fixed.</b>September appears once now, and the regions follow the same order as the table. The one-page summary is next when you’re ready.</div>
-      <div class="label"><b>✦</b> CONTEXA</div>
-      <div class="mascot"><svg><use href="#mascot"/></svg><span class="ask">Next move ✦</span></div>
-      <div class="box" style="margin-top:12px">Reply to Claude…<span class="m">Sonnet ▾</span><span class="go">↑</span></div>
-      <div class="note">No account required · No API key needed</div>
     </div>
   </div>
   <div class="foot">Independent extension for claude.ai · Illustrative demo</div>

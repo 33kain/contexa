@@ -1,6 +1,6 @@
 # Store screenshots
 
-**Rendered 2026-09-26, for 0.9.99** (the living-C mascot; 0.9.98 earlier the same day), from `scripts/screenshots/slides.html` by
+**Rendered 2026-12-28, for 0.9.101**, on the maintainer's Windows machine (`CX_CHANNEL=msedge`), from `scripts/screenshots/slides.html` by
 `node scripts/screenshots/render-slides.mjs`. Five PNGs, each exactly 1280×800,
 the size the Chrome Web Store takes without rescaling. The 0.9.95 set
 (2026-09-07) was authored elsewhere and only its PNGs landed here, so the rename
@@ -22,28 +22,21 @@ selectors. Only a live session proves those still match the site.
 
 | File | Headline | Shows |
 |---|---|---|
-| `1-new-chat.png` | Long session? Keep going. | the cost line on a long thread — `≈ 689k tokens off every message` — and the **Same session, new chat** button beside it |
-| `2-brief.png` | Same work. A lighter thread. | the brief landed in a new chat, not sent, beside the measured pair (689k against 441, 9% against 3% of the five-hour limit), labelled as measured |
-| `3-moves.png` | Deep in a session? Your next move. | the mined row — three independent moves, each a complete request |
-| `4-composed.png` | One click. A complete prompt. | one click later: the whole prompt in the message box, still unsent |
-| `5-trigger.png` | Ready when you ask. | the mascot as it arrives, before anything is asked or spent |
+| `1-next-message.png` | Claude has answered. Your reply is written. | the automatic message in its bubble above the box |
+| `2-asks-first.png` | It asks first. You decide. | the question that comes before it, in the extension's own words (`extension/test.mjs` compares them) |
+| `3-new-chat.png` | Long session? Keep going. | the cost line on a long thread and the **Same session, new chat** button |
+| `4-brief.png` | Same work. A lighter thread. | the brief landed in a new chat, not sent, beside the measured pair (689k against 441, 9% against 3% of the five-hour limit), labelled as measured |
+| `5-moves.png` | Rather choose? Press and pick. | the row of moves, for those who leave automatic messages off |
 
-**0.9.98 moved the set onto long sessions.** Start fresh became Same session, new chat, the
-example became a long working session on a quarterly sales report (a 689k-token
-Lisbon itinerary was not believable), and the example texts carry no
-`<paste here>` slot; frame 2 names it once, in the side note, and the one number on the set is the largest one
-measured. Frame 2 is the only frame with a real figure on it, and says so.
+**0.9.101 put the automatic message first.** It is what a new user meets first,
+and the question stands right behind it because the message sends text without a
+press. `4-composed` and `5-trigger` are gone: the store takes five frames, and
+the trigger's side note, "Nothing goes to CONTEXA until you click", stopped being
+true for everyone. All five tell one session, a quarterly sales report. Frame 4 is
+the only one with a real figure on it, and says so.
 
-**The order is the argument, and it changed with 0.9.95.** The name and the short
-description now lead with saving tokens, so the set leads with the saving too:
-the exit from a heavy thread first, the brief that makes it safe second, and only
-then the row that most people would otherwise read as smart-reply stubs. The old
-set opened on the composed prompt, which was the right lead when the motto was
-about the writing.
-
-Frames 1, 2 and 4 are light, frames 3 and 5 dark, so the set shows the card
-following the host's theme without spending a frame on saying so — the previous
-set spent one (`4-light.png`).
+Frames 1 and 5 are dark, 2 to 4 light, so the set shows the card following the
+host's theme without spending a frame on saying so.
 
 **Update the stamp above whenever this set is remade.** Its absence has cost
 something before: the 0.9.58 set carried no date, so nobody noticed when commit
@@ -63,9 +56,9 @@ network layer: `claude.ai` serves a mock page carrying the DOM contract
 that camera is the shipped code, while the page is a mock and the model output is
 canned (`MOVES`, at the top of the harness). It produced every set in this
 folder's history, the 0.9.68 one of 2026-09-01 included; it no longer produces
-what ships, but it writes the same five filenames (default run: `3-moves`,
-`4-composed`, `5-trigger`; `CX_FORK=1`: `1-new-chat`, `2-brief`), so that the
-next captured set slots in without a rename. Since 2026-09-26 a run writes them
+what ships. It writes the filenames of the set before 0.9.101 (default run:
+`3-moves`, `4-composed`, `5-trigger`; `CX_FORK=1`: `1-new-chat`, `2-brief`), so a
+captured set now needs renaming. Since 2026-09-26 a run writes them
 to `build-ready/capture/`, and only `CX_SHIP=1` writes them here, over the
 shipped frames. Before that, every run did, the check runs included.
 Keep it: it is the cheapest way to see the real card render.

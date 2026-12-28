@@ -7,10 +7,10 @@ Captures the card, with the real extension running, into
 not captures, and since 0.9.98 (2026-09-26) its source is here too:
 `slides.html`, rendered by `node scripts/screenshots/render-slides.mjs` — see
 `publishing/screenshots/README.md`. This harness produced every set before it,
-still works, and is where the next captured set starts. It writes the **same
-five filenames the shipped set uses**, into `build-ready/capture/` (git-ignored).
-Only `CX_SHIP=1` sends them to `publishing/screenshots/`, over the shipped
-frames, so a captured set can still slot in without a rename. Until 2026-09-26
+still works, and is where the next captured set starts. It writes the **five
+filenames of the set before 0.9.101**, into `build-ready/capture/` (git-ignored).
+Only `CX_SHIP=1` sends them to `publishing/screenshots/`, where a
+captured set now has to be renamed to the names that ship. Until 2026-09-26
 that was the default, and the check runs (`CX_FORK`, `CX_TURNS`) overwrote the
 shipped illustrations as a side effect.
 

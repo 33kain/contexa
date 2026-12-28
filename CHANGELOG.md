@@ -60,7 +60,8 @@ deploy creates it; there is nothing to set up.
 **Deploy order:** the worker first, then the package. An installed 0.9.100 never
 calls the new endpoint.
 
-Not done: the store screenshots do not show the bubble yet.
+**The store screenshots** open on the bubble and the question. The frame that said
+"Nothing goes to CONTEXA until you click" is gone.
 
 ---
 

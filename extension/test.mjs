@@ -1018,6 +1018,10 @@ const TURNS = [
   for (const [where, s] of [['the question', nm], ['the settings', ojs]])
     t(where + ' says what is sent and where', /your messages in that chat and Claude’s latest reply/.test(s) && /straight to Anthropic, on your own API key/.test(s) && /to our server, which passes them to Anthropic/.test(s));
   t('the question says when, and that the chat is the user\'s', /after each reply and when you open a chat/.test(nm) && /nothing is ever sent there for you/.test(nm));
+  /* Store frame 2 shows the question. An illustration of a consent text has to be that text. */
+  const slides = readFileSync('../scripts/screenshots/slides.html', 'utf8').replace(/\s+/g, ' ');
+  t('the store screenshot shows the question the extension asks', ['Should CONTEXA write your next message?', 'It appears here after each reply and when you open a chat. To write it, CONTEXA sends your messages in that chat and Claude’s latest reply ',
+    'to our server, which passes them to Anthropic. We don’t store them.', 'You decide what goes into the chat: nothing is ever sent there for you.'].every(x => nm.includes(x) && slides.includes(x)));
   t('the store description in the listing is the one in the manifest', store.includes('\n' + desc + '\n'));
 }
 
