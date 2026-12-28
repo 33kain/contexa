@@ -3,29 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>Not found - CONTEXA</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100f0d" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
-<main id="main" style="min-height:100vh;display:flex;align-items:center;justify-content:center">
-  <div class="hero-bg" aria-hidden="true"></div>
-  <div class="container" style="max-width:36rem;text-align:center">
-    <span class="brandmark" style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;margin-bottom:20px">
-      <svg width="56" height="56" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>
-    </span>
-    <h1 style="font-family:var(--font-head);font-size:2.5rem;margin:0">404</h1>
-    <p style="margin:12px 0 0;color:var(--text-2);font-size:1.0625rem">That page isn't here. It may have moved, or it never existed.</p>
-    <div style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-      <a class="btn btn-primary btn-lg focus-ring" href="/">Back to overview</a>
-      <a class="btn btn-secondary btn-lg focus-ring" href="/how-it-works/">How it works</a>
-    </div>
-  </div>
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="nav w" aria-label="Primary">
+  <a class="brand" href="/" aria-label="CONTEXA home"><svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>CONTEXA</a>
+  <a class="opt" href="/how-it-works/">How it works</a>
+  <a class="opt" href="/privacy/">Privacy</a>
+  <a class="get" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb">Add to Chrome</a>
+</nav>
+
+<main id="main" tabindex="-1" class="w lost">
+  <h1>Nothing here.</h1>
+  <p class="sub">That page may have moved, or it never existed.</p>
+  <a class="btn" href="/">Back to the start</a>
 </main>
+
+<footer class="foot w">
+  <p><span>Independent project, not affiliated with, endorsed by, or sponsored by Anthropic.</span><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/notes/">Notes</a><a href="https://github.com/33kain/contexa">GitHub</a></p>
+  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.102 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
+</footer>
 </body>
 </html>

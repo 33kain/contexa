@@ -8,7 +8,7 @@
  *
  * Writes the extension's icons, the store icon, the export set and the site's favicon, and puts the
  * same drawing into the pages and boards that carry it inline: every <svg> or <symbol> with
- * data-cx-icon. After this, re-render the pictures: scripts/screenshots/render-slides.mjs,
+ * data-cx-icon, and data-cx-key for the one on the home page that can be pressed. After this, re-render the pictures: scripts/screenshots/render-slides.mjs,
  * scripts/promo/render.mjs, scripts/website/render.mjs.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -41,10 +41,14 @@ try {
 
 writeFileSync(at('publishing/website/icon.svg'), big + '\n');
 const inner = big.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+// data-cx-key is the same drawing with everything above the edge in a group, so that it can be pressed.
+const pressable = inner.replace(/^(<rect[^>]*>)([\s\S]*)$/, '$1<g class="cap">$2</g>');
 for (const f of ['publishing/website/index.html', 'publishing/website/404.html', 'publishing/website/how-it-works/index.html', 'publishing/website/notes/index.html',
   'publishing/website/privacy/index.html', 'scripts/screenshots/slides.html', 'scripts/promo/tiles.html', 'scripts/website/assets.html']) {
   let n = 0;
-  const s = readFileSync(at(f), 'utf8').replace(/(<(svg|symbol)\b[^>]*\bdata-cx-icon\b[^>]*>)[\s\S]*?(<\/\2>)/g, (_, open, tag, close) => { n++; return open + inner + close; });
+  const s = readFileSync(at(f), 'utf8')
+    .replace(/(<svg\b[^>]*\bdata-cx-key\b[^>]*>)[\s\S]*?(<\/svg>)/g, (_, open, close) => open + pressable + close)
+    .replace(/(<(svg|symbol)\b[^>]*\bdata-cx-icon\b[^>]*>)[\s\S]*?(<\/\2>)/g, (_, open, tag, close) => { n++; return open + inner + close; });
   if (!n) throw new Error(f + ': no data-cx-icon');
   writeFileSync(at(f), s);
   console.log(`ok  ${f}  ${n} inline`);

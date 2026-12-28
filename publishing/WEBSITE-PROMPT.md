@@ -1,16 +1,13 @@
 # Website-creation prompt
 
-**Updated 2026-09-13, for 0.9.95.** This replaces the prompt written 2026-09-07
-(in git history), which built the site that shipped from 2026-09-07 to 2026-09-13
-and committed to an anti-landing-page register — "no hero, no buttons, black-ish
-on white, the system sans; if it looks like a generated landing page, it is
-wrong." On 2026-09-13 the maintainer chose a different direction: a polished
-product landing page, ported from an external design draft into framework-free
-static HTML/CSS/JS. That is a deliberate change of register, not a drift; this
-prompt now describes the landing-page design, and the earlier one is kept only
-in history. What did **not** change is everything below the register: the
-product facts, the numbers-from-code rule, the single-origin CSP, the
-non-affiliation line, and "invent nothing".
+**Updated 2026-12-28, for 0.9.102.** Two earlier versions are in git history: the
+editorial document of 2026-09-07 and the polished landing page of 2026-09-13
+(teal, cards, two animated chat windows, 1,064 words on the front page). On
+2026-12-28 the owner looked at the second and said there was too much of
+everything; he wants the inside of a BMW: simple, elegant, well made. This
+prompt describes that site. What did **not** change is everything below the
+register: the product facts, the numbers-from-code rule, the single-origin CSP,
+the non-affiliation line, and "invent nothing".
 
 This is the prompt to paste into a fresh Claude Code session on this repo if the
 site ever needs rebuilding. It is a prompt, not a plan: the session it starts is
@@ -22,13 +19,13 @@ commit it unasked.
 
 ```
 publishing/website/
-  index.html                landing: hero + two animated faux-browser demos (the row of moves, and Same session, new chat), how it works (3 steps), features (bento), benefits, Measured (the real token tables), final CTA
-  how-it-works/index.html   the pipeline, what is read and how much, the request and the two paths, the two gates, an empty row, what lands in the box, Same session, new chat, known limits
-  privacy/index.html        in the order it happens, where it goes, what is kept, the two stored things, third parties, permissions, choices, this site
-  notes/index.html          rules and the failure behind each, by version, not built, status
-  site.css                  one stylesheet: design tokens, layout, components, demo styles, scroll-reveal, prose styles for the sub-pages
-  demo.js                   one script: adds .js, nav scroll state + mobile drawer, IntersectionObserver reveals, footer year, and the two faux-browser demo state machines
-  fonts/                    self-hosted woff2: figtree-latin, figtree-latin-ext, spacegrotesk-latin, spacegrotesk-latin-ext (variable, one file per subset)
+  index.html                home: one sentence, one instrument, four lines, one comparison, one closing line. About 200 words
+  how-it-works/index.html   five plain steps, the measured tables, known limits, and the technical detail folded one line each
+  privacy/index.html        in the order it happens, where it goes, what is kept, the two stored things, third parties, permissions, choices, this site, what changed. Nothing here is folded away
+  notes/index.html          rules and the failure behind each, by version (older ones folded), not built, status
+  site.css                  one stylesheet: day and night tokens, the instrument, rows, tables, folds
+  demo.js                   home page only: the instrument's four states
+  fonts/                    self-hosted woff2: figtree-latin, figtree-latin-ext (variable)
   _headers                  Cloudflare Pages headers: a CSP that allows only this origin (default-src 'none' … font-src 'self')
   404.html  robots.txt  sitemap.xml  icon.svg  favicon-32.png  apple-touch-icon.png  og.png
 ```
@@ -39,7 +36,9 @@ deploys whatever lands under `publishing/website/` on `main`; it needs a live
 `CLOUDFLARE_API_TOKEN` in the repo's Actions secrets, and a `9109 Invalid access
 token` in its log means the secret, not the site. `og.png` and
 `apple-touch-icon.png` are rendered by `node scripts/website/render.mjs` from
-`scripts/website/assets.html`; edit the HTML and re-run, never retouch. Numbers
+`scripts/website/assets.html`; edit the HTML and re-run, never retouch.
+`node scripts/website/check.mjs` opens every page under the real `_headers` and
+must pass before a push; `--serve` serves the site for looking at. Numbers
 on the site are copies of constants in `worker/src/index.js` and
 `extension/content.js`, and the footer carries the manifest version, so all of
 them move with a release.
@@ -56,7 +55,7 @@ one-off for a product that no longer exists (an interview, a free-text box, a
 You are acting as a brand-loyal front-end designer and copywriter for an
 indie Chrome extension. CONTEXA has an established voice (terse, principled,
 no padding, no fake positivity: "Zero is a valid outcome", "Never fake
-output", "measured, not modelled") and a specific identity (the teal mascot;
+output", "measured, not modelled") and a specific identity (the yellow Tab key;
 a product that reads the page and hands the user the next move). Your job is
 to carry the product's own copy and identity onto the web, not to invent a
 voice, a tagline or a claim. If a sentence you write could sit unchanged on
@@ -66,14 +65,16 @@ you write cannot be traced to a file below, it does not go on the page.
 THE PRODUCT, IN ONE PARAGRAPH — the thing every page is about:
 Every message on claude.ai is processed with the whole conversation behind
 it, so on a long thread each send re-reads the thread, and the usage limit
-goes with it. CONTEXA spends fewer tokens per thing done, two ways. One
-press writes the next message in full — up to four independent, complete
-next messages mined from the user's own side of the whole conversation;
-picking one lands it in the message box, whole, unsent. And when a thread
+goes with it. CONTEXA does two things about that. When a reply ends it writes
+the one message the user might send next, above the message box: Tab or a
+click takes it, typing removes it. That is off until the user turns it on;
+until then one press gives up to four independent messages to pick from. And
+when a thread
 has grown heavy, Same session, new chat hands the user the exit: a brief of the thread
 (goal, what is settled, what is open, a <paste here> slot for what the new
 chat will not have), landed in a new conversation's message box, unsent.
-Nothing is sent for the user, ever. Nothing leaves the page until the press.
+Nothing is sent for the user, ever. Nothing leaves the page until the press
+or the yes.
 
 READ FIRST, IN THIS ORDER:
 1. CLAUDE.md (repo root) — architecture and the design principles. Re-read
@@ -82,11 +83,10 @@ READ FIRST, IN THIS ORDER:
    does, including on Cowork.
 2. README.md — the hero, the ASCII pipeline, "The weight of the thread",
    and "Design notes", which is the voice bible.
-3. publishing/STORE-LISTING.md — the 0.9.95 public copy: the name
-   (CONTEXA for Claude - Save tokens), the short description, the detailed
-   description in its three parts (measured, Same session, new chat, one press). This
-   IS the copy. Reuse its language and its order; do not paraphrase it into
-   something blander, and do not reorder it so the writing leads again.
+3. publishing/STORE-LISTING.md — the public copy: the name (CONTEXA for
+   Claude - Save tokens), the short description and the detailed one. The
+   next message leads, the long session follows, as on the site. Reuse its
+   language; do not paraphrase it into something blander.
 4. docs/token-savings-thesis.md — the test behind the motto: "every token
    earned". The Measured section closes on the relation between the two,
    and this file is where that relation is argued.
@@ -106,16 +106,15 @@ READ FIRST, IN THIS ORDER:
 8. extension/manifest.json — the version, and the name and description
    strings the listing requires byte-identical.
 9. store-assets/README.md and store-assets/contexa-mascot-icon.svg — the
-   mascot. Read the SVG for the gradient (#2cc4ae → #15a594) and the inks.
-   The favicon/icon.svg on the site is the mascot; keep it.
+   mark, a yellow Tab key. Every inline copy carries data-cx-icon (data-cx-key
+   for the one that can be pressed) and is written by scripts/icon/render.mjs.
 10. site.css itself — the current design tokens (below, under VISUAL
     IDENTITY) are defined at the top of it as CSS custom properties; a
     rebuild reads them from there rather than re-deriving a palette.
 
 FACTS THE SITE MUST GET RIGHT, AND KEEP APART:
 - Measured is measured; modelled is modelled; the page says which every
-  time. Measured, from STORE-LISTING.md and the tables now on the landing's
-  Measured section: five messages in a 689k-token session spent 9% of the
+  time. Measured, from STORE-LISTING.md and the tables on How it works: five messages in a 689k-token session spent 9% of the
   five-hour usage limit; the same five after Same session, new chat spent 3%; on five
   sessions from 14k to 689k tokens the brief was between 313 and 444 tokens
   every time, Cowork counts exact from the session record, chat counts
@@ -137,8 +136,8 @@ FACTS THE SITE MUST GET RIGHT, AND KEEP APART:
 - Hosted and own-key paths are the same product: the same system prompt,
   the same gates, the same caching. The only difference is who holds the
   key and whether the daily limit applies.
-- Nothing is sent, read or spent until the press. The reply is copied from
-  the page when it finishes; the conversation is read only on the press.
+- Nothing is sent or spent until the press, or until automatic messages are
+  turned on. The reply is copied from the page when it finishes.
 
 HARD CONSTRAINTS — DO NOT PROPOSE CHANGES TO THESE WITHOUT FLAGGING THEM
 AS A SEPARATE DECISION:
@@ -151,14 +150,14 @@ AS A SEPARATE DECISION:
   the files above. A section that needs a missing fact flags it.
 - No email capture, newsletter, analytics, trackers or cookie banner. No
   external network request of any kind: no CDN, no embeds, and no web-font
-  host — the two typefaces are self-hosted as woff2 under fonts/ and loaded
+  host — the typeface is self-hosted as woff2 under fonts/ and loaded
   by an @font-face in site.css, so nothing is fetched off-origin. _headers
   carries the CSP that makes "loads nothing from anywhere else" a checkable
   claim (default-src 'none'; script-src 'self'; style-src 'self'; img-src
   'self'; font-src 'self'; …); keep it, and keep the site passing it. The
   footer states the single-origin claim; do not weaken it.
-- Language: the product is one trigger and up to four independent,
-  already-written next messages, plus Same session, new chat. Never "questions you
+- Language: the product is one already-written next message, plus Same
+  session, new chat; the menu of up to four is what a press gives. Never "questions you
   answer" or "smart replies". Never "summarise your chat" or "compress the
   context" for Same session, new chat — it writes a brief you read and send yourself,
   into a new conversation. Never present a modelled figure as measured.
@@ -171,111 +170,46 @@ AS A SEPARATE DECISION:
 - Install path: Chromium-based browsers (Chrome primary; Edge, Brave,
   Opera, Vivaldi, Arc from the same URL), desktop and mobile where the
   browser supports extensions. Chrome for Android and Safari on iOS do not
-  and cannot install it — say that precisely, not as "no mobile". (The
-  landing does not carry the full install table; how-it-works does.)
+  and cannot install it — say that precisely, not as "no mobile".
 - Numbers match the constants in step 7. The footer's version matches the
   manifest.
 - Do not embed publishing/screenshots/. Those are designed illustrations
-  for the store. The site's demos are its own illustrated mockups (see THE
-  FIGURE), not store frames and not byte-faithful captures of the card.
+  for the store.
 
-THE FIGURE (demo.js) — what it now shows:
-- Two faux-browser demos, not one, each a small "claude.ai" window with a
-  traffic-light chrome bar and an animated cursor. They are illustrative
-  mockups — clean, on-brand, readable — not a byte-faithful reproduction of
-  the extension's real card. (This is a change from the previous site,
-  whose figure rebuilt the card from content.js; the landing design uses
-  designed mockups instead, in the same spirit as the store illustrations.)
-  Scene one (hero): Same session, new chat, and it is CLICK-DRIVEN, not autoplayed. It
-  rests on a long, heavy conversation (the shipped one is a words-first math-
-  tutoring thread — factoring, completing the square, the quadratic formula,
-  heading toward derivatives) with the cost line ("≈ 689k tokens re-read per
-  send") and a prominent, filled Same session, new chat button that pulses to invite the
-  press. Only when the visitor actually clicks does the new chat open and the
-  brief type into the composer with a <paste here> slot, unsent; a small
-  "Watch again" control returns it to the thread. No cursor, no autoplay — the
-  first frame is the thread and the control, so a thumbnail shows the choice,
-  not the result.
-  Scene two (Next moves section): a heavy thread's row of moves appears, an
-  animated cursor picks one, and the whole prompt types into the composer,
-  unsent. This one autoplays and loops (the shipped conversation is a 3-day
-  Lisbon trip).
-- Both run as plain state machines in demo.js — no framer-motion, no library.
-  The auto-playing moves demo starts only when it scrolls into view
-  (IntersectionObserver) and then loops; the hero Same session, new chat demo waits for a
-  real click. Section content reveals on scroll. The headline animates
-  word-by-word on load.
-- Progressive enhancement: the page is complete and readable with JavaScript
-  off (the hero rests on the thread; the moves demo renders its final "filled"
-  frame). Every animation is gated so prefers-reduced-motion gets a static
-  result and no motion — the "js" class demo.js adds is what enables the
-  keyframes and the Same session, new chat button's pulse, and the reduced-motion media
-  query overrides them; the click still works, it just fills the brief without
-  the typing effect.
-- Write short, self-contained demo conversations. For the moves, keep the
-  product's rules: one complete ask each, earned by something actually said, a
-  label of up to six words. For a Same session, new chat thread, favour words over
-  numbers so it reads as a real conversation, not an equation dump.
+THE INSTRUMENT (index.html #dash, demo.js):
+- One, not two, and not a picture of a browser window: a line of reply, the
+  message, the yellow key, the message box, and the line of light under it.
+- Four states on data-s: read (the light runs once under the box), ready (the
+  message and the key are there), press, done (the message is in the box,
+  unsent). After a rest it starts again. The visitor's press drives it; the
+  real Tab key is never intercepted.
+- Without JavaScript, and with reduced motion, it rests on ready.
+- The example is the shared one from the store images; change them together.
+- store-assets/contexa-demo.gif, the README's animation, is this instrument
+  stepped frame by frame: node scripts/website/gif.mjs.
 
 THE TWO RENDERED IMAGES:
 - og.png (1200×630) and apple-touch-icon.png (180×180) come from
   scripts/website/assets.html via node scripts/website/render.mjs. The og
-  board reads "CONTEXA / Save tokens" under the mascot, matching the pages'
-  og:image:alt. Change the board only in assets.html and re-render (set
-  PLAYWRIGHT_CHROMIUM_EXECUTABLE to the dev image's Chromium if the default
-  is not found); the script fails rather than write a wrong size, and if the
-  bytes come back identical the board already said what the source says.
-  Whenever the board's wording changes, update every page's og:image:alt to
-  match, since the alt describes the image that exists.
+  board is the instrument at night. Whenever its wording changes, update every
+  page's og:image:alt, since the alt describes the image that exists.
 
 VISUAL IDENTITY, AND THE REGISTER:
-- The register is a polished product landing page, executed cleanly — not
-  the earlier editorial document. It is allowed a hero, buttons, cards,
-  soft gradients and motion, spent with restraint. The bar is "does it read
-  as considered and specific to CONTEXA", not "does it avoid looking like a
-  landing page".
-- Palette (defined as CSS custom properties at the top of site.css):
-  ground #FBFCFD, white surfaces, a second surface #F4F7F8; text #0B1220 /
-  #334155, muted #64748B, border #E6EDF2. The one brand hue is teal:
-  --primary #0EA5A4, with #0B8F8E / #087A79 for hover and ink and a soft
-  #D7F5F2 for fills; a warm amber accent --accent #FFB86B (soft #FFF1E2)
-  used sparingly (the mascot avatar, the <paste here> chip). Spend the
-  boldness on the teal; keep everything else quiet.
-- Type: Space Grotesk for display and headings, Figtree for body — both
-  self-hosted (variable woff2, latin + latin-ext subsets, font-display
-  swap), with a real system fallback stack. Set a type scale and stay on it.
-- Single light theme, deliberately (color-scheme: light). The design does
-  not ship a dark mode; if you add one, do it as a real second palette on
-  tokens, not a naive invert, and treat it as a separate decision.
-- Layout vocabulary: a sticky translucent nav that gains a border/shadow on
-  scroll and collapses to a mobile drawer; a two-column hero (copy + demo)
-  over a faint radial gradient; a Same session, new chat split (demo + copy +
-  tick-list); a three-step "how it works" with a connector line and
-  numbered icon tiles; a bento of feature cards (one wide privacy card plus
-  smaller ones); three benefit cards; the Measured section as data cards
-  holding the real tables; a gradient CTA band; a footer. Rounded corners
-  (~12–16px), soft shadows spent by role (not one shadow on every block),
-  pill badges and tracked-uppercase eyebrows, a gradient "squircle"
-  brandmark.
-- Icons are hand-inlined SVG symbols in a sprite (lucide-style strokes),
-  owned by the page — not an icon font or a library. The mascot gradient
-  (#2cc4ae → #15a594) lives in icon.svg / the favicon.
-- Still true from before: the mascot is the only character mark; no stock
-  photography, no purple-to-blue SaaS gradient, no invented social proof.
-  If a flourish is there only because landing pages have it, cut it.
-
-OPEN FOR YOUR WORK:
-- How much of STORE-LISTING.md's detailed description to carry verbatim
-  versus compress for a page — but its order (measured, Same session, new chat, one
-  press) is the site's order.
-- Whether the measured tables live on the landing's Measured section or move
-  to how-it-works, as long as the landing states the 9% against 3% and the
-  brief's size somewhere.
-- The exact choreography of the two demos: how the row and the composer
-  hand over, how the heavy thread is suggested without a forty-message DOM,
-  timings and whether they loop.
-- Whether notes/ stays a full by-version list or keeps only the entries a
-  visitor needs, with the changelog linked for the rest.
+- A car's cabin: everything in its place, one line of light, nothing that does
+  not serve the drive. When in doubt, take it out; one idea per screen.
+- No cards, no icons, no shadows, no gradients, no badges, no eyebrows, no
+  reveal on scroll, no opening screen. Thin lines and room do that work.
+- One typeface, Figtree: 300 for everything large, 400 for text, 500 for the
+  wordmark and the button.
+- Yellow (#ffcb2e, the key's own) is spent on two things only: the key and the
+  line of light (and its small echo, the brief's mark on the scale). Never on
+  text, links or buttons.
+- Day and night are two real palettes at the top of site.css and follow the
+  visitor's system: warm paper #f3f0e9 / ink #1b1915, and #100f0d / #f1ede3.
+- Inner pages are the same: a large heading, one column, thin lines. Detail
+  that only some readers want is folded into one line, except on Privacy.
+- No stock photography, no invented social proof. If a flourish is there only
+  because landing pages have it, cut it.
 
 DELIVERABLE:
 Four hand-written static pages under publishing/website/, sharing one
@@ -285,7 +219,8 @@ notes/index.html, in directory form so Cloudflare Pages serves them at /,
 /how-it-works/, /privacy/ and /notes/. Keep _headers (with font-src 'self'),
 404.html, robots.txt, sitemap.xml, and the self-hosted fonts under fonts/;
 re-render og.png and apple-touch-icon.png from assets.html if you touch them.
-Responsive to a phone (~390px, no horizontal scroll), semantic HTML (one h1
+Responsive to a phone (~390px, no horizontal scroll; the whole instrument on
+the first screen of a 1366×650 laptop), semantic HTML (one h1
 per page, landmarks, tables with captions and scope, a skip link), keyboard
 navigable with visible focus, prefers-reduced-motion honoured, and complete
 with JavaScript disabled. Every number read from the code at the time of
@@ -294,8 +229,8 @@ non-affiliation line closing every page.
 
 BEFORE YOU COMMIT ANYTHING: build the draft, run npm test and npm run build
 to confirm nothing under extension/ or worker/ was touched by mistake, and
-show the draft for review. Verify in a browser that the page makes no
-off-origin request and passes its own CSP. Do not git add, commit or push
+show the draft for review. Run node scripts/website/check.mjs and look at its
+pictures. Do not git add, commit or push
 until it has been looked at and approved — "build the site" is not standing
 permission to commit it. Where something above still leaves a real
 ambiguity, ask; do not hold up a draft over a small one.

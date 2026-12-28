@@ -54,6 +54,7 @@ const browser = await chromium.launch(launch);
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1 });
   await page.goto(pathToFileURL(join(HERE, 'assets.html')).href, { waitUntil: 'load' });
+  if (!await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('300 84px Figtree'); })) throw new Error('Figtree did not load');
   for (const b of BOARDS) {
     const el = page.locator('#' + b.id);
     const png = await el.screenshot({ type: 'png' });

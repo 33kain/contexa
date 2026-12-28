@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>Privacy - CONTEXA</title>
 <meta name="description" content="What leaves your browser, and when: nothing until you press or turn automatic messages on; then your own messages from that conversation and the reply, never stored. The short form of the CONTEXA privacy policy.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100f0d" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://contexa-website.pages.dev/privacy/">
+<link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -21,129 +23,70 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="The CONTEXA icon, a yellow Tab key, beside the words: Your next message, written">
+<meta property="og:image:alt" content="The words Your next message, written, above a message box with a yellow Tab key">
 <meta name="twitter:card" content="summary_large_image">
-<script src="/demo.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<nav class="nav w" aria-label="Primary">
+  <a class="brand" href="/" aria-label="CONTEXA home"><svg viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>CONTEXA</a>
+  <a class="opt" href="/how-it-works/">How it works</a>
+  <a class="opt" href="/privacy/" aria-current="page">Privacy</a>
+  <a class="get" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb">Add to Chrome</a>
+</nav>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
-  <symbol id="i-chrome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8h8.2M8.9 13.6 4.8 6.5M15.1 13.6 11 20.7"/></symbol>
-</svg>
-
-<header class="nav" id="nav">
-  <div class="container">
-    <nav class="nav-inner" aria-label="Primary">
-      <a href="/" class="wordmark focus-ring" aria-label="CONTEXA home">
-        <span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span>
-        <span class="brand-name">CONTEXA</span>
-      </a>
-      <div class="nav-links">
-        <a href="/">Overview</a>
-        <a href="/how-it-works/">How it works</a>
-        <a href="/privacy/" aria-current="page">Privacy</a>
-        <a href="/notes/">Notes</a>
-      </div>
-      <div class="nav-actions">
-        <a class="btn btn-secondary btn-sm focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-github"/></svg> GitHub</a>
-        <a class="btn btn-primary btn-md focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome</a>
-      </div>
-      <button type="button" class="nav-toggle focus-ring" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="ico" width="20" height="20"><use href="#i-menu"/></svg></button>
-    </nav>
-  </div>
-</header>
-
-<div class="drawer-scrim" id="drawerScrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="Menu" hidden>
-  <div class="drawer-head">
-    <span class="wordmark"><span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span><span class="brand-name">CONTEXA</span></span>
-    <button type="button" class="nav-toggle focus-ring" id="drawerClose" aria-label="Close menu"><svg class="ico" width="20" height="20"><use href="#i-x"/></svg></button>
-  </div>
-  <div class="drawer-links">
-    <a href="/">Overview</a>
-    <a href="/how-it-works/">How it works</a>
-    <a href="/privacy/">Privacy</a>
-    <a href="/notes/">Notes</a>
-  </div>
-  <div class="drawer-actions">
-    <a class="btn btn-secondary btn-lg focus-ring" href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-github"/></svg> View on GitHub</a>
-    <a class="btn btn-primary btn-lg focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer"><svg class="ico" width="16" height="16"><use href="#i-chrome"/></svg> Add to Chrome</a>
-  </div>
-</aside>
-
-<div class="page-head">
-  <div class="container">
-    <span class="eyebrow"><span class="dot"></span> Privacy</span>
-    <h1 style="font-family:var(--font-head);font-size:2rem;line-height:1.15;margin:16px 0 0">What leaves your browser, and when</h1>
-  </div>
-</div>
-
-<main id="main">
-<div class="prose">
-<p class="stamp">The short form. The full policy is <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">publishing/PRIVACY.md</a> on GitHub, last updated 28 December 2026; where the two differ, it governs.</p>
-
-<p><strong class="warn">Changed on 31 August 2026.</strong> Earlier versions sent only your latest message and the reply. Since then, your side of the whole conversation goes, bounded as below, and still only when you press.</p>
-<p><strong class="warn">Changed on 5 September 2026.</strong> The reading now goes through claude.ai's own API rather than the visible page, so a long conversation is read whole; Cowork sessions are supported; and Same session, new chat was added. What is sent, and when, did not change.</p>
-
-<p><strong class="warn">Changed on 28 December 2026.</strong> Version 0.9.101 can write your next message automatically, after each reply and when you open a chat. It sends the same two things as a press, but without a press each time, so it is off until you turn it on.</p>
-
+<main id="main" tabindex="-1" class="w page">
+<h1>What leaves your browser, and when.</h1>
 <p>CONTEXA runs only on claude.ai and touches no other site. Until you press the trigger or turn automatic messages on, nothing about your conversation leaves your browser. The text that leaves is never stored.</p>
+<p class="small">The short form. The full policy is <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">publishing/PRIVACY.md</a> on GitHub, last updated 28 December 2026; where the two differ, it governs.</p>
 
-<h2 id="when">In the order it happens</h2>
-<div class="scroll">
-<table>
+<h2 id="when">In the order it happens.</h2>
+<table class="stack lead-col">
   <caption>What is read, sent and spent at each moment</caption>
   <thead><tr><th scope="col">Moment</th><th scope="col">Read</th><th scope="col">Sent</th><th scope="col">Spent</th></tr></thead>
   <tbody>
-    <tr><th scope="row">A reply finishes</th><td>That reply, copied from the page, so the trigger knows what it would be about; and the size of the conversation, read through claude.ai's own API from your browser (on a Cowork session, the session record with its token count and project, and its recent events)</td><td>Nothing</td><td>Nothing</td></tr>
-    <tr><th scope="row">You turned automatic messages on, and a reply finishes or you open a chat</th><td>That reply and your own messages in that conversation, from the page</td><td>Your own messages and that reply, under the limits in the row below. Not on Cowork, not while there is text in your message box, and not for a reply under 120 characters</td><td>One of the day's 20 automatic messages, which are counted separately</td></tr>
-    <tr><th scope="row">You never press, and automatic messages are off</th><td>Nothing more</td><td>Nothing</td><td>Nothing</td></tr>
-    <tr><th scope="row">You press the trigger</th><td>Your own messages in that conversation</td><td>Your own messages (at most 40, 2,000 characters each, 12,000 in total) and that reply (at most 6,000 characters)</td><td>One of the day's 20</td></tr>
-    <tr><th scope="row">You click a move</th><td>Nothing</td><td>Nothing</td><td>Nothing</td></tr>
-    <tr><th scope="row">You press Same session, new chat</th><td>The same: your own messages in that conversation</td><td>The same two things, under the same limits; a brief comes back instead of moves</td><td>One of the day's 20</td></tr>
-    <tr><th scope="row">You open the new conversation with the brief</th><td>Nothing</td><td>Nothing; the brief waits in your browser for at most two minutes, then goes into the new message box</td><td>Nothing</td></tr>
+    <tr><th scope="row">A reply finishes</th><td data-l="Read">That reply, copied from the page, so the trigger knows what it would be about; and the size of the conversation, read through claude.ai's own API from your browser (on a Cowork session, the session record with its token count and project, and its recent events)</td><td data-l="Sent">Nothing</td><td data-l="Spent">Nothing</td></tr>
+    <tr><th scope="row">You turned automatic messages on, and a reply finishes or you open a chat</th><td data-l="Read">That reply and your own messages in that conversation, from the page</td><td data-l="Sent">Your own messages and that reply, under the limits in the row below. Not on Cowork, not while there is text in your message box, and not for a reply under 120 characters</td><td data-l="Spent">One of the day's 20 automatic messages, which are counted separately</td></tr>
+    <tr><th scope="row">You never press, and automatic messages are off</th><td data-l="Read">Nothing more</td><td data-l="Sent">Nothing</td><td data-l="Spent">Nothing</td></tr>
+    <tr><th scope="row">You press the trigger</th><td data-l="Read">Your own messages in that conversation</td><td data-l="Sent">Your own messages (at most 40, 2,000 characters each, 12,000 in total) and that reply (at most 6,000 characters)</td><td data-l="Spent">One of the day's 20</td></tr>
+    <tr><th scope="row">You click a move</th><td data-l="Read">Nothing</td><td data-l="Sent">Nothing</td><td data-l="Spent">Nothing</td></tr>
+    <tr><th scope="row">You press Same session, new chat</th><td data-l="Read">The same: your own messages in that conversation</td><td data-l="Sent">The same two things, under the same limits; a brief comes back instead of moves</td><td data-l="Spent">One of the day's 20</td></tr>
+    <tr><th scope="row">You open the new conversation with the brief</th><td data-l="Read">Nothing</td><td data-l="Sent">Nothing; the brief waits in your browser for at most two minutes, then goes into the new message box</td><td data-l="Spent">Nothing</td></tr>
   </tbody>
 </table>
-</div>
 <p>On claude.ai CONTEXA also reads the text in your message box, on your device only, to recognise the message you have just sent and to stay out of the way while you type. It is held in memory, never stored and never sent.</p>
 <p>Claude's earlier replies are never sent. Your other conversations and other pages are never read; on a Cowork session the names of your projects are read once, to name the project on the Same session, new chat button, and stay on your device. The limits are applied by the extension before it sends and again by the backend before anything is forwarded; the second one binds.</p>
 
-<h2 id="where">Where it goes</h2>
+<h2 id="where">Where it goes.</h2>
 <p>By default, to the CONTEXA backend, a Cloudflare Worker, which applies the limits, forwards the text to Anthropic's API to write the messages, returns them, and discards the text. It does not write your conversation to any database, log or file. With your own API key, the text goes from your browser to <code>api.anthropic.com</code> directly, and the backend receives nothing.</p>
 
-<h2 id="kept">What is kept, and for how long</h2>
-<div class="scroll">
-<table>
+<h2 id="kept">What is kept, and for how long.</h2>
+<table class="stack lead-col">
   <caption>Retention</caption>
   <thead><tr><th scope="col">Data</th><th scope="col">Kept</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Your messages and the reply</th><td>Not stored. Held in memory for the duration of the request, then discarded. Not used to train any model.</td></tr>
-    <tr><th scope="row">The suggested messages</th><td>Not stored on the backend. Kept in your own browser's session storage, with short pieces of your last message and of the reply that identify them, so that the same reply is not sent twice. Gone when you close the browser.</td></tr>
-    <tr><th scope="row">The Same session, new chat brief</th><td>Not stored on the backend. Held in the extension's session storage for at most two minutes, until the new message box takes it, then removed.</td></tr>
-    <tr><th scope="row">Anonymous device token</th><td>On your device until you clear the extension's storage or uninstall.</td></tr>
-    <tr><th scope="row">Daily counters (token and hashed IP)</th><td>Deleted after 48 hours.</td></tr>
-    <tr><th scope="row">Your API key and settings</th><td>On your device only, until you remove them.</td></tr>
+    <tr><th scope="row">Your messages and the reply</th><td data-l="Kept">Not stored. Held in memory for the duration of the request, then discarded. Not used to train any model.</td></tr>
+    <tr><th scope="row">The suggested messages</th><td data-l="Kept">Not stored on the backend. Kept in your own browser's session storage, with short pieces of your last message and of the reply that identify them, so that the same reply is not sent twice. Gone when you close the browser.</td></tr>
+    <tr><th scope="row">The Same session, new chat brief</th><td data-l="Kept">Not stored on the backend. Held in the extension's session storage for at most two minutes, until the new message box takes it, then removed.</td></tr>
+    <tr><th scope="row">Anonymous device token</th><td data-l="Kept">On your device until you clear the extension's storage or uninstall.</td></tr>
+    <tr><th scope="row">Daily counters (token and hashed IP)</th><td data-l="Kept">Deleted after 48 hours.</td></tr>
+    <tr><th scope="row">Your API key and settings</th><td data-l="Kept">On your device only, until you remove them.</td></tr>
   </tbody>
 </table>
-</div>
 
-<h2 id="stored">The two things that are stored, and why</h2>
+<h2 id="stored">The two things that are stored, and why.</h2>
 <p>The device token is a random identifier generated on first use and kept in the extension's local storage. It exists only to apply the daily limit. It is not derived from you, your browser profile, your hardware or your claude.ai account, it is not linked to an email address or a name, and reinstalling generates a new one.</p>
 <p>The backend receives your IP address, as any web server does, and uses it for a second rate limit. It is never stored in readable form: it is combined with a secret salt and hashed with SHA-256, and only the hash is kept as a counter key.</p>
 
-<h2 id="third-parties">Who else is involved</h2>
-<dl>
-  <dt>Anthropic PBC</dt><dd>Processes the text to write the messages, under Anthropic's API terms. With your own key, under your own agreement with Anthropic.</dd>
-  <dt>Cloudflare, Inc.</dt><dd>Hosts the backend and handles the network request.</dd>
+<h2 id="third-parties">Who else is involved.</h2>
+<dl class="rows">
+  <div><dt>Anthropic PBC</dt><dd>Processes the text to write the messages, under Anthropic's API terms. With your own key, under your own agreement with Anthropic.</dd></div>
+  <div><dt>Cloudflare, Inc.</dt><dd>Hosts the backend and handles the network request.</dd></div>
 </dl>
 <p>No other third party receives any data. There are no accounts, no profiles, no tracking, no analytics and no advertising, and nothing is sold or shared.</p>
 <p>CONTEXA's use of this information complies with the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Chrome Web Store User Data Policy</a>, including the Limited Use requirements: it is used only to write your next message.</p>
 
-<h2 id="permissions">What the extension asks the browser for</h2>
+<h2 id="permissions">What the extension asks the browser for.</h2>
 <ul>
   <li>Access to <code>claude.ai</code>, to read the page and draw the card, and to ask claude.ai's own API for the conversation from your browser. One cookie value, the id of the organisation you are working in, is read to address that API and never sent anywhere else. It runs on no other site.</li>
   <li>Access to <code>api.anthropic.com</code>, used only when you supply your own key.</li>
@@ -151,7 +94,7 @@
   <li>Local storage, for the settings kept on your device: on or off, your answer about automatic messages, your API key if you add one, the backend URL and a model name (both advanced settings), and the device token.</li>
 </ul>
 
-<h2 id="choices">Your choices</h2>
+<h2 id="choices">Your choices.</h2>
 <ul>
   <li>Leave automatic messages off, or turn them off again in the extension's settings. CONTEXA then sends something only when you press.</li>
   <li>Switch CONTEXA off in the same place. Nothing is sent while it is off.</li>
@@ -159,31 +102,18 @@
   <li>Uninstall it. All locally stored settings, including the key and the device token, go with it; the counters on the backend expire on their own within 48 hours.</li>
 </ul>
 
-<h2 id="this-site">This site</h2>
-<p>These pages are static files served from one origin. Fonts, scripts and images are served only from this site — nothing is loaded from anywhere else, nothing is measured, and there is no cookie banner because there is nothing to consent to.</p>
-</div>
+<h2 id="this-site">This site.</h2>
+<p>These pages are static files served from one origin. Fonts, scripts and images are served only from this site: nothing is loaded from anywhere else, nothing is measured, and there is no cookie banner because there is nothing to consent to.</p>
+
+<h2 id="changed">What changed.</h2>
+<p><strong>Changed on 28 December 2026.</strong> Version 0.9.101 can write your next message automatically, after each reply and when you open a chat. It sends the same two things as a press, but without a press each time, so it is off until you turn it on.</p>
+<p><strong>Changed on 5 September 2026.</strong> The reading now goes through claude.ai's own API rather than the visible page, so a long conversation is read whole; Cowork sessions are supported; and Same session, new chat was added. What is sent, and when, did not change.</p>
+<p><strong>Changed on 31 August 2026.</strong> Earlier versions sent only your latest message and the reply. Since then, your side of the whole conversation goes, bounded as below, and still only when you press.</p>
 </main>
 
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-blurb">
-        <span class="wordmark"><span class="brandmark"><svg width="19" height="19" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></span><span class="brand-name">CONTEXA</span></span>
-        <p>A small Chrome extension that reads where your Claude chat is going and offers your next move — one click at a time.</p>
-      </div>
-      <div class="footer-links">
-        <a href="/">Overview</a>
-        <a href="/how-it-works/">How it works</a>
-        <a href="/notes/">Notes</a>
-        <a href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">Chrome Web Store</a>
-        <a href="https://github.com/33kain/contexa" target="_blank" rel="noreferrer"><svg class="ico" width="15" height="15"><use href="#i-github"/></svg> GitHub</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span id="year">2026</span> CONTEXA. Independent project — not affiliated with, endorsed by, or sponsored by Anthropic.</span>
-      <span>Version 0.9.102 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
-    </div>
-  </div>
+<footer class="foot w">
+  <p><span>Independent project, not affiliated with, endorsed by, or sponsored by Anthropic.</span><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/notes/">Notes</a><a href="https://github.com/33kain/contexa">GitHub</a></p>
+  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.102 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
 </footer>
 </body>
 </html>
