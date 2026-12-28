@@ -101,6 +101,10 @@ it demands is that `publishing/PRIVACY.md` is never treated as a scratch file.
 
 ---
 
+**Do not paste from this file.** Run `node scripts/store-text.mjs` and paste from
+`store-text/`. On 2026-12-28 the top of this file, cut at the field's 1,000
+characters, stood in *Single purpose* of the rejected submission.
+
 ## Privacy tab — single purpose
 
 ```
@@ -165,6 +169,28 @@ opened. It receives the user's own
 messages from the current conversation and the reply just received — never
 Claude's earlier replies, and bounded to 40 messages and 12,000 characters —
 forwards them to Anthropic's API, returns the result, and stores none of it.
+```
+
+**When the dashboard shows one *Host permission justification* field** instead of one
+per address, this covers all three in its 1,000 characters:
+
+`all hosts in one field`
+```
+https://claude.ai/* is the only site the extension runs on. The content script reads
+Claude's finished reply and the user's own messages in that conversation (at most 40
+messages and 12,000 characters, never Claude's earlier replies) to write a suggested
+next message. It does so when the user presses its button or, only after the user has
+pressed "Turn on" in the in-page question, after each reply and when a chat is opened.
+It also reads the text in the message box, on the device only, never stored or sent. A
+suggestion goes into the box only when the user takes it. The extension never submits
+a message.
+
+https://contexa-api.michu110899.workers.dev/* is our own backend, for users without an
+API key. It receives only that text, passes it to Anthropic's API, returns the result
+and stores none of it.
+
+https://api.anthropic.com/* is used only if the user adds their own Anthropic API key.
+Requests then go straight from the browser and never pass through our server.
 ```
 
 ## Data usage — declare these three, and only these three

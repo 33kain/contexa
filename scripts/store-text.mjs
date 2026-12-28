@@ -27,9 +27,11 @@ export function storeText() {
     ['1-description.txt', 16000, block(list, '## Detailed description')],
     ['2-single-purpose.txt', 1000, para(block(sub, '## Privacy tab'))],
     ['3-storage.txt', 1000, para(block(sub, '`storage`'))],
-    ['4-claude-ai.txt', 1000, para(block(sub, '`https://claude.ai/*`'))],
-    ['5-api-anthropic-com.txt', 1000, para(block(sub, '`https://api.anthropic.com/*`'))],
-    ['6-contexa-api.txt', 1000, para(block(sub, '`https://contexa-api.'))],
+    ['4-host-permission.txt', 1000, para(block(sub, '`all hosts in one field`'))],
+    // only if the dashboard asks for each address on its own
+    ['5-only-claude-ai.txt', 1000, para(block(sub, '`https://claude.ai/*`'))],
+    ['6-only-api-anthropic-com.txt', 1000, para(block(sub, '`https://api.anthropic.com/*`'))],
+    ['7-only-contexa-api.txt', 1000, para(block(sub, '`https://contexa-api.'))],
   ];
 }
 
