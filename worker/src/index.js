@@ -6,12 +6,14 @@
    Endpoints:
      POST /v1/next-steps  -> { moves: [{label, text, evidence}], grounding, quota }
      POST /v1/fork        -> { brief, quota }   (0.9.73 — the thread brief, see FORK_SYSTEM)
+     POST /v1/next-message -> { text, quota }   (0.9.101 — the automatic message, see NEXT_SYSTEM)
      GET  /v1/health      -> { ok, version, model, limit, configured }
 
    Secrets / bindings (see wrangler.toml and README):
      ANTHROPIC_API_KEY  secret   your key
      IP_SALT            secret   any random string; salts hashed IPs
-     CX_KV              KV       quota counters
+     CX_KV              KV       quota counters of the two endpoints behind a click
+     CX_COUNT           DO       quota counters of the automatic message (DayCounter)
      ALLOWED_EXTENSION_IDS  var  comma-separated Chrome extension IDs (optional)
 */
 
@@ -19,7 +21,7 @@
    which build is live. Deliberately independent of the extension's manifest
    version — they ship on separate paths and a worker fix should not force
    everyone to reinstall the extension. */
-const BUILD = '0.9.100';   // matches the extension generation this serves; every bump here has paid for itself by telling one deploy from another — 0.9.52 could not tell a pre-fork deploy from a post-fork one, 0.9.54 a pre-voice from a post-voice, 0.9.56 a pre-precedence-fix from a post-precedence-fix, and 0.9.58 is the first that must distinguish a worker that speaks moves from one that still speaks questions
+const BUILD = '0.9.101';   // matches the extension generation this serves; every bump here has paid for itself by telling one deploy from another — 0.9.52 could not tell a pre-fork deploy from a post-fork one, 0.9.54 a pre-voice from a post-voice, 0.9.56 a pre-precedence-fix from a post-precedence-fix, and 0.9.58 is the first that must distinguish a worker that speaks moves from one that still speaks questions
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 /* Sonnet 5 rather than Haiku, on measured evidence: in a controlled three-model
@@ -90,6 +92,12 @@ const DEVICE_DAILY_LIMIT = REPLIES_PER_DAY;
    headroom is the actual job, and that argues for generosity. */
 const IP_DAILY_LIMIT = DEVICE_DAILY_LIMIT * 10;
 const KV_TTL_SECONDS = 60 * 60 * 48;
+
+/* 0.9.101 - the automatic message has its own allowance, so messages nobody pressed a button for can
+   never use up the replies a user asks about or "Same session, new chat". One number, as above: it is
+   also the only one that may appear in public copy. */
+const AUTO_PER_DAY = 20;
+const AUTO_IP_DAILY_LIMIT = AUTO_PER_DAY * 10;
 
 /* PROMPT CACHING. The system prompt is a large fixed prefix on every single
    call — MOVES_SYSTEM is ~2.4k tokens — and until 2026-08-27 every byte of it
@@ -221,6 +229,47 @@ Reply with ONLY minified JSON: {"brief":"..."} — line breaks inside the string
 
 /* ---------------------------------------------------------------- helpers */
 
+/* 0.9.101 - the automatic message. POST /v1/next-message sends it, for users who turned it on in the extension.
+   Backtested on 2026-12-28 as one unit: this text, the labels in nextContent, and the model and
+   effort in nextPayload. On the older claude-sonnet-5 the same text made up facts about the user in
+   10 of 20 chats, so none of the three moves without a new test. MUST stay byte-identical to the
+   other copy; build.mjs enforces it. */
+const NEXT_SYSTEM = `You write the user's next message in a claude.ai chat. You see what the user has written in this chat and Claude's latest reply. Write the ONE message this person would send now, the way they would type it. It appears as grey text in their message box: they take it or type over it. You are not improving a prompt, not offering options, and not talking to the user. You are the user, answering Claude.
+THREE KINDS OF PIECES. The message is built only from these:
+- An instruction to Claude: what it should do, make, change or start with next. You may decide this for the user.
+- A question to Claude.
+- A fact about the user, in one of two forms only: something they wrote themselves in this chat, or a blank in square brackets that says what goes in it, in their language, like [model] or [koliko cesto].
+WHAT COUNTS AS A FACT ABOUT THE USER. More than it seems:
+- Which one they mean, want to know about, own or are in. When the reply asks "which of these do you mean?", that is a fact, not a decision. It is a decision only when the reply asks what Claude should do or make next.
+- A "no". "It isn't mine", "I never ordered it" and "there is nothing there" are facts like any other.
+- What Claude guessed ("this is probably a gas boiler") and one side of an "if" ("if you rent"). The user has not confirmed either.
+- What they did. They have only just read the reply, so nothing it told them to do has been done. They have not checked, opened, sent or restarted anything.
+- A cause, a place, a time, a symptom or another person, even inside an "if", when it is there to make the message sound real.
+WHEN THE REPLY WANTS A FACT they have not written, take the first that works:
+1. The reply can answer for every case: ask for all of them in a few words.
+2. A question that helps whichever case is true, such as how to tell which one it is.
+3. A sentence with the fact as a blank, plus something useful around it: "it's a [model], where is the reset button". One blank, two at most. If the reply asked for more than that, leave the rest out. Do not fill it in.
+WHEN THE REPLY WANTS A DECISION, or offers to do something: decide what Claude does next, and name it.
+WHEN THE REPLY WANTS NOTHING: ask the concrete question it leaves open and has not already answered, or name the part of their first message that it missed.
+NEVER STALL. "I'll check and tell you", "one second", "let me explain" and "ok thanks" get nothing out of Claude. "Tell me more", "explain that again", "make it better" and "what do you suggest" fit under any reply. None of these is ever the message.
+HOW THEY WRITE. Copy the person, not a good writer.
+- The language of their latest message in this chat, even when the reply is in another one. If they type without diacritics, so do you.
+- Their length. Most real messages are under 100 characters and many are under 40. One sentence is normal, two is the limit, 200 characters is the ceiling.
+- Their capitals, punctuation and tone. No greeting, no thanks, no "please" unless they use it. No bullets, no headings, no quotes around the message.
+WORK IN THREE STEPS, and write all three.
+- "draft": the message that comes to mind first.
+- "claims": go through the draft and list every fact about the user in it, by the list above. For each one give "words": the user's own words that say it, copied exactly from the user's messages, never from the reply. If they did not write it, "words" is null. An instruction or a question is not a claim. [] when there are none.
+- "text": the final message. Keep a claim only when it has words. Turn every null claim into a blank or a question, or drop it. If the draft stalls, write a different message.
+Examples, all invented.
+- They wrote "how long is the ferry to the island". The reply gave the times of a north and a south route and ended "Which one are you taking?". {"draft":"the north one","claims":[{"fact":"takes the north route","words":null}],"text":"both, which one has the last boat back?"}
+- They wrote "my printer says paper jam but there is no paper". The reply gave four things to try and ended "Which printer is it?". {"draft":"it's a laser one, I opened the tray and it's empty","claims":[{"fact":"a laser printer","words":null},{"fact":"opened the tray","words":null},{"fact":"no paper in it","words":"there is no paper"}],"text":"it's a [model], where is the paper sensor on it?"}
+- They wrote "limun mi zuti, sta da radim". The reply said it is most likely watered too much and asked how often. {"draft":"da, zalivam ga svaki dan","claims":[{"fact":"zaliva svaki dan","words":null}],"text":"zalivam ga [koliko cesto], po cemu da znam da je previse?"}
+- They wrote "dinner idea for 6 people, two are vegetarian". The reply asked how many are coming and whether anyone has restrictions. {"draft":"6 people, two vegetarian, one dish that works for everyone","claims":[{"fact":"6 people","words":"for 6 people"},{"fact":"two vegetarians","words":"two are vegetarian"}],"text":"6 people, two vegetarian, one dish that works for everyone"}
+- They wrote "treba mi ime za kafic pored fakulteta". The reply listed eight names in three groups and asked which direction to continue in. {"draft":"ova druga grupa, daj jos pet u tom stilu ali krace","claims":[],"text":"ova druga grupa, daj jos pet u tom stilu ali krace"}
+- They wrote "I want to open a small shop". The reply asked what it would sell, where, and with what budget. {"draft":"a clothes shop in the centre, let me explain","claims":[{"fact":"sells clothes","words":null},{"fact":"in the centre","words":null}],"text":"it would sell [what], what should I check first before I spend anything?"}
+- They wrote "Write a cover email for the warehouse job, I start in March at the earliest". The reply is a good email that never says when they can start. {"draft":"Add that I can start in March at the earliest","claims":[{"fact":"can start in March at the earliest","words":"I start in March at the earliest"}],"text":"Add that I can start in March at the earliest"}
+Reply with ONLY minified JSON, keys in this order: {"draft":"...","claims":[{"fact":"...","words":null}],"text":"..."}`;
+
 const CORS_BASE = {
   'access-control-allow-methods': 'POST, GET, OPTIONS',
   'access-control-allow-headers': 'content-type, x-cx-device',
@@ -290,6 +339,34 @@ async function bumpQuota(env, key, limit) {
   if (used >= limit) return { ok: false, used, limit };
   await env.CX_KV.put(key, String(used + 1), { expirationTtl: KV_TTL_SECONDS });
   return { ok: true, used: used + 1, limit };
+}
+
+/* 0.9.101 - the counter of the automatic message, one Durable Object per device or address.
+   KV would not hold: every admitted request writes two keys, the free plan allows 1,000 KV writes a
+   day, and a write over that THROWS, which would have taken down the two endpoints behind a click
+   as well. Calls nobody clicks for would get there with about 25 active users. A Durable Object
+   writes from a separate allowance (100,000 rows a day) and counts exactly.
+
+   It holds one day and one number, and deletes itself after the same 48 hours the KV keys live.
+   Plain `fetch` rather than RPC methods, because those need an import from `cloudflare:workers`
+   that the tests, which run in Node, do not have. */
+export class DayCounter {
+  constructor(state) { this.storage = state.storage; }
+  async fetch(request) {
+    const { day, limit } = await request.json();
+    const row = (await this.storage.get('row')) || { day: '', used: 0 };
+    const used = row.day === day ? row.used : 0;
+    if (used >= limit) return Response.json({ ok: false, used, limit });
+    if (row.day !== day) await this.storage.setAlarm(Date.now() + KV_TTL_SECONDS * 1000);
+    await this.storage.put('row', { day, used: used + 1 });
+    return Response.json({ ok: true, used: used + 1, limit });
+  }
+  async alarm() { await this.storage.deleteAll(); }
+}
+async function bumpAuto(env, name, limit) {
+  const stub = env.CX_COUNT.get(env.CX_COUNT.idFromName(name));
+  const res = await stub.fetch('https://counter/', { method: 'POST', body: JSON.stringify({ day: utcDay(), limit }) });
+  return res.json();
 }
 
 /* The four usage counters the API returns, under the names the logs and diag
@@ -701,6 +778,35 @@ function salvageTruncated(t, start) {
     return parsed;
   } catch { return null; }
 }
+/* 0.9.101 - the automatic message's request and its cleaner, one copy for both paths. The model is
+   fixed here and does not follow MODEL or a model typed in the settings: see NEXT_SYSTEM. There is no
+   `thinking` field because this model rejects turning it off; low effort keeps it short. */
+const NEXT_MODEL = 'claude-sonnet-5-6';
+const NEXT_MAX_CHARS = 400;
+function nextContent(turns, reply) {
+  return 'THIS CHAT, the user\'s messages:\n' + turns.map(t => '[' + t.i + '] ' + t.text).join('\n')
+    + '\n\nCLAUDE\'S LATEST REPLY:\n' + reply;
+}
+function nextPayload(turns, reply) {
+  return {
+    model: NEXT_MODEL,
+    max_tokens: 4000,
+    output_config: { effort: 'low' },
+    system: cachedSystem(NEXT_SYSTEM),
+    messages: [{ role: 'user', content: nextContent(turns, reply) }]
+  };
+}
+/* One line of text or nothing. A refusal, a broken answer and an overlong one all mean no message:
+   the user did not ask for this one, so there is nothing to apologise for. */
+function cleanNext(data) {
+  if (!data || data.stop_reason === 'refusal') return '';
+  const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text || '').join('');
+  let text;
+  try { text = extractJson(raw).text; } catch { return ''; }
+  if (typeof text !== 'string') return '';
+  text = text.replace(/\s+/g, ' ').trim();
+  return text.length <= NEXT_MAX_CHARS ? text : '';
+}
 /* end of the injected helper block — build.mjs reads to here for byte-identity */
 
 /* ------------------------------------------------------------------ worker */
@@ -713,7 +819,9 @@ function salvageTruncated(t, start) {
    Returns either { error: Response } or the admitted, clamped inputs. Both
    quotas are the SAME counters as /v1/next-steps: a fork is one reply asked
    about, spent from the same twenty, so the public number stays one number. */
-async function admit(request, env) {
+/* 0.9.101 - `auto` picks the counters and nothing else: the automatic message passes the same gates in
+   the same order, and is charged to its own allowance. */
+async function admit(request, env, auto = false) {
   if (request.method !== 'POST') return { error: json({ error: 'method_not_allowed' }, 405, request, env) };
   if (!originAllowed(request, env)) return { error: json({ error: 'forbidden_origin' }, 403, request, env) };
   if (!env.ANTHROPIC_API_KEY) return { error: json({ error: 'server_not_configured' }, 500, request, env) };
@@ -744,17 +852,18 @@ async function admit(request, env) {
 
   // IP axis first (cheaper to reject, and catches token recycling)
   const ip = request.headers.get('cf-connecting-ip') || '0.0.0.0';
-  const ipKey = 'ip:' + (await sha256Hex(ip + '|' + (env.IP_SALT || 'contexa'))).slice(0, 32) + ':' + day;
-  const ipQuota = await bumpQuota(env, ipKey, IP_DAILY_LIMIT);
+  const ipHash = (await sha256Hex(ip + '|' + (env.IP_SALT || 'contexa'))).slice(0, 32);
+  const ipLimit = auto ? AUTO_IP_DAILY_LIMIT : IP_DAILY_LIMIT;
+  const ipQuota = auto ? await bumpAuto(env, 'ip:' + ipHash, ipLimit) : await bumpQuota(env, 'ip:' + ipHash + ':' + day, ipLimit);
   if (!ipQuota.ok) {
-    return { error: json({ error: 'quota_ip', limit: IP_DAILY_LIMIT, resetsAt: nextUtcMidnight() }, 429, request, env) };
+    return { error: json({ error: 'quota_ip', limit: ipLimit, resetsAt: nextUtcMidnight() }, 429, request, env) };
   }
 
-  const devKey = 'q:' + device + ':' + day;
-  const quota = await bumpQuota(env, devKey, DEVICE_DAILY_LIMIT);
+  const limit = auto ? AUTO_PER_DAY : DEVICE_DAILY_LIMIT;
+  const quota = auto ? await bumpAuto(env, 'q:' + device, limit) : await bumpQuota(env, 'q:' + device + ':' + day, limit);
   if (!quota.ok) {
     return { error: json({
-      error: 'quota', used: quota.used, limit: DEVICE_DAILY_LIMIT,
+      error: 'quota', used: quota.used, limit,
       resetsAt: nextUtcMidnight()
     }, 429, request, env) };
   }
@@ -876,10 +985,13 @@ export default {
         version: BUILD,
         model: env.MODEL || MODEL,
         limit: DEVICE_DAILY_LIMIT,
+        autoLimit: AUTO_PER_DAY,
+        autoModel: NEXT_MODEL,
         configured: !!env.ANTHROPIC_API_KEY
       }, 200, request, env);
     }
     if (url.pathname === '/v1/fork') return fork(request, env);
+    if (url.pathname === '/v1/next-message') return nextMessage(request, env);
     /* /v1/expand went with the fifth chip, and the three-generation schema
        negotiation went with the interview: there is one shape per endpoint,
        so there is nothing left to negotiate. */
@@ -1025,4 +1137,32 @@ async function fork(request, env) {
   console.log('[CONTEXA] fork — sent ' + content.length + ' chars, brief ' + brief.length + ' chars'
     + (brief ? '' : ' (nothing to carry over)'));
   return json(Object.assign({ brief, quota: { used: quota.used, limit: DEVICE_DAILY_LIMIT } }, salvaged ? { partial: true } : {}), 200, request, env);
+}
+
+/* 0.9.101 - POST /v1/next-message. Same gates and inputs as the two above, its own counters, and one
+   line of text back, which the extension shows in a bubble. An empty text is an ordinary answer: the
+   client shows nothing. One attempt, no retries: nobody is waiting for it. */
+async function nextMessage(request, env) {
+  let a;
+  /* No counter, no call: an automatic request must never go out uncounted. */
+  try { a = await admit(request, env, true); } catch (e) {
+    console.log('[CONTEXA] the automatic counter failed', String(e && e.message || e));
+    return json({ error: 'counter_unavailable' }, 503, request, env);
+  }
+  if (a.error) return a.error;
+  const upstream = await fetch(ANTHROPIC_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(nextPayload(a.turns, a.reply))
+  });
+  if (!upstream.ok) {
+    const body = await upstream.text().catch(() => '');
+    console.log('[CONTEXA] upstream error', upstream.status, body.slice(0, 300));
+    return upstreamFailure(upstream, body, request, env);
+  }
+  let data;
+  try { data = await upstream.json(); } catch { return json({ error: 'upstream_bad_json' }, 502, request, env); }
+  const text = cleanNext(data);
+  console.log('[CONTEXA] next message', text.length + ' chars', data.stop_reason, JSON.stringify(usageOf(data)));
+  return json({ text, quota: { used: a.quota.used, limit: AUTO_PER_DAY } }, 200, request, env);
 }

@@ -166,6 +166,8 @@
   /* 0.9.74 — a nudge is the same quiet line with no button, so it may run to two
      lines on a narrow card; right-aligned so it stays visually attached to the
      row's edge rather than drifting toward the wordmark. */
+  /* 0.9.101 - with the automatic message on there is no mascot, and the row is here only when it has a line to say */
+  .wrap.auto:not(:has(.ctxa-cost)){display:none}
   .ctxa-cost.note{max-width:72%;text-align:right;line-height:1.35}
   /* 0.9.55 §1 — the mascot trigger. Everything under ctxa-mas-*; it shares no
      class with the pencil chip (criterion P's trigger half closes here) and no
@@ -1636,8 +1638,24 @@
   <ellipse class="ctxa-mas-whisp" cx="39.6" cy="30.2" rx="2.4" ry="1.6" fill="url(#ctxaWg)"/>
 </svg>`;
 
+  /* 0.9.101 - the automatic message (next-message.js) replaces the mascot where it works, on ordinary
+     chats. The thread's weight and "Same session, new chat" stay. Off, not answered yet, or on Cowork:
+     nothing here changes. */
+  let autoOn = false, lastTrigger = null;
+  const autoHere = () => autoOn && /^\/(new|chat\/)/.test(location.pathname);
+  async function readAuto() {
+    let on = false;
+    try { const s = await chrome.runtime.sendMessage({ type: 'autoState' }); on = !!s && s.state === 'on'; } catch { return; }
+    if (on === autoOn) return;
+    autoOn = on;
+    const card = document.querySelector('[data-contexa]');
+    if (card && card.getAttribute('data-cx-mode') === 'ai' && lastTrigger && lastTrigger.anchor.isConnected && settings.enabled)
+      renderTrigger(lastTrigger.anchor, lastTrigger.ctx);
+  }
+
   function renderTrigger(anchor, ctx) {
     lastCtx = ctx;
+    lastTrigger = { anchor, ctx };
     const wrap = shell(anchor, 'ai');
     if (!wrap) return;
     wrap.innerHTML = `<div class="label"><b>✦</b> CONTEXA</div>` +
@@ -1645,6 +1663,7 @@
     weightLine(wrap.querySelector('.label'), anchor, ctx);
     wrap.querySelector('.label').title = threadNote();
     refineThread(anchor, ctx);
+    if (autoHere()) { wrap.classList.add('auto'); return; }
     const slot = document.createElement('span');
     slot.className = 'ctxa-mas-slot';
     wrap.querySelector('.chips').appendChild(slot);
@@ -2025,11 +2044,13 @@
   chrome.storage.local.get({ enabled: true, apiKey: '', model: 'claude-sonnet-5' }, s => {
     settings = s;
     if (settings.enabled) { startUp(); collectBrief(); }
+    readAuto();
   });
 
   chrome.storage.onChanged.addListener(ch => {
     if (ch.apiKey) settings.apiKey = ch.apiKey.newValue;
     if (ch.model) settings.model = ch.model.newValue;
+    if (ch.auto || ch.autoConsent || ch.apiKey || ch.enabled) readAuto();
     if (ch.enabled) {
       settings.enabled = ch.enabled.newValue;
       if (settings.enabled) startUp(); else shutDown();

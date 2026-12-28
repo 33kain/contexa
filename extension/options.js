@@ -40,7 +40,7 @@ function paintState() {
   $('stateTitle').textContent = on ? 'CONTEXA is on' : 'CONTEXA is off';
   $('stateNote').textContent = on
     ? 'Nothing else to set up.'
-    : 'Next moves will not appear until you turn it back on.';
+    : 'Nothing will appear on claude.ai until you turn it back on.';
 }
 
 /* Toggling is the one control a beginner touches, so it saves itself. A Save
@@ -51,17 +51,35 @@ $('enabled').addEventListener('change', () => {
   chrome.storage.local.set({ enabled: $('enabled').checked });
 });
 
+/* ---------- the automatic message ---------- */
+/* The switch is a yes or a no like the one in the bubble, and goes the same way: background.js keeps the
+   answer. What is sent and where stands right next to it, because turning it on here is the consent. */
+async function paintAuto() {
+  const s = await chrome.runtime.sendMessage({ type: 'autoState' }).catch(() => null);
+  $('auto').checked = !!s && s.state === 'on';
+  $('auto').disabled = !$('enabled').checked;
+  $('autoCard').classList.toggle('off', !$('auto').checked);
+  $('autoNote').textContent = 'To write it, CONTEXA sends your messages in that chat and Claude’s latest reply '
+    + (s && s.own ? 'straight to Anthropic, on your own API key (150 a day at most).' : 'to our server, which passes them to Anthropic. We don’t store them.');
+}
+$('auto').addEventListener('change', async () => {
+  await chrome.runtime.sendMessage({ type: 'setAuto', on: $('auto').checked }).catch(() => null);
+  paintAuto();
+});
+chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && (ch.auto || ch.apiKey || ch.enabled)) paintAuto(); });
+paintAuto();
+
 /* ---------- advanced: say which mode is actually in effect ---------- */
 function paintMode() {
   const own = !!$('apiKey').value.trim();
   $('modeName').textContent = own ? 'Your own API key' : 'Free service';
   $('modePill').textContent = own ? 'unlimited' : 'no key needed';
   $('modeDesc').textContent = own
-    ? 'Requests go straight from this browser to Anthropic using your key. No daily limit, and Anthropic bills you directly for usage.'
-    : 'Next moves come from the CONTEXA service. Nothing to set up, and a fair-use limit of 20 replies a day.';
+    ? 'Requests go straight from this browser to Anthropic using your key. Anthropic bills you directly for usage.'
+    : 'Messages come from the CONTEXA service. Nothing to set up, and a fair-use limit of 20 automatic messages and 20 replies you ask about a day.';
   $('quotaLine').innerHTML = own
-    ? '<b>Using your own key.</b> No daily limit — Anthropic bills you for what you use.'
-    : '<b>Free.</b> No account, no sign-up. Fair use is 20 replies a day.';
+    ? '<b>Using your own key.</b> Anthropic bills you for what you use.'
+    : '<b>Free.</b> No account, no sign-up. Fair use is 20 automatic messages a day, and 20 replies a day you can ask about yourself.';
 }
 $('apiKey').addEventListener('input', paintMode);
 

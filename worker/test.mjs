@@ -1044,9 +1044,61 @@ t('unknown route 404', r.status === 404, String(r.status));
 
   // the two prompts are the two the build compares
   const src = readFileSync(rel('./src/index.js'), 'utf8');
-  t('the worker builds every payload in one place', (src.match(/system: cachedSystem\(/g) || []).length === 1);
+  t('the worker builds a payload in two places: callUpstream and nextPayload', (src.match(/system: cachedSystem\(/g) || []).length === 2 && /function nextPayload[\s\S]*?system: cachedSystem\(NEXT_SYSTEM\)/.test(src));
   t('and both endpoints go through it', /callUpstream\(env, MOVES_SYSTEM,/.test(src) && /callUpstream\(env, FORK_SYSTEM,/.test(src));
   t('cleanBrief lives inside the injected helper block', src.indexOf('function cleanBrief') > src.indexOf('function cleanTurns') && src.indexOf('function cleanBrief') < src.indexOf('/* end of the injected helper block'));
+}
+
+/* 0.9.101 - POST /v1/next-message, the automatic message */
+{
+  const { DayCounter } = await import('./src/index.js');
+  /* A Durable Object namespace: one instance per name, each with its own storage. */
+  const makeDO = () => {
+    const all = new Map(), alarms = [];
+    return { all, alarms, idFromName: n => n, get(n) {
+      if (!all.has(n)) { const m = new Map(); all.set(n, { m, o: new DayCounter({ storage: { get: async k => m.get(k), put: async (k, v) => { m.set(k, v); }, setAlarm: async at => { alarms.push(at); }, deleteAll: async () => { m.clear(); } } }) }); }
+      return { fetch: (url, init) => all.get(n).o.fetch(new Request(url, init)) };
+    } };
+  };
+  const ask = (body = {}, headers = {}) => new Request('https://x/v1/next-message', { method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-cx-device': DEV, origin: 'chrome-extension://abc', ...headers }, body: JSON.stringify({ reply: 'r'.repeat(120), turns: TURNS, ...body }) });
+  const envOf = extra => ({ ANTHROPIC_API_KEY: 'k', MODEL: 'claude-sonnet-5', CX_KV: makeKV(), CX_COUNT: makeDO(), IP_SALT: 's', ...extra });
+  let sent = [], answer = { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: '{"draft":"d","claims":[],"text":"  add the\\n menu page "}' }], usage: { input_tokens: 600, output_tokens: 170 } }, status = 200;
+  globalThis.fetch = async (u, o) => { sent.push({ u, body: JSON.parse(o.body), headers: o.headers }); return { ok: status === 200, status, async text() { return JSON.stringify(answer); }, async json() { return answer; } }; };
+
+  let env = envOf(), r = await w.fetch(ask(), env), b = await r.json(); const p = sent[0].body;
+  t('next-message returns one line of text and the quota', r.status === 200 && b.text === 'add the menu page' && b.quota.used === 1, JSON.stringify(b));
+  t('it sends the request that was backtested', p.model === 'claude-sonnet-5-6' && p.max_tokens === 4000 && p.output_config.effort === 'low' && !('thinking' in p) && p.system[0].cache_control.type === 'ephemeral' && /^You write the user's next message/.test(p.system[0].text), JSON.stringify({ ...p, system: 0 }).slice(0, 200));
+  t('env.MODEL does not move it', p.model !== env.MODEL);
+  t('the input has the backtested labels', p.messages[0].content === "THIS CHAT, the user's messages:\n[1] make me a website for my bakery\n[2] can you add the opening hours\n[3] now the menu page\n\nCLAUDE'S LATEST REPLY:\n" + 'r'.repeat(120));
+  t('it writes nothing to KV', env.CX_KV.store.size === 0);
+  t('its counter deletes itself after 48 hours', env.CX_COUNT.alarms.length === 2 && Math.abs(env.CX_COUNT.alarms[0] - Date.now() - 48 * 3600e3) < 5000);
+  t('the address is stored only as a hash', ![...env.CX_COUNT.all.keys()].some(k => /\d+\.\d+\.\d+/.test(k)));
+
+  const limit = (await (await w.fetch(new Request('https://x/v1/health'), env)).json()).autoLimit;
+  for (let i = 1; i < limit; i++) r = await w.fetch(ask(), env);
+  t('the whole allowance goes through', r.status === 200 && (await r.json()).quota.used === limit && limit > 0);
+  const before = sent.length; r = await w.fetch(ask(), env); b = await r.json();
+  t('one over is refused before anything reaches Anthropic', r.status === 429 && b.error === 'quota' && b.limit === limit && !!b.resetsAt && sent.length === before);
+  answer = { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ moves: [] }) }] };
+  r = await w.fetch(post(), env); t('and the replies behind a click are not touched by it', r.status === 200);
+  const row = [...env.CX_COUNT.all.values()].map(x => x.m.get('row')); row.forEach(x => { x.day = '2020-01-01'; });
+  r = await w.fetch(ask(), env); t('a new day starts from zero', (await r.json()).quota.used === 1);
+  await env.CX_COUNT.all.get('q:' + DEV).o.alarm(); t('the alarm empties the counter', env.CX_COUNT.all.get('q:' + DEV).m.size === 0);
+
+  env = envOf(); sent = [];
+  for (const [name, req, code] of [['no turns', ask({ turns: [] }), 400], ['a short reply', ask({ reply: 'short' }), 400], ['no device token', ask({}, { 'x-cx-device': 'x' }), 400]])
+    { r = await w.fetch(req, env); t(name + ' is refused uncounted', r.status === code && env.CX_COUNT.all.size === 0 && sent.length === 0); }
+  r = await w.fetch(ask(), envOf({ ALLOWED_EXTENSION_IDS: 'phhamigkjeeabbjncpmhkppkjccfglhb' })); t('another origin is refused', r.status === 403 && sent.length === 0);
+  r = await w.fetch(ask(), envOf({ CX_COUNT: { idFromName: n => n, get: () => ({ fetch: async () => { throw new Error('over the free limit'); } }) } }));
+  t('a counter that fails stops the call', r.status === 503 && sent.length === 0);
+  env = envOf(); await Promise.all(Array.from({ length: 3 }, () => w.fetch(ask(), env))); t('the counter is per device and per address', env.CX_COUNT.all.size === 2);
+
+  for (const [name, a] of [['a refusal', { stop_reason: 'refusal', content: [] }], ['a broken answer', { stop_reason: 'end_turn', content: [{ type: 'text', text: 'sorry' }] }],
+    ['an overlong text', { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ text: 'x'.repeat(401) }) }] }]])
+    { answer = a; r = await w.fetch(ask(), envOf()); b = await r.json(); t(name + ' is an empty text, not an error', r.status === 200 && b.text === ''); }
+  status = 401; answer = { error: { message: 'secret account detail' } }; r = await w.fetch(ask(), envOf()); b = await r.json();
+  t('a rejected service key says so without the upstream text', r.status === 503 && b.error === 'server_not_configured' && !JSON.stringify(b).includes('secret'));
 }
 
 globalThis.fetch = realFetch;

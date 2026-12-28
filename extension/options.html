@@ -145,8 +145,21 @@
     </label>
   </div>
 
-  <div class="how">
-    <h2>How it works</h2>
+  <div class="status" id="autoCard">
+    <span class="dot"></span>
+    <div>
+      <h1 id="autoTitle">Write my next message</h1>
+      <p>After each reply, and when you open a chat, CONTEXA writes the message you might send next and shows it above your message box. <b>Tab</b> or a click puts it in the box. Nothing is ever sent for you.</p>
+      <p class="sub" id="autoNote"></p>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="auto" aria-labelledby="autoTitle" aria-describedby="autoNote">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="how" id="how">
+    <h2>How it works when that is off</h2>
     <div class="step">
       <span class="num">1</span>
       <div><p>Open a chat on claude.ai and ask anything.</p></div>
@@ -175,7 +188,7 @@
   </div>
 
   <div class="quota" id="quotaLine">
-    <b>Free.</b> No account, no sign-up. Fair use is 20 replies a day — that’s how many answers you can ask about, and picking a message costs nothing.
+    <b>Free.</b> No account, no sign-up. Fair use is 20 automatic messages a day, and 20 replies a day you can ask about yourself.
   </div>
 
   <!-- Expert surface: out of sight until asked for -->
@@ -201,7 +214,7 @@
 
       <div class="field">
         <label for="model">Model</label>
-        <p class="hint">Leave empty to follow the shipped default (<span id="shippedModel">…</span>).</p>
+        <p class="hint">Leave empty to follow the shipped default (<span id="shippedModel">…</span>). The automatic message always uses the model it was tested on.</p>
         <input type="text" id="model" placeholder="" autocomplete="off" spellcheck="false">
       </div>
 

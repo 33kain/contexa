@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Extract or inject MOVES_SYSTEM / FORK_SYSTEM in both copies at once, so the
+/* Extract or inject MOVES_SYSTEM / FORK_SYSTEM / NEXT_SYSTEM in both copies at once, so the
    two are byte-identical by construction, not by discipline.
 
      node .claude/skills/edit-prompt/prompt.mjs extract MOVES_SYSTEM out.txt
@@ -14,12 +14,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const FILES = ['extension/background.js', 'worker/src/index.js'].map(f => join(ROOT, f));
-const NAMES = ['MOVES_SYSTEM', 'FORK_SYSTEM'];
+const NAMES = ['MOVES_SYSTEM', 'FORK_SYSTEM', 'NEXT_SYSTEM'];
 const [mode, name, path] = process.argv.slice(2);
 const die = msg => { console.error('prompt.mjs: ' + msg); process.exit(1); };
 
 if (!['extract', 'inject'].includes(mode) || !NAMES.includes(name) || !path)
-  die('usage: prompt.mjs extract|inject MOVES_SYSTEM|FORK_SYSTEM <file>');
+  die('usage: prompt.mjs extract|inject MOVES_SYSTEM|FORK_SYSTEM|NEXT_SYSTEM <file>');
 
 // Same pattern build.mjs uses: from `NAME = \`` to the first "`;".
 const re = new RegExp('(const ' + name + ' = `)([\\s\\S]*?)(`;)');

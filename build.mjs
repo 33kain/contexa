@@ -56,7 +56,7 @@ if (!mf.host_permissions.includes(HOST)) mf.host_permissions.push(HOST);
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(mf, null, 2) + '\n');
 
 /* --- everything else copies verbatim -------------------------------------- */
-for (const f of ['content.js', 'options.html', 'options.js', 'README.md']) {
+for (const f of ['content.js', 'next-message.js', 'options.html', 'options.js', 'README.md']) {
   copyFileSync(join(SRC, f), join(OUT, f));
 }
 for (const f of readdirSync(join(SRC, 'icons'))) {
@@ -89,7 +89,7 @@ const grab = (s, name) => {
 };
 /* 0.9.73 added FORK_SYSTEM, the thread brief, under the same rule: two copies,
    one product, drift invisible to every product test. */
-for (const name of ['MOVES_SYSTEM', 'FORK_SYSTEM']) {
+for (const name of ['MOVES_SYSTEM', 'FORK_SYSTEM', 'NEXT_SYSTEM']) {
   const pExt = grab(outBg, name);
   const pWrk = grab(wrkForPrompts, name);
   if (!pExt || !pWrk) fails.push(`could not locate ${name} in one of the two copies`);
@@ -151,6 +151,21 @@ else if (fnsExt !== fnsWrk) fails.push('DRIFT: cleanTurns/cleanMoves/groundMoves
   /* The own-key fork must use the same prompt constant, not a retyped copy. */
   if (!/callClaude\(FORK_SYSTEM,/.test(outBg))
     fails.push('the own-key fork no longer sends FORK_SYSTEM');
+}
+
+/* 0.9.101 - the automatic message. Its request and cleaner sit in the injected helper block, so their
+   identity is checked above; here is what that cannot see: that both paths use them, and that nothing
+   goes out before the user has said yes. */
+{
+  const page = readFileSync('extension/next-message.js', 'utf8');
+  for (const [name, s] of [['extension', outBg], ['worker', wrkForPrompts]])
+    if (!/body: JSON\.stringify\(nextPayload\(/.test(s) || !/= ?cleanNext\(data\)|text: cleanNext\(data\)/.test(s))
+      fails.push('the automatic message on the ' + name + ' path no longer goes through nextPayload and cleanNext');
+  const gate = (outBg.match(/async function nextMessage\(msg\) \{[\s\S]*?\n\}/) || [''])[0];
+  if (gate.indexOf("if (state !== 'on') return") < 0 || gate.indexOf("if (state !== 'on') return") > gate.indexOf('autoHosted'))
+    fails.push('background.js can send the automatic message before the user has turned it on');
+  if (/auto: 'on'/.test(outBg.replace(/auto: on \? 'on'/g, ''))) fails.push('the automatic message is on by default somewhere in background.js');
+  if (/chrome\.storage\.(local|session)\.(set|get)/.test(page)) fails.push('next-message.js touches storage - the consent has one home, background.js');
 }
 
 /* The three-generation guards went with the negotiation they protected:
@@ -303,7 +318,7 @@ function zipEntries(entries) {
 }
 
 const zipName = `contexa-v${VERSION}.zip`;
-const shipFiles = ['manifest.json', 'background.js', 'content.js', 'options.html', 'options.js', 'README.md'];
+const shipFiles = ['manifest.json', 'background.js', 'content.js', 'next-message.js', 'options.html', 'options.js', 'README.md'];
 const iconFiles = readdirSync(join(OUT, 'icons')).sort().map(f => 'icons/' + f);
 const entries = [...shipFiles, ...iconFiles].map(name => ({
   name, data: readFileSync(join(OUT, ...name.split('/')))
@@ -328,7 +343,9 @@ const readBack = [];
     p += 46 + nameLen + zipBuf.readUInt16LE(p + 30) + zipBuf.readUInt16LE(p + 32);
   }
 }
-const missing = [...shipFiles, 'icons/icon16.png', 'icons/icon48.png', 'icons/icon128.png']
+/* Every script the manifest names has to be in the archive: Chrome refuses the whole extension otherwise. */
+const named = JSON.parse(outMf).content_scripts.flatMap(c => c.js);
+const missing = [...shipFiles, ...named, 'icons/icon16.png', 'icons/icon48.png', 'icons/icon128.png']
   .filter(f => !readBack.includes(f));
 const stray = readBack.filter(f => /test\.mjs|\.map$|^__MACOSX|\.DS_Store|^[^/]*\/$/.test(f));
 if (missing.length) { console.error('ZIP INCOMPLETE — missing: ' + missing.join(', ')); process.exit(1); }
