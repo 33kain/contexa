@@ -26,7 +26,7 @@ export async function findChromium() {
 }
 
 export function launchOptions() {
-  const o = { headless: true, args: ['--no-proxy-server'] };
+  const o = { headless: true, args: ['--no-proxy-server', '--disable-lcd-text'] };   // no coloured text edges: the store scales these pictures
   if (process.env.CX_CHANNEL) o.channel = process.env.CX_CHANNEL;
   return o;
 }

@@ -7,21 +7,17 @@
     #tile     440 x 280   small promo tile
     #marquee  1400 x 560  marquee promo tile
 
-  Everything shown is the product as it ships at 0.9.98 — the "✦ CONTEXA"
-  label, the cost line and its "Same session, new chat" button, the brief landed in a new
-  chat — drawn with the same tokens content.js uses (dark theme, brand teal
-  accent). The example is the sales-report session the store screenshots
-  show (scripts/screenshots/slides.html), and 689k -> 441 is the measured pair
-  from publishing/STORE-LISTING.md, so the tiles and the screenshots describe
-  one product.
+  Everything shown is the product as it ships at 0.9.101: the automatic message
+  in its bubble above the message box, as extension/next-message.js draws it. The
+  headline, the example and the message are those of store screenshot 1
+  (scripts/screenshots/slides.html), so the tiles and the screenshots describe one
+  product. The long-session tiles they replace (0.9.98) are in git history.
 
   No Anthropic wordmark or logo, anywhere. "Claude" is named the way the
   listing names it — as the site the extension works on — and nothing here
   reads as first-party.
 
-  Copy comes from publishing/STORE-LISTING.md. The tagline is the name's own
-  second half; the lead is the short description's three sentences; the
-  footer is the listing's "No account. No sign-up. No API key needed."
+  The footer is the listing's "No account. No sign-up. No API key needed."
 -->
 <meta charset="utf-8">
 <style>
@@ -50,68 +46,45 @@
   .foot{display:flex;align-items:center;gap:10px;color:var(--text2);font-weight:600;letter-spacing:.02em}
   .foot i{font-style:normal;color:var(--accent);font-weight:700}
 
-  /* ---- the product, drawn with content.js's own tokens ---- */
-  .label{display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.15em;
-    text-transform:uppercase;color:var(--text2);margin-bottom:6px}
-  .label b{color:var(--accent);font-weight:700;letter-spacing:.17em}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{display:inline-flex;align-items:center;background:var(--surface);
-    border:1px solid var(--border2);border-radius:999px;padding:5px 12px;
-    font-size:12px;line-height:1.35;color:var(--text);white-space:nowrap}
-  .chip.hover{border-color:var(--accent);color:var(--accent);background:var(--surface2)}
-  .box{background:var(--surface);border:1px solid var(--border);border-radius:16px;
-    padding:14px 18px;position:relative;color:var(--text);font-size:13px;line-height:1.55;
-    white-space:pre-line}
-  .box .paste{color:var(--accent)}
-  .box .send{position:absolute;right:14px;bottom:12px;width:28px;height:28px;border-radius:50%;
-    background:var(--surface2);border:1px solid var(--border2);display:grid;place-items:center;
-    color:var(--text3);font-size:11px}
-  .reply{color:var(--text);font-size:13px;line-height:1.6}
-  .reply p+p{margin-top:8px}
-  .reply strong{font-weight:700}
+  /* ---- the product, drawn with next-message.js's own shape ---- */
+  .bub{position:relative;width:fit-content;background:var(--surface);border:1px solid #6a6963;border-radius:16px;
+    color:var(--text);line-height:1.4;box-shadow:0 2px 10px #0003}
+  .bub::after{content:"";position:absolute;left:22px;bottom:-6px;width:10px;height:10px;background:inherit;
+    border:solid #6a6963;border-width:0 1px 1px 0;transform:rotate(45deg)}
+  .bub kbd{display:inline-block;margin-left:8px;padding:0 7px;border:1px solid var(--text3);border-radius:5px;
+    font-family:inherit;font-size:.78em;line-height:1.6;color:var(--text2)}
+  .box{background:var(--surface);border:1px solid var(--border);border-radius:18px;position:relative;color:var(--text3)}
+  .box .send{position:absolute;right:16px;bottom:14px;width:32px;height:32px;border-radius:8px;
+    background:#d97757;display:grid;place-items:center;color:#fff;font-size:17px}
+  .reply strong{display:block;font-weight:700;margin-bottom:4px}
   .turn{display:flex;justify-content:flex-end}
-  .turn span{background:var(--surface);border:1px solid var(--border);border-radius:14px;
-    padding:10px 16px;font-size:13px;line-height:1.55;color:var(--text);max-width:540px}
-
-  .cost{display:inline-flex;align-items:center;gap:10px;color:var(--text2);letter-spacing:0;text-transform:none;font-size:12px}
-  .cost .btn{border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:4px 11px;
-    font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
-  .cost .btn.hot{background:var(--accent);color:var(--bg)}
-  .nc{margin-top:18px;font-size:11px;letter-spacing:.06em;color:var(--text3)}
-  .nc b{color:var(--accent);letter-spacing:0}
+  .turn span{background:var(--surface2);border-radius:14px;padding:12px 18px}
 
   /* ================= 440 x 280 ================= */
-  #tile{width:440px;height:280px;padding:26px 28px 24px}
-  #tile .wordmark .name{font-size:22px}
-  #tile .mascot{width:42px;height:42px}
-  #tile .tag{font-size:21px;margin:14px 0 10px;white-space:nowrap}
-  #tile .label{margin-bottom:7px}
-  #tile .chip{font-size:12px;padding:5px 12px}
-  #tile .cost{font-size:13px;gap:12px;white-space:nowrap}
-  #tile .cost .btn{white-space:nowrap}
-  #tile .lead{font-size:13px;margin-top:10px}
-  #tile .foot{position:absolute;left:28px;bottom:20px;font-size:11px}
+  #tile{width:440px;height:280px;padding:24px 28px}
+  #tile .wordmark .name{font-size:20px}
+  #tile .mascot{width:38px;height:38px}
+  #tile .tag{font-size:30px;margin:17px 0 19px;white-space:nowrap}
+  #tile .tag em{display:block}
+  #tile .bub{font-size:16px;padding:10px 15px;white-space:nowrap}
+  #tile .foot{position:absolute;left:28px;bottom:20px;font-size:12.5px}
 
   /* ================= 1400 x 560 ================= */
   #marquee{width:1400px;height:560px;display:grid;grid-template-columns:600px 1fr;gap:0}
-  #marquee .brand{padding:88px 40px 0 80px;position:relative}
+  #marquee .brand{padding:76px 30px 0 72px;position:relative}
   #marquee .wordmark .name{font-size:34px}
   #marquee .mascot{width:64px;height:64px}
-  #marquee .tag{font-size:44px;margin:34px 0 22px;max-width:15ch}
-  #marquee .lead{font-size:18.5px;max-width:31.5ch}
-  #marquee .foot{position:absolute;left:80px;bottom:56px;font-size:14px}
-  #marquee .stage{position:relative;padding:36px 0 0 0}
-  #marquee .frame{position:absolute;left:0;top:64px;width:760px;height:600px;
-    background:var(--panel);border:1px solid var(--border);border-radius:14px 0 0 0;
-    box-shadow:0 20px 60px rgba(0,0,0,.45);padding:26px 56px 0 40px;overflow:hidden}
-  #marquee .frame .top{position:absolute;left:0;right:0;top:0;height:40px;
-    border-bottom:1px solid var(--border);padding:12px 18px;font-size:13px;font-weight:700;
-    letter-spacing:.01em;color:var(--text)}
-  #marquee .frame .body{position:relative;margin-top:22px}
-  #marquee .frame .reply{max-width:650px;margin-top:18px}
-  #marquee .frame .label{margin:22px 0 7px;width:650px}
-  #marquee .frame .label .cost{margin-left:auto}
-  #marquee .frame .box{margin-top:14px;max-width:650px;font-size:13.5px}
+  #marquee .tag{font-size:46px;margin:36px 0 22px;white-space:nowrap}
+  #marquee .tag em{display:block}
+  #marquee .lead{font-size:21px;max-width:24em}
+  #marquee .foot{position:absolute;left:72px;bottom:56px;font-size:16px}
+  #marquee .stage{position:relative}
+  #marquee .frame{position:absolute;left:10px;top:60px;width:748px;height:440px;
+    background:var(--panel);border:1px solid var(--border);border-radius:16px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);padding:30px 34px;overflow:hidden;font-size:18.5px;line-height:1.5}
+  #marquee .frame .reply{margin-top:22px}
+  #marquee .frame .bub{margin-top:34px;padding:12px 17px;white-space:nowrap;font-size:17px}
+  #marquee .frame .box{margin-top:14px;height:112px;padding:16px 20px}
 </style>
 
 <!-- ============ small promo tile ============ -->
@@ -120,10 +93,8 @@
     <svg class="mascot" viewBox="0 0 128 128" aria-hidden="true"><defs><clipPath id="pm_tile"><rect x="2" y="2" width="124" height="124" rx="30"/></clipPath><linearGradient id="pm_base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b7a4"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient><filter id="pm_soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="pm_frost" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5.5"/></filter><mask id="pm_c" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path d="M85.4 40.2 A32 32 0 1 0 85.4 87.8" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/></mask></defs><g clip-path="url(#pm_tile)"><rect x="2" y="2" width="124" height="124" fill="url(#pm_base)"/><circle cx="30" cy="24" r="46" fill="#4cf0dd" opacity=".95" filter="url(#pm_soft)"/><circle cx="108" cy="116" r="50" fill="#8a5cff" opacity=".95" filter="url(#pm_soft)"/><circle cx="102" cy="20" r="28" fill="#39b6ff" opacity=".8" filter="url(#pm_soft)"/><g mask="url(#pm_c)"><rect x="2" y="2" width="124" height="124" fill="url(#pm_base)"/><circle cx="30" cy="24" r="46" fill="#4cf0dd" opacity=".95" filter="url(#pm_frost)"/><circle cx="108" cy="116" r="50" fill="#8a5cff" opacity=".95" filter="url(#pm_frost)"/><circle cx="102" cy="20" r="28" fill="#39b6ff" opacity=".8" filter="url(#pm_frost)"/><rect x="2" y="2" width="124" height="124" fill="#fff" opacity=".30"/></g><path d="M85.4 40.2 A32 32 0 1 0 85.4 87.8" fill="none" stroke="#06202b" stroke-opacity=".16" stroke-width="4" stroke-linecap="round" transform="translate(1.3,1.7)"/><path d="M85.4 40.2 A32 32 0 1 0 85.4 87.8" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-linecap="round" transform="translate(-1.2,-1.6)"/><ellipse cx="34" cy="44" rx="6" ry="9" fill="#fff" opacity=".7" transform="rotate(-32 34 44)"/></g><rect x="2.9" y="2.9" width="122.2" height="122.2" rx="28.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.4"/></svg>
     <span class="name">CONTEXA</span>
   </div>
-  <div class="tag">Long session? <em>Keep going.</em></div>
-  <div class="label"><b>✦</b> CONTEXA</div>
-  <div class="cost"><span>≈ 689k tokens off every message</span><span class="btn">Same session, new chat</span></div>
-  <p class="lead"><b>689k → 441 tokens.</b> The thread goes on in a new chat.</p>
+  <div class="tag">Claude has answered.<em>Your reply is written.</em></div>
+  <div class="bub">Write the summary now <kbd>Tab</kbd></div>
   <div class="foot">Free <i>·</i> No account <i>·</i> No API key needed</div>
 </div>
 
@@ -134,25 +105,16 @@
       <svg class="mascot" viewBox="0 0 128 128" aria-hidden="true"><defs><clipPath id="pm2_tile"><rect x="2" y="2" width="124" height="124" rx="30"/></clipPath><linearGradient id="pm2_base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b7a4"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient><filter id="pm2_soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="pm2_frost" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5.5"/></filter><mask id="pm2_c" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path d="M85.4 40.2 A32 32 0 1 0 85.4 87.8" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/></mask></defs><g clip-path="url(#pm2_tile)"><rect x="2" y="2" width="124" height="124" fill="url(#pm2_base)"/><circle cx="30" cy="24" r="46" fill="#4cf0dd" opacity=".95" filter="url(#pm2_soft)"/><circle cx="108" cy="116" r="50" fill="#8a5cff" opacity=".95" filter="url(#pm2_soft)"/><circle cx="102" cy="20" r="28" fill="#39b6ff" opacity=".8" filter="url(#pm2_soft)"/><g mask="url(#pm2_c)"><rect x="2" y="2" width="124" height="124" fill="url(#pm2_base)"/><circle cx="30" cy="24" r="46" fill="#4cf0dd" opacity=".95" filter="url(#pm2_frost)"/><circle cx="108" cy="116" r="50" fill="#8a5cff" opacity=".95" filter="url(#pm2_frost)"/><circle cx="102" cy="20" r="28" fill="#39b6ff" opacity=".8" filter="url(#pm2_frost)"/><rect x="2" y="2" width="124" height="124" fill="#fff" opacity=".30"/></g><path d="M85.4 40.2 A32 32 0 1 0 85.4 87.8" fill="none" stroke="#06202b" stroke-opacity=".16" stroke-width="4" stroke-linecap="round" transform="translate(1.3,1.7)"/><path d="M85.4 40.2 A32 32 0 1 0 85.4 87.8" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-linecap="round" transform="translate(-1.2,-1.6)"/><ellipse cx="34" cy="44" rx="6" ry="9" fill="#fff" opacity=".7" transform="rotate(-32 34 44)"/></g><rect x="2.9" y="2.9" width="122.2" height="122.2" rx="28.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.4"/></svg>
       <span class="name">CONTEXA</span>
     </div>
-    <div class="tag">Long session? <em>Keep going.</em></div>
-    <p class="lead">Every message re-reads the whole thread. One press carries it into a new chat as a short brief: same session, fewer tokens. <b>You send it.</b></p>
+    <div class="tag">Claude has answered.<em>Your reply is written.</em></div>
+    <p class="lead">One message, ready above the box. Press Tab to take it, or just type your own. <b>You send it.</b></p>
     <div class="foot">Free <i>·</i> No account <i>·</i> No API key needed</div>
   </div>
   <div class="stage">
     <div class="frame">
-      <div class="top">Claude</div>
-      <div class="body">
-        <div class="turn"><span>The team reads this on their phones, so keep every page short.</span></div>
-        <div class="reply">
-          <p><strong>Page 2 chart, fixed.</strong> September appears once now, and the regions follow the same order as the table.</p>
-        </div>
-        <div class="label"><b>✦</b> CONTEXA <span class="cost"><span>≈ 689k tokens off every message</span><span class="btn hot">Same session, new chat</span></span></div>
-        <div class="nc">New chat · brief inserted, not sent · <b>689k → 441 tokens</b></div>
-        <div class="box">Goal: the Q3 sales report for the team — five pages, due Friday.
-Settled: regions North, South, West · charts by quarter · summary up front
-Exists now: pages 2 to 5, with their charts and tables
-Next: write the one-page summary for the team.<span class="send">▲</span></div>
-      </div>
+      <div class="turn"><span>The chart on page 2 still shows September twice. Can you fix it?</span></div>
+      <div class="reply"><strong>Page 2 chart, fixed.</strong>September appears once now, and the regions follow the same order as the table. The one-page summary is next when you’re ready.</div>
+      <div class="bub">Write the summary now, and open with the three numbers that changed most <kbd>Tab</kbd></div>
+      <div class="box">Reply to Claude…<span class="send">↑</span></div>
     </div>
   </div>
 </div>

@@ -56,10 +56,11 @@ try {
       const r = b.getBoundingClientRect();
       const bad = [];
       for (const n of b.querySelectorAll('*')) {
-        if (n.closest('.frame')) continue; // the marquee's mock deliberately runs off the bottom edge
+        // what is inside the marquee's frame has to fit the frame, which clips it just as silently
+        const frame = n.parentElement.closest('.frame'), e = frame ? frame.getBoundingClientRect() : r;
         const q = n.getBoundingClientRect();
-        if (q.width && (q.right > r.right + .5 || q.bottom > r.bottom + .5))
-          bad.push(`${n.className || n.tagName} ${Math.round(q.right - r.right)}/${Math.round(q.bottom - r.bottom)}`);
+        if (q.width && (q.right > e.right + .5 || q.bottom > e.bottom + .5))
+          bad.push(`${n.className || n.tagName} ${Math.round(q.right - e.right)}/${Math.round(q.bottom - e.bottom)}`);
       }
       return bad;
     });
@@ -72,7 +73,7 @@ try {
       if (!foot) return 0;
       const ft = foot.getBoundingClientRect().top;
       let worst = 0;
-      for (const n of b.querySelectorAll('.chip, .tag, .lead, .box'))
+      for (const n of b.querySelectorAll('.bub, .tag, .lead, .box'))
         if (!n.closest('.frame')) worst = Math.max(worst, n.getBoundingClientRect().bottom - ft);
       return worst;
     });

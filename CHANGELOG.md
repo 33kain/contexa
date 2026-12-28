@@ -60,8 +60,8 @@ deploy creates it; there is nothing to set up.
 **Deploy order:** the worker first, then the package. An installed 0.9.100 never
 calls the new endpoint.
 
-**The store screenshots** open on the bubble and the question. The frame that said
-"Nothing goes to CONTEXA until you click" is gone.
+**The store screenshots and both promo tiles** open on the bubble. The frame that
+said "Nothing goes to CONTEXA until you click" is gone.
 
 ---
 
