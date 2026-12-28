@@ -11,14 +11,14 @@ extension or the worker at runtime — the shipped extension icons live in
   previous pair (in git history) still showed the interview card deleted at
   0.9.58 and the pre-mascot spark icon. Do not retouch these by hand — edit
   the HTML and re-run, then update this line. See `scripts/promo/README.md`.
-- `contexa-mascot-icon-{16,32,48,128,512}.png`, `contexa-mascot-icon.svg` — the
-  app icon's master export set (added 0.9.55). The `.svg` is the single source
-  of the mark — the frosted-glass **C** since 0.9.96, the rounded mascot before
-  that — and the PNGs are exported from it; the `mascot` in the filenames is now
-  legacy. `contexa-mascot-icon-128.png` is byte-identical to
-  `extension/icons/icon128.png`; this set is the source the shipped extension
-  icons were exported from, kept here for future exports (listing updates, social
-  previews, sizes the extension itself doesn't need).
+- `contexa-mascot-icon-{16,32,48,128,512}.png`, `contexa-mascot-icon.svg`,
+  `contexa-mascot-icon-16.svg` — the app icon's master export set. **The mark is the
+  Tab key since 0.9.101** (chosen by the owner from five proposals on 2026-12-28);
+  before that the frosted-glass **C** (0.9.96) and the rounded mascot, so the
+  `mascot` in the filenames is legacy. Edit an `.svg` and run
+  `node scripts/icon/render.mjs`: it writes these PNGs, `extension/icons/`,
+  `store-icon-128.png`, the site's favicon and every inline copy. The 16 px size has
+  its own drawing, fitted to the pixel grid.
 - `contexa-demo.gif` — the root README's hero. **Stale as of 2026-08-31:** it
   shows the interview card answering three questions and composing a prompt one
   click at a time, and the interview no longer exists. It was a faithful

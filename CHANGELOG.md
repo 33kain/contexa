@@ -60,6 +60,10 @@ deploy creates it; there is nothing to set up.
 **Deploy order:** the worker first, then the package. An installed 0.9.100 never
 calls the new endpoint.
 
+**A new icon: the Tab key**, the key that takes the message. The frosted-glass C
+turned into a smudge at 16 px, the size it has in Chrome's toolbar. The mascot on
+the page keeps its C.
+
 **The store screenshots and both promo tiles** open on the bubble. The frame that
 said "Nothing goes to CONTEXA until you click" is gone.
 

@@ -189,7 +189,7 @@ a { color: var(--primary-700); }
   background: none;
   flex: none;
 }
-/* the brandmark IS the app icon (frosted-glass C): the tile paints itself, so
+/* the brandmark IS the app icon (the Tab key): the tile paints itself, so
    the chip carries no gradient of its own and the svg fills the 34px box */
 .wordmark .brandmark svg { width: 100%; height: 100%; display: block; }
 .wordmark .brand-name {

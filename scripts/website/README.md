@@ -4,7 +4,7 @@ Source for the two rendered images the product site ships, so they can be
 edited and re-run rather than retouched:
 
 - `assets.html` — the boards: the 1200×630 social preview and the 180×180
-  touch icon, drawn with the site's own tokens and the mascot SVG.
+  touch icon, drawn with the site's own tokens and the icon (`scripts/icon/render.mjs` puts it in).
 - `render.mjs` — `node scripts/website/render.mjs` renders them to
   `publishing/website/og.png` and `publishing/website/apple-touch-icon.png`,
   and fails on a wrong size instead of writing it.
