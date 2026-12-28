@@ -711,7 +711,8 @@ const TURNS = [
    is the Tab key, dark ink on yellow, and the same rule holds. */
 {
   const c = readFileSync('./content.js', 'utf8');
-  const svg = (c.match(/const MASCOT_SVG = `([\s\S]*?)`;/) || [])[1] || '';
+  for (const [name, konst, ink, file] of [['trigger', 'MASCOT_SVG', 'ctxaInk', 'contexa-mascot-icon'], ['label key', 'KEY_SVG', 'ctxaInk16', 'contexa-mascot-icon-16']]) {
+  const svg = (c.match(new RegExp('const ' + konst + ' = `([\\s\\S]*?)`;')) || [])[1] || '';
   const b601 = hex => {
     const n = hex.length === 4
       ? [...hex.slice(1)].map(ch => parseInt(ch + ch, 16))
@@ -724,19 +725,22 @@ const TURNS = [
   const tooLight = stops.filter(h => b601(h) > 205);
   /* `.length` guards because [].every() is true — deleting all the ink would
      otherwise pass both assertions in silence. */
-  t('every flat mascot paint is light enough that force-dark leaves it alone',
+  t(name + ': every flat paint is light enough that force-dark leaves it alone',
     flat.length > 0 && tooDark.length === 0, tooDark.join(' '));
-  t('and every gradient stop is dark enough that force-dark leaves it alone',
+  t(name + ': and every gradient stop is dark enough that force-dark leaves it alone',
     stops.length > 0 && tooLight.length === 0, tooLight.join(' '));
-  t('so the dark ink reaches the page through a paint server, never a flat paint',
-    stops.every(h => b601(h) < 150) && svg.includes('stroke="url(#ctxaInk)"') && (svg.match(/url\(#/g) || []).length === 1);
+  t(name + ': so the dark ink reaches the page through a paint server, never a flat paint',
+    stops.every(h => b601(h) < 150) && svg.includes(`stroke="url(#${ink})"`) && (svg.match(/url\(#/g) || []).length === 1);
   /* An objectBoundingBox paint server paints nothing when a shape's box is flat
      in either axis, and the shaft and the bar are straight lines. */
-  t('and that gradient is anchored in user space, not the shape bounding box',
+  t(name + ': and that gradient is anchored in user space, not the shape bounding box',
     (svg.match(/<linearGradient/g) || []).length === 1 && svg.includes('gradientUnits="userSpaceOnUse"'));
   const shapes = x => (x.match(/<(?:rect|path)[^>]*>/g) || []).join('\n');
-  t('the trigger is the app icon, shape for shape',
-    shapes(svg).length > 0 && shapes(svg) === shapes(readFileSync('../store-assets/contexa-mascot-icon.svg', 'utf8')));
+  t(name + ': it is the app icon, shape for shape',
+    shapes(svg).length > 0 && shapes(svg) === shapes(readFileSync(`../store-assets/${file}.svg`, 'utf8')));
+  }
+  t('and the old star is gone from everything the extension draws',
+    ['./content.js', './next-message.js', './options.html', './options.js'].every(f => !readFileSync(f, 'utf8').includes('✦')));
 }
 
 /* ---- v0.9.46: the scroll watcher, actually run --------------------------
@@ -920,7 +924,7 @@ const TURNS = [
      the product does not have is how a first-time user concludes it is broken,
      and this page did exactly that until 0.9.58. */
   t('and names the trigger the way content.js actually labels it',
-    /Next move ✦/.test(opts) && readFileSync('./content.js', 'utf8').includes("'Next move'"));
+    /<b>Next move<\/b>/.test(opts) && readFileSync('./content.js', 'utf8').includes("'Next move'"));
   t('and states the quota in the unit the worker enforces',
     /20 replies a day/i.test(opts));
 
@@ -1022,6 +1026,13 @@ const TURNS = [
   t('the store screenshot shows the question the extension asks', ['Should CONTEXA write your next message?', 'It appears here after each reply and when you open a chat. To write it, CONTEXA sends your messages in that chat and Claude’s latest reply ',
     'to our server, which passes them to Anthropic. We don’t store them.', 'You decide what goes into the chat: nothing is ever sent there for you.'].every(x => nm.includes(x) && slides.includes(x)));
   t('the store description in the listing is the one in the manifest', store.includes('\n' + desc + '\n'));
+  /* 0.9.101 was rejected for keyword spam: the listing file went into the description with its notes, and
+     the store's own example of spam is one keyword more than five times. */
+  const { storeText } = await import('../scripts/store-text.mjs'), texts = storeText(), full = texts[0][2];
+  t('every store text fits its field', texts.length === 7 && texts.every(([, max, x]) => x.length > 100 && x.length <= max), texts.map(x => x[2].length).join(' '));
+  t('and carries no notes from the file it is kept in', texts.every(([, , x]) => !/`|\*\*|^#|\n#|0\.9\.\d|STORE-LISTING|SUBMISSION/.test(x)));
+  t('no name stands in the description more than five times', ['contexa', 'claude', 'anthropic'].every(n => full.toLowerCase().split(n).length - 1 <= 5), ['contexa', 'claude', 'anthropic'].map(n => full.toLowerCase().split(n).length - 1).join(' '));
+  t('and it ends with the line that says whose product it is not', full.endsWith('It is not affiliated with, endorsed by, or sponsored by Anthropic.'));
 }
 
 /* ---- v2: history mining, client side --------------------------------------

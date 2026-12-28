@@ -62,11 +62,14 @@ sends ever changes, both move in the same release, along with
   TTY uploads an empty value.
 - **0.9.100 submitted for review 2026-12-28 and live the same day**: the fix for
   the mascot that had stopped appearing. Worker and website at 0.9.100 too.
-- **0.9.101 submitted for review 2026-12-28**: the automatic message, off until
-  "Turn on", and the Tab-key icon. The fields below are written for it: it sends
-  text without a press for users who turned that on, and the fields 0.9.100 was
-  reviewed with say it never does. Four new screenshots, both promo tiles and the
-  store icon go with it. Worker at 0.9.101 since the same day.
+- **0.9.101 submitted and rejected 2026-12-28**, keyword spam (*Yellow Argon*). Not
+  the package: the description field had received the whole of
+  `publishing/STORE-LISTING.md`, notes included. 0.9.100 stays live.
+- **0.9.102 goes up in its place**, with a shorter description (each name five times
+  at most) and every field pasted from `store-text/`, which
+  `node scripts/store-text.mjs` writes. The fields below are written for the
+  automatic message: it sends text without a press for users who turned that on, and
+  the fields 0.9.100 was reviewed with say it never does. Worker at 0.9.102 the same day.
 - **Visibility: PUBLIC** as of 2026-08-26. The control was greyed out for days
   and finally unlocked.
 - **`ALLOWED_EXTENSION_IDS` pinned to `phhamigkjeeabbjncpmhkppkjccfglhb`** —
@@ -97,6 +100,10 @@ whatever is on `main` at that moment — which is the point, and the discipline
 it demands is that `publishing/PRIVACY.md` is never treated as a scratch file.
 
 ---
+
+**Do not paste from this file.** Run `node scripts/store-text.mjs` and paste from
+`store-text/`. On 2026-12-28 the top of this file, cut at the field's 1,000
+characters, stood in *Single purpose* of the rejected submission.
 
 ## Privacy tab — single purpose
 
@@ -162,6 +169,28 @@ opened. It receives the user's own
 messages from the current conversation and the reply just received — never
 Claude's earlier replies, and bounded to 40 messages and 12,000 characters —
 forwards them to Anthropic's API, returns the result, and stores none of it.
+```
+
+**When the dashboard shows one *Host permission justification* field** instead of one
+per address, this covers all three in its 1,000 characters:
+
+`all hosts in one field`
+```
+https://claude.ai/* is the only site the extension runs on. The content script reads
+Claude's finished reply and the user's own messages in that conversation (at most 40
+messages and 12,000 characters, never Claude's earlier replies) to write a suggested
+next message. It does so when the user presses its button or, only after the user has
+pressed "Turn on" in the in-page question, after each reply and when a chat is opened.
+It also reads the text in the message box, on the device only, never stored or sent. A
+suggestion goes into the box only when the user takes it. The extension never submits
+a message.
+
+https://contexa-api.michu110899.workers.dev/* is our own backend, for users without an
+API key. It receives only that text, passes it to Anthropic's API, returns the result
+and stores none of it.
+
+https://api.anthropic.com/* is used only if the user adds their own Anthropic API key.
+Requests then go straight from the browser and never pass through our server.
 ```
 
 ## Data usage — declare these three, and only these three

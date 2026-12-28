@@ -622,7 +622,6 @@ body.drawer-open { overflow: hidden; }
 .sf-mascot { display: inline-flex; align-items: center; gap: 6px; flex: none; pointer-events: none; }
 .sf-mascot svg { display: block; }
 .sf-ask { border-radius: 999px; border: 1px solid var(--border); background: #fff; padding: 3px 9px; font-size: 0.75rem; color: var(--text-2); white-space: nowrap; }
-.sf-ask b { color: var(--primary-700); font-weight: 700; }
 @media (max-width: 420px) { .sf-ask { display: none; } }
 /* draw the eye to the control while the demo waits for a click (JS on, motion allowed) */
 .js .demo-window[data-view="thread"] .startfresh-btn { animation: sfPulse 2.1s ease-in-out infinite; }

@@ -9,6 +9,27 @@ backend's live version separately so a deploy can be told from a no-op.
 
 ---
 
+## 0.9.102 — Extension (the Tab key beside the name; worker build number only)
+
+*The small star next to CONTEXA above the message box is now the Tab key.*
+
+0.9.101 changed the icon and the trigger and left the teal star in the label row,
+in the notices and in the trigger's bubble. The owner saw it on the live page: with
+automatic messages on there is no trigger, so the star was the only mark left, and
+it was the old one. The label now carries the 16 px drawing of the icon, with the
+same protection against a phone's force-dark. Right above the trigger the label is
+the name alone, because the trigger is the same key.
+
+A test fails if the star comes back in anything the extension draws.
+
+**0.9.101 never reached the store.** It was rejected on 2026-12-28 for keyword spam,
+because the description field had received `publishing/STORE-LISTING.md` whole, notes
+included. This version goes up in its place and brings everything 0.9.101 did. The
+description is shorter and says each name five times at most, and
+`scripts/store-text.mjs` writes one file per dashboard field to paste from.
+
+---
+
 ## 0.9.101 — Extension + Worker (the automatic message, off until the user turns it on)
 
 *CONTEXA asks whether it should write your next message. Say yes, and it is

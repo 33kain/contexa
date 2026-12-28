@@ -110,11 +110,14 @@
   .wrap.show{opacity:1;transform:none}
   .label{display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.15em;
     text-transform:uppercase;color:var(--text2);margin-bottom:6px}
-  /* 0.9.55 §2 — the ✦ rides the accent (brand teal since field round 1). The
-     marker text stays quiet (label color); the marker as a whole is a
-     documented structural discriminator against claude.ai's own question
-     widget (Contaminant 2) and must remain. */
-  .label b{color:var(--accent);font-weight:700;letter-spacing:.17em}
+  /* 0.9.102 — the marker is the app icon at 16 px, where a teal star was. The text
+     stays quiet (label color); the marker as a whole is a documented structural
+     discriminator against claude.ai's own question widget (Contaminant 2) and
+     must remain. The margin keeps the row as tall as its text. Right above the
+     trigger, which is the same key, only the name stays. */
+  .cx-key{width:16px;height:16px;flex:none;margin:-3px 0}
+  .quiet .cx-key{vertical-align:-3px;margin:0 4px 0 0}
+  .wrap:has(.ctxa-mas) .label .cx-key{display:none}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{display:inline-flex;align-items:center;background:var(--surface);
     border:1px solid var(--border2);border-radius:999px;padding:5px 12px;cursor:pointer;
@@ -190,7 +193,6 @@
   .ctxa-mas:hover .ctxa-mas-bubble,
   .ctxa-mas:focus-visible .ctxa-mas-bubble,
   .ctxa-mas.ctxa-peek .ctxa-mas-bubble{transform:translateX(-50%) translateY(0)}
-  .ctxa-mas-bubble b{color:var(--accent);font-weight:700}
   .ctxa-mas:hover .ctxa-mas-bubble,
   .ctxa-mas:focus-visible .ctxa-mas-bubble,
   .ctxa-mas.ctxa-peek .ctxa-mas-bubble{opacity:1}
@@ -1096,7 +1098,7 @@
   function renderBrief(anchor, ctx, brief, briefTokens) {
     const wrap = shell(anchor, 'brief');
     if (!wrap) return;
-    wrap.innerHTML = `<div class="label"><b>✦</b> CONTEXA</div>`;
+    wrap.innerHTML = `<div class="label">${KEY_SVG}CONTEXA</div>`;
     const row = document.createElement('div');
     row.className = 'brief';
     const said = document.createElement('span');
@@ -1594,6 +1596,16 @@
     <g fill="none" stroke="url(#ctxaInk)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></g>
 </svg>`;
 
+  /* The same key at 16 px, for the label and the notices: the shapes of
+     store-assets/contexa-mascot-icon-16.svg, which sit on the pixel grid. */
+  const KEY_SVG = `<svg class="cx-key" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+  <defs><linearGradient id="ctxaInk16" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16" y2="0">
+    <stop offset="0" stop-color="#1d1a12"/><stop offset="1" stop-color="#1d1a12"/>
+  </linearGradient></defs>
+  <rect width="16" height="16" rx="3.6" fill="#d79a00"/><rect width="16" height="14" rx="3.6" fill="#ffcb2e"/>
+  <g fill="none" stroke="url(#ctxaInk16)" stroke-width="2"><path d="M2 7H9"/><path d="M6 3L10 7L6 11"/><path d="M13 3V11"/></g>
+</svg>`;
+
   /* 0.9.101 - the automatic message (next-message.js) replaces the mascot where it works, on ordinary
      chats. The thread's weight and "Same session, new chat" stay. Off, not answered yet, or on Cowork:
      nothing here changes. */
@@ -1614,7 +1626,7 @@
     lastTrigger = { anchor, ctx };
     const wrap = shell(anchor, 'ai');
     if (!wrap) return;
-    wrap.innerHTML = `<div class="label"><b>✦</b> CONTEXA</div>` +
+    wrap.innerHTML = `<div class="label">${KEY_SVG}CONTEXA</div>` +
       `<div class="chips"></div>`;
     weightLine(wrap.querySelector('.label'), anchor, ctx);
     wrap.querySelector('.label').title = threadNote();
@@ -1632,13 +1644,13 @@
          nothing leaves the page before a click. It is a real <button>, so
          Enter/Space fire natively; it must NOT read like the fifth chip, and
          it no longer can: no chip class, no text label. Star asks, pencil
-         types — the bubble whispers 'Next move ✦' and the aria-label says the
+         types — the bubble whispers 'Next move' and the aria-label says the
          same for keyboard and screen-reader users. */
       const chip = document.createElement('button');
       chip.className = 'ctxa-mas';
       chip.setAttribute('aria-label', 'Next move');
       chip.innerHTML = MASCOT_SVG +
-        '<span class="ctxa-mas-bubble">Next move <b>✦</b></span>';
+        '<span class="ctxa-mas-bubble">Next move</span>';
       chip.addEventListener('click', () => {
         if (chip.disabled) return;
         /* §1d — small hop on the click, then the existing flow runs
@@ -1674,7 +1686,7 @@
     function busy() {
       const b = document.createElement('span');
       b.className = 'chip busy';
-      b.textContent = '✦ reading…';
+      b.textContent = 'reading…';
       slot.appendChild(b);
     }
   }
@@ -1691,7 +1703,7 @@
   function renderMoves(anchor, moves, ctx) {
     const wrap = shell(anchor, 'ai');
     if (!wrap) return;
-    wrap.innerHTML = `<div class="label"><b>✦</b> CONTEXA</div>` +
+    wrap.innerHTML = `<div class="label">${KEY_SVG}CONTEXA</div>` +
       `<div class="chips"></div>`;
     /* The fork stays offered on the mined row: a long thread is long whether
        or not it earned moves, and the exit should not vanish because the
@@ -1831,7 +1843,7 @@
       // real destination instead of the settings page.
       if (said.url) openUrl = said.url;
     }
-    wrap.innerHTML = `<div class="quiet"><span><b style="color:var(--accent)">✦</b> ${body}</span>
+    wrap.innerHTML = `<div class="quiet"><span>${KEY_SVG}${body}</span>
       <button>${btn}</button></div>`;
     wrap.querySelector('button').addEventListener('click', () => {
       // no chrome.* on these two paths: they must work when the context is dead
