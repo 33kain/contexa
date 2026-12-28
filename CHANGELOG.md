@@ -21,9 +21,9 @@ user's own messages in the chat.
 
 **What was tested, and what was not.** The prompt went through three drafts
 against real past chats. The owner would have sent 19 of the 20 messages in the
-round they rated. The third draft was then checked for made-up facts about the
+round they rated, as written or with a small edit. The third draft was then checked for made-up facts about the
 user: on `claude-sonnet-5` it still made them up in 10 of 20 chats, on
-`claude-sonnet-5-6` it passed. So prompt, input labels, model and effort ship as
+`claude-sonnet-5-6` in 1 of 21. So prompt, input labels, model and effort ship as
 one unit (`NEXT_SYSTEM`, `nextContent`, `nextPayload`), and this call does not
 follow the shipped model or a model typed in the settings. A trial build then ran
 in the owner's own Chrome. Its rule was to count the first 20 suggestions before
