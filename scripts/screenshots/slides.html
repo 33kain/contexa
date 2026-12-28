@@ -1,23 +1,23 @@
 <!doctype html>
 <!--
-  CONTEXA — the five Chrome Web Store screenshots, as HTML.
+  CONTEXA — the four Chrome Web Store screenshots, as HTML.
 
   Rendered to publishing/screenshots/*.png by render-slides.mjs, one
-  1280 x 800 board per frame (#s1 .. #s5). These are designed illustrations,
+  1280 x 800 board per frame (#s1 .. #s4). These are designed illustrations,
   not captures: every frame says "Illustrative demo" in its footer. The one
   number that is not illustrative — 689k against 441, 9% against 3% — is the
   measurement in publishing/STORE-LISTING.md, and frame 4 labels it as such.
 
   The product parts are drawn with content.js's own copy: the "✦ CONTEXA"
   label, the cost line ("≈ <n> tokens off every message"), the "Same session, new chat"
-  button, the mascot trigger, the row of moves. When any of those strings
+  button, the mascot trigger. When any of those strings
   changes in content.js, change it here and re-render.
 
   Since 0.9.101 the set opens on the automatic message and the question that
   comes before it. The question on frame 2 is next-message.js's own text, and
   extension/test.mjs fails when the two differ.
 
-  One session runs through all five: a long working session on a quarterly
+  One session runs through all four: a long working session on a quarterly
   sales report, because a 689k-token thread has to be a plausible one. The example texts never carry a
   <paste here> slot; frame 4's side note is the only place it is named.
   No Anthropic wordmark or logo anywhere; claude.ai
@@ -72,8 +72,6 @@
   .mascot{display:flex;align-items:center;gap:12px;margin-top:8px}
   .mascot svg{width:44px;height:38px}
   .ask{border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px;color:var(--text)}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
-  .chip{border:1px solid var(--line);border-radius:999px;padding:6px 15px;font-size:15px;color:var(--text);background:var(--bubble)}
   .box{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;height:98px;position:relative;
     padding:14px 22px;font-size:17px;color:#8f8d85}
   .dark .box{background:#30302e;color:#8f8d85}
@@ -140,7 +138,7 @@
     </div>
   </div>
   <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
-  <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
 </section>
 
 <!-- ============ 2 — the question that comes first ============ -->
@@ -161,7 +159,7 @@
     </div>
   </div>
   <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
-  <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
 </section>
 
 <!-- ============ 3 — same session, new chat ============ -->
@@ -181,7 +179,7 @@
     </div>
   </div>
   <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
-  <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="dots"><i></i><i></i><i class="on"></i><i></i></div>
 </section>
 
 <!-- ============ 4 — the brief and the numbers ============ -->
@@ -214,29 +212,5 @@ Next: write the one-page summary for the team.<span class="m">Sonnet ▾</span><
     </div>
   </div>
   <div class="foot">Independent extension for claude.ai · Illustrative demo · measured figures from the listing</div>
-  <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
-</section>
-
-<!-- ============ 5 — the row of moves ============ -->
-<section class="s dark" id="s5" data-file="5-moves.png">
-  <div class="brand"><svg><use href="#logo"/></svg><span>CONTEXA</span></div>
-  <div class="motto">SAVE TOKENS. KEEP GOING.</div>
-  <h1>Rather choose?<em>Press and pick.</em></h1>
-  <p class="side">Leave automatic messages off and press the mascot: up to four, each a complete request.</p>
-  <div class="frame">
-    <div class="bar"><span class="d"><i></i><i></i><i></i></span><span>Q3 sales report</span><span>claude.ai</span></div>
-    <div class="chat">
-      <div class="turn">The team reads this on their phones, so keep every page short.</div>
-      <div class="reply"><b>Page 2 chart, fixed.</b>September appears once now, and the regions follow the same order as the table. The one-page summary is next when you’re ready.</div>
-      <div class="label"><b>✦</b> CONTEXA</div>
-      <div class="chips">
-        <span class="chip">Write the one-page summary for the team</span>
-        <span class="chip">Cut the regional section to the key numbers</span>
-        <span class="chip">List what is still missing from the report</span>
-      </div>
-      <div class="box">Reply to Claude…<span class="m">Sonnet ▾</span><span class="go">↑</span></div>
-    </div>
-  </div>
-  <div class="foot">Independent extension for claude.ai · Illustrative demo</div>
-  <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+  <div class="dots"><i></i><i></i><i></i><i class="on"></i></div>
 </section>

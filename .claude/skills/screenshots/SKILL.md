@@ -1,6 +1,6 @@
 ---
 name: screenshots
-description: Render or verify CONTEXA's visual assets — the five Chrome Web Store screenshots (scripts/screenshots/slides.html), the two promo tiles (scripts/promo/tiles.html), the website's social/touch images (scripts/website/assets.html) — and run the real-extension browser checks in scripts/screenshots/capture.mjs. Use when user-visible wording or the card's look changes, when the user asks for new store images, or to see the real card render in a browser.
+description: Render or verify CONTEXA's visual assets — the four Chrome Web Store screenshots (scripts/screenshots/slides.html), the two promo tiles (scripts/promo/tiles.html), the website's social/touch images (scripts/website/assets.html) — and run the real-extension browser checks in scripts/screenshots/capture.mjs. Use when user-visible wording or the card's look changes, when the user asks for new store images, or to see the real card render in a browser.
 ---
 
 # Store images and browser checks
@@ -9,7 +9,7 @@ Three renderers take HTML to PNG, and one harness runs the real extension:
 
 | Command | Source you edit | Writes |
 |---|---|---|
-| `node scripts/screenshots/render-slides.mjs` | `scripts/screenshots/slides.html` | `publishing/screenshots/1-next-message … 5-moves.png` (1280×800, the shipped store set) |
+| `node scripts/screenshots/render-slides.mjs` | `scripts/screenshots/slides.html` | `publishing/screenshots/1-next-message … 4-brief.png` (1280×800, the shipped store set) |
 | `node scripts/promo/render.mjs` | `scripts/promo/tiles.html` | `store-assets/promo-tile-440x280.png`, `promo-marquee-1400x560.png` |
 | `node scripts/website/render.mjs` | `scripts/website/assets.html` | `publishing/website/` social preview + `apple-touch-icon.png` |
 | `xvfb-run -a node scripts/screenshots/capture.mjs` | `mock-claude.html` + the real `extension/` | depends on the mode (see below) |

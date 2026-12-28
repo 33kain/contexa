@@ -1,7 +1,7 @@
 # Store screenshots
 
 **Rendered 2026-12-28, for 0.9.101**, on the maintainer's Windows machine (`CX_CHANNEL=msedge`), from `scripts/screenshots/slides.html` by
-`node scripts/screenshots/render-slides.mjs`. Five PNGs, each exactly 1280×800,
+`node scripts/screenshots/render-slides.mjs`. Four PNGs, each exactly 1280×800,
 the size the Chrome Web Store takes without rescaling. The 0.9.95 set
 (2026-09-07) was authored elsewhere and only its PNGs landed here, so the rename
 of the Start fresh button had nothing to edit; edit the HTML and re-render, never the PNGs.
@@ -26,16 +26,16 @@ selectors. Only a live session proves those still match the site.
 | `2-asks-first.png` | It asks first. You decide. | the question that comes before it, in the extension's own words (`extension/test.mjs` compares them) |
 | `3-new-chat.png` | Long session? Keep going. | the cost line on a long thread and the **Same session, new chat** button |
 | `4-brief.png` | Same work. A lighter thread. | the brief landed in a new chat, not sent, beside the measured pair (689k against 441, 9% against 3% of the five-hour limit), labelled as measured |
-| `5-moves.png` | Rather choose? Press and pick. | the row of moves, for those who leave automatic messages off |
 
 **0.9.101 put the automatic message first.** It is what a new user meets first,
 and the question stands right behind it because the message sends text without a
-press. `4-composed` and `5-trigger` are gone: the store takes five frames, and
-the trigger's side note, "Nothing goes to CONTEXA until you click", stopped being
-true for everyone. All five tell one session, a quarterly sales report. Frame 4 is
+press. The three frames of the row of moves are gone, the last of them at the
+owner's request on 2026-12-28. The trigger's side note, "Nothing goes to CONTEXA
+until you click", had stopped being true for everyone. The row still ships, for users
+who leave automatic messages off. All four tell one session, a quarterly sales report. Frame 4 is
 the only one with a real figure on it, and says so.
 
-Frames 1 and 5 are dark, 2 to 4 light, so the set shows the card following the
+Frame 1 is dark, 2 to 4 light, so the set shows the card following the
 host's theme without spending a frame on saying so.
 
 **Update the stamp above whenever this set is remade.** Its absence has cost

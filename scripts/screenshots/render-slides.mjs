@@ -30,7 +30,7 @@ try {
   await page.goto(pathToFileURL(join(HERE, 'slides.html')).href);
   await page.evaluate(() => document.fonts.ready);
   const files = await page.$$eval('section[data-file]', (s) => s.map((n) => [n.id, n.dataset.file]));
-  if (files.length !== 5) throw new Error(`want 5 frames, found ${files.length}`);
+  if (files.length !== 4) throw new Error(`want 4 frames, found ${files.length}`);
   for (const [id, file] of files) {
     const el = page.locator(`#${id}`);
     const spill = await el.evaluate((b) => {

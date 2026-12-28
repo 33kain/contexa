@@ -70,9 +70,9 @@ Copy comes from `publishing/STORE-LISTING.md`, which since 2026-08-31 IS the lis
 - [ ] Homepage URL: `https://contexa-website.pages.dev/` (the same as
       `homepage_url` in `manifest.json`; see `STORE-LISTING.md`).
 - [ ] Icon: `extension/icons/icon128.png`.
-- [ ] Screenshots: the five 1280×800 PNGs in `publishing/screenshots/`.
-      Order them `1-next-message` → `2-asks-first` → `3-new-chat` → `4-brief` →
-      `5-moves`; the first is what most people judge the listing by, and it
+- [ ] Screenshots: the four 1280×800 PNGs in `publishing/screenshots/`.
+      Order them `1-next-message` → `2-asks-first` → `3-new-chat` →
+      `4-brief`; the first is what most people judge the listing by, and it
       leads on the automatic message because the short description does.
 - [ ] ⚠️ **Retake the screenshots on real claude.ai** before you submit. The set
       authored 2026-09-07 is **designed illustrations, not captures** — each
