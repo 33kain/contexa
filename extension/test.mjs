@@ -1026,6 +1026,13 @@ const TURNS = [
   t('the store screenshot shows the question the extension asks', ['Should CONTEXA write your next message?', 'It appears here after each reply and when you open a chat. To write it, CONTEXA sends your messages in that chat and Claude’s latest reply ',
     'to our server, which passes them to Anthropic. We don’t store them.', 'You decide what goes into the chat: nothing is ever sent there for you.'].every(x => nm.includes(x) && slides.includes(x)));
   t('the store description in the listing is the one in the manifest', store.includes('\n' + desc + '\n'));
+  /* 0.9.101 was rejected for keyword spam: the listing file went into the description with its notes, and
+     the store's own example of spam is one keyword more than five times. */
+  const { storeText } = await import('../scripts/store-text.mjs'), texts = storeText(), full = texts[0][2];
+  t('every store text fits its field', texts.length === 6 && texts.every(([, max, x]) => x.length > 100 && x.length <= max), texts.map(x => x[2].length).join(' '));
+  t('and carries no notes from the file it is kept in', texts.every(([, , x]) => !/`|\*\*|^#|\n#|0\.9\.\d|STORE-LISTING|SUBMISSION/.test(x)));
+  t('no name stands in the description more than five times', ['contexa', 'claude', 'anthropic'].every(n => full.toLowerCase().split(n).length - 1 <= 5), ['contexa', 'claude', 'anthropic'].map(n => full.toLowerCase().split(n).length - 1).join(' '));
+  t('and it ends with the line that says whose product it is not', full.endsWith('It is not affiliated with, endorsed by, or sponsored by Anthropic.'));
 }
 
 /* ---- v2: history mining, client side --------------------------------------

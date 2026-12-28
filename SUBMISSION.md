@@ -62,11 +62,14 @@ sends ever changes, both move in the same release, along with
   TTY uploads an empty value.
 - **0.9.100 submitted for review 2026-12-28 and live the same day**: the fix for
   the mascot that had stopped appearing. Worker and website at 0.9.100 too.
-- **0.9.101 submitted for review 2026-12-28**: the automatic message, off until
-  "Turn on", and the Tab-key icon. The fields below are written for it: it sends
-  text without a press for users who turned that on, and the fields 0.9.100 was
-  reviewed with say it never does. Four new screenshots, both promo tiles and the
-  store icon go with it. Worker at 0.9.101 since the same day.
+- **0.9.101 submitted and rejected 2026-12-28**, keyword spam (*Yellow Argon*). Not
+  the package: the description field had received the whole of
+  `publishing/STORE-LISTING.md`, notes included. 0.9.100 stays live.
+- **0.9.102 goes up in its place**, with a shorter description (each name five times
+  at most) and every field pasted from `store-text/`, which
+  `node scripts/store-text.mjs` writes. The fields below are written for the
+  automatic message: it sends text without a press for users who turned that on, and
+  the fields 0.9.100 was reviewed with say it never does. Worker at 0.9.101.
 - **Visibility: PUBLIC** as of 2026-08-26. The control was greyed out for days
   and finally unlocked.
 - **`ALLOWED_EXTENSION_IDS` pinned to `phhamigkjeeabbjncpmhkppkjccfglhb`** —

@@ -31,3 +31,6 @@ desktop.ini
 
 # playwright mcp scratch (created by the .mcp.json browser server)
 .playwright-mcp/
+
+# the store texts, written by scripts/store-text.mjs
+store-text/

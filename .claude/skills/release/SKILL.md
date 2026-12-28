@@ -100,4 +100,5 @@ still to do, in order:
 2. `cd worker && npx wrangler deploy` if the worker changed (hosted users only
    get a prompt change after this);
 3. upload `build-ready/contexa-v<version>.zip` to the Chrome Web Store;
-4. record the submission in `SUBMISSION.md`.
+4. run `node scripts/store-text.mjs` and paste any changed store text from `store-text/`, never from the `.md` files;
+5. record the submission in `SUBMISSION.md`.

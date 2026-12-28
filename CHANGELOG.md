@@ -22,6 +22,12 @@ the name alone, because the trigger is the same key.
 
 A test fails if the star comes back in anything the extension draws.
 
+**0.9.101 never reached the store.** It was rejected on 2026-12-28 for keyword spam,
+because the description field had received `publishing/STORE-LISTING.md` whole, notes
+included. This version goes up in its place and brings everything 0.9.101 did. The
+description is shorter and says each name five times at most, and
+`scripts/store-text.mjs` writes one file per dashboard field to paste from.
+
 ---
 
 ## 0.9.101 — Extension + Worker (the automatic message, off until the user turns it on)
