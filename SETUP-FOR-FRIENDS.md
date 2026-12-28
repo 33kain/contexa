@@ -10,7 +10,7 @@ Works in Chrome on a computer. Free, no account, no API key.
 4. Click **Load unpacked** (top-left) and pick the folder you extracted.
 5. Go to claude.ai — if it was already open, refresh the page — and ask Claude
    anything. When the reply finishes, a small yellow button appears just above your
-   message box: **What now? ✦**
+   message box: **Next move**
 6. Click it. CONTEXA looks back over what you've been asking in this chat and
    offers you up to four things you could ask for next, each already written out
    in full.
