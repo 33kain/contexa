@@ -1,7 +1,7 @@
 # CONTEXA — Chrome Web Store: the review-facing declarations
 
 **This is no longer a submission walkthrough.** The account exists, the item is
-uploaded, 0.9.99 is approved and **Public**. Steps 1–7 of the old version
+uploaded, 0.9.100 is approved and **Public**. Steps 1–7 of the old version
 described a first-time unlisted launch and every one of them is done.
 
 **What this file is now:** the four fields a *reviewer* reads, kept accurate, so
@@ -60,6 +60,12 @@ sends ever changes, both move in the same release, along with
   was rejected upstream (401) and was replaced; hosted moves verified after.
   Set the secret only from a real terminal: `wrangler secret put` without a
   TTY uploads an empty value.
+- **0.9.100 submitted for review 2026-12-28 and live the same day**: the fix for
+  the mascot that had stopped appearing. Worker and website at 0.9.100 too.
+- **0.9.101 not submitted yet.** The fields below are written for it. Paste them
+  together with the package: it sends text without a press for users who turned
+  that on, and the fields 0.9.100 was reviewed with say it never does. The new
+  `description` comes with the package.
 - **Visibility: PUBLIC** as of 2026-08-26. The control was greyed out for days
   and finally unlocked.
 - **`ALLOWED_EXTENSION_IDS` pinned to `phhamigkjeeabbjncpmhkppkjccfglhb`** —
@@ -95,12 +101,15 @@ it demands is that `publishing/PRIVACY.md` is never treated as a scratch file.
 
 ```
 CONTEXA has one purpose: to help the user write their next message inside
-conversations on claude.ai. After a Claude reply finishes, the extension shows a
-single button above the message box. If the user presses it, CONTEXA reads that
-reply together with the user's own earlier messages in the same conversation,
-and offers up to four suggested next messages. Clicking one places it in the
-page's message box for the user to read, edit and send themselves. The extension
-never sends a message on the user's behalf.
+conversations on claude.ai. It asks the user first, above the message box, whether
+it should write that message automatically, and says there what would be sent,
+when and where. If the user presses "Turn on", then after each Claude reply and
+when a chat is opened CONTEXA reads that reply together with the user's own
+messages in the same conversation and shows one suggested next message above the
+message box. Until then, or after "Not now", it shows a button instead and does
+the same only when the button is pressed. Pressing Tab or clicking places a
+suggestion in the page's message box for the user to read, edit and send
+themselves. The extension never sends a message on the user's behalf.
 ```
 
 ## Permission justifications — one per permission, all required
@@ -115,7 +124,7 @@ scrutiny it was written to avoid.
 `storage`
 ```
 Stores the user's own settings on their device: whether the extension is enabled,
-their optional Anthropic API key, and a randomly generated anonymous token used
+whether the user turned automatic messages on, their optional Anthropic API key, and a randomly generated anonymous token used
 solely to apply a fair-use daily limit. No browsing data is stored, and none of
 this is transmitted to us.
 ```
@@ -124,13 +133,14 @@ this is transmitted to us.
 ```
 This is the only site the extension operates on and is essential to its single
 purpose. The content script detects when a Claude reply has finished rendering
-and reads the text of that reply, so that it knows what the button it displays
-would be about. Nothing is transmitted at that point. Only if the user presses
-the button does the extension additionally read the user's own messages in that
-conversation — their messages only, never Claude's earlier replies, and bounded
-to 40 messages and 12,000 characters — and use that text to write up to four
-suggested next messages. Only the one the user then clicks is placed in the
-page's message box. The extension never submits a message.
+and reads the text of that reply. Nothing is transmitted at that point unless the
+user has turned automatic messages on. The extension uses the reply and the
+user's own messages in that conversation — their messages only, never Claude's
+earlier replies, and bounded to 40 messages and 12,000 characters — to write
+suggested next messages, either when the user presses its button or, after the
+user has pressed "Turn on" in the in-page question, after each reply and when a
+chat is opened. Only a suggestion the user takes, with Tab or a click, is placed
+in the page's message box. The extension never submits a message.
 ```
 
 `https://api.anthropic.com/*`
@@ -143,7 +153,9 @@ the user's key and conversation text never pass through any server of ours.
 `https://contexa-api.michu110899.workers.dev/*`
 ```
 The extension's own backend, for users who have not supplied their own API key.
-It is contacted only when the user presses the button. It receives the user's own
+It is contacted when the user presses the extension's button, and, only if the
+user has turned automatic messages on, after each reply and when a chat is
+opened. It receives the user's own
 messages from the current conversation and the reply just received — never
 Claude's earlier replies, and bounded to 40 messages and 12,000 characters —
 forwards them to Anthropic's API, returns the result, and stores none of it.
@@ -153,13 +165,24 @@ forwards them to Anthropic's API, returns the result, and stores none of it.
 
 - **Authentication information** — the user's optional API key, stored locally.
 - **Personal communications** — the user's own messages from the current
-  conversation, plus the reply just received, sent for processing **only when
-  the user presses the button.**
+  conversation, plus the reply just received, sent for processing when the user
+  presses the button, or automatically **only after the user has turned that on**.
 - **Website content** — the text of the current reply, read from the page, plus
-  the user's own messages read at the moment of the press.
+  the user's own messages, read at the moment of the press, or, with automatic
+  messages on, when the reply has finished or the chat is opened.
 
 Leave unchecked: personally identifiable information, health, financial,
 location, web history, user activity.
+
+**0.9.101 adds no category, but it changes the moment.** The same two things can now
+go out without a press, for users who said yes. The store's rule for that is a
+disclosure inside the product and an affirmative action that agrees to it
+(program policies: *Disclosure requirements* and the *User Data FAQ*, read
+2026-12-28). Where that is in the code: the question in `next-message.js`
+(`fill.ask`); the answer in `background.js` (`autoState`, `setAuto`), which
+refuses the request without it, whatever the page script does. Tab, typing and
+clicks made by the page do not count as a yes. An update turns nothing on. If what
+is sent, when, or where changes, raise `AUTO_CONSENT` and everyone is asked again.
 
 **0.9.94 adds nothing to declare.** Start fresh sends the same two categories
 (the user's own messages and the reply) on a second button; the reading now
@@ -196,15 +219,24 @@ since 0.9.53. If a field needs text, take it from this document (review-facing
 fields) or `publishing/STORE-LISTING.md` (public-facing copy). Nothing else in
 the repo is listing copy, and nothing outside it is either.
 
-**The two questions most likely to come up, and the honest answers:**
+**The three questions most likely to come up, and the honest answers:**
+
+*Why does it send text without a click?* It does only for users who pressed "Turn
+on" under a question that says what is sent, when and where. The suggestion has to
+be there when the user is about to type, which is right after a reply and on
+coming back to a chat. Everyone else keeps the button. *Not now* is one click and
+is not asked again; the switch is in the settings. If a reviewer objects to
+sending when a chat is **opened**, that is the part to give up first: it is the
+`entry` branch in `next-message.js`, and the rest works without it.
 
 *Why does it need a remote server?* Because the audience is people without an
 Anthropic API key. Users who supply their own key never touch our backend at all
 — that path is in the product, not a promise.
 
-*What does it do with the conversation?* Reads the reply in the page, and on a
-press also the user's own messages from that conversation — their messages only,
-bounded to 40 and 12,000 characters. Sends that only on the press; the backend
+*What does it do with the conversation?* Reads the reply in the page, and the
+user's own messages from that conversation — their messages only,
+bounded to 40 and 12,000 characters. Sends that on a press, or automatically for
+users who turned that on; the backend
 forwards it to Anthropic and stores nothing. There is no database. This is
 checkable in the source, which is why it is safe to say plainly.
 
@@ -250,7 +282,8 @@ reasoning** — the reasoning was retired by the mechanism. If it is ever raised
 raise it on observed usage.
 
 **And whatever number is quoted anywhere public, take it from
-`DEVICE_DAILY_LIMIT` in `worker/src/index.js`.** The store listing said 10 for
+`DEVICE_DAILY_LIMIT` in `worker/src/index.js`** (`AUTO_PER_DAY` for automatic
+messages). The store listing said 10 for
 three days while the code enforced 20.
 
 ---

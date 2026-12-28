@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Privacy - CONTEXA</title>
-<meta name="description" content="What leaves your browser, and when: nothing until you press the trigger, then your own messages from that conversation and the reply, never stored. The short form of the CONTEXA privacy policy.">
+<meta name="description" content="What leaves your browser, and when: nothing until you press or turn automatic messages on; then your own messages from that conversation and the reply, never stored. The short form of the CONTEXA privacy policy.">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://contexa-website.pages.dev/privacy/">
 <link rel="stylesheet" href="/site.css">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CONTEXA">
 <meta property="og:title" content="CONTEXA privacy: what leaves your browser, and when">
-<meta property="og:description" content="Nothing until you press the trigger, then your own messages from that conversation and the reply, never stored. The short form of the CONTEXA privacy policy.">
+<meta property="og:description" content="Nothing until you press or turn automatic messages on; then your own messages from that conversation and the reply, never stored. The short form of the CONTEXA privacy policy.">
 <meta property="og:url" content="https://contexa-website.pages.dev/privacy/">
 <meta property="og:image" content="https://contexa-website.pages.dev/og.png">
 <meta property="og:image:width" content="1200">
@@ -84,12 +84,14 @@
 
 <main id="main">
 <div class="prose">
-<p class="stamp">The short form. The full policy is <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">publishing/PRIVACY.md</a> on GitHub, last updated 5 September 2026; where the two differ, it governs.</p>
+<p class="stamp">The short form. The full policy is <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">publishing/PRIVACY.md</a> on GitHub, last updated 28 December 2026; where the two differ, it governs.</p>
 
 <p><strong class="warn">Changed on 31 August 2026.</strong> Earlier versions sent only your latest message and the reply. Since then, your side of the whole conversation goes, bounded as below, and still only when you press.</p>
 <p><strong class="warn">Changed on 5 September 2026.</strong> The reading now goes through claude.ai's own API rather than the visible page, so a long conversation is read whole; Cowork sessions are supported; and Same session, new chat was added. What is sent, and when, did not change.</p>
 
-<p>CONTEXA runs only on claude.ai and touches no other site. Nothing leaves your browser until you press the trigger, and the text that leaves is never stored.</p>
+<p><strong class="warn">Changed on 28 December 2026.</strong> Version 0.9.101 can write your next message automatically, after each reply and when you open a chat. It sends the same two things as a press, but without a press each time, so it is off until you turn it on.</p>
+
+<p>CONTEXA runs only on claude.ai and touches no other site. Until you press the trigger or turn automatic messages on, nothing about your conversation leaves your browser. The text that leaves is never stored.</p>
 
 <h2 id="when">In the order it happens</h2>
 <div class="scroll">
@@ -98,7 +100,8 @@
   <thead><tr><th scope="col">Moment</th><th scope="col">Read</th><th scope="col">Sent</th><th scope="col">Spent</th></tr></thead>
   <tbody>
     <tr><th scope="row">A reply finishes</th><td>That reply, copied from the page, so the trigger knows what it would be about; and the size of the conversation, read through claude.ai's own API from your browser (on a Cowork session, the session record with its token count and project, and its recent events)</td><td>Nothing</td><td>Nothing</td></tr>
-    <tr><th scope="row">You never press</th><td>Nothing more</td><td>Nothing</td><td>Nothing</td></tr>
+    <tr><th scope="row">You turned automatic messages on, and a reply finishes or you open a chat</th><td>That reply and your own messages in that conversation, from the page</td><td>Your own messages and that reply, under the limits in the row below. Not on Cowork, not while there is text in your message box, and not for a reply under 120 characters</td><td>One of the day's 20 automatic messages, which are counted separately</td></tr>
+    <tr><th scope="row">You never press, and automatic messages are off</th><td>Nothing more</td><td>Nothing</td><td>Nothing</td></tr>
     <tr><th scope="row">You press the trigger</th><td>Your own messages in that conversation</td><td>Your own messages (at most 40, 2,000 characters each, 12,000 in total) and that reply (at most 6,000 characters)</td><td>One of the day's 20</td></tr>
     <tr><th scope="row">You click a move</th><td>Nothing</td><td>Nothing</td><td>Nothing</td></tr>
     <tr><th scope="row">You press Same session, new chat</th><td>The same: your own messages in that conversation</td><td>The same two things, under the same limits; a brief comes back instead of moves</td><td>One of the day's 20</td></tr>
@@ -118,7 +121,7 @@
   <thead><tr><th scope="col">Data</th><th scope="col">Kept</th></tr></thead>
   <tbody>
     <tr><th scope="row">Your messages and the reply</th><td>Not stored. Held in memory for the duration of the request, then discarded. Not used to train any model.</td></tr>
-    <tr><th scope="row">The suggested messages</th><td>Not stored on the backend. Cached briefly in your own browser so pressing twice under the same reply does not repeat the request.</td></tr>
+    <tr><th scope="row">The suggested messages</th><td>Not stored on the backend. Kept in your own browser's session storage, with short pieces of your last message and of the reply that identify them, so that the same reply is not sent twice. Gone when you close the browser.</td></tr>
     <tr><th scope="row">The Same session, new chat brief</th><td>Not stored on the backend. Held in the extension's session storage for at most two minutes, until the new message box takes it, then removed.</td></tr>
     <tr><th scope="row">Anonymous device token</th><td>On your device until you clear the extension's storage or uninstall.</td></tr>
     <tr><th scope="row">Daily counters (token and hashed IP)</th><td>Deleted after 48 hours.</td></tr>
@@ -137,18 +140,20 @@
   <dt>Cloudflare, Inc.</dt><dd>Hosts the backend and handles the network request.</dd>
 </dl>
 <p>No other third party receives any data. There are no accounts, no profiles, no tracking, no analytics and no advertising, and nothing is sold or shared.</p>
+<p>CONTEXA's use of this information complies with the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Chrome Web Store User Data Policy</a>, including the Limited Use requirements: it is used only to write your next message.</p>
 
 <h2 id="permissions">What the extension asks the browser for</h2>
 <ul>
   <li>Access to <code>claude.ai</code>, to read the page and draw the card, and to ask claude.ai's own API for the conversation from your browser. One cookie value, the id of the organisation you are working in, is read to address that API and never sent anywhere else. It runs on no other site.</li>
   <li>Access to <code>api.anthropic.com</code>, used only when you supply your own key.</li>
   <li>Access to the CONTEXA backend, the default path.</li>
-  <li>Local storage, for the settings kept on your device: on or off, your API key if you add one, the backend URL and a model name (both advanced settings), and the device token.</li>
+  <li>Local storage, for the settings kept on your device: on or off, your answer about automatic messages, your API key if you add one, the backend URL and a model name (both advanced settings), and the device token.</li>
 </ul>
 
 <h2 id="choices">Your choices</h2>
 <ul>
-  <li>Switch it off in the extension's settings. Nothing is sent while it is off.</li>
+  <li>Leave automatic messages off, or turn them off again in the extension's settings. CONTEXA then sends something only when you press.</li>
+  <li>Switch CONTEXA off in the same place. Nothing is sent while it is off.</li>
   <li>Use your own API key. No CONTEXA server is involved, so no third party besides Anthropic.</li>
   <li>Uninstall it. All locally stored settings, including the key and the device token, go with it; the counters on the backend expire on their own within 48 hours.</li>
 </ul>
@@ -175,7 +180,7 @@
     </div>
     <div class="footer-bottom">
       <span>© <span id="year">2026</span> CONTEXA. Independent project — not affiliated with, endorsed by, or sponsored by Anthropic.</span>
-      <span>Version 0.9.100 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
+      <span>Version 0.9.101 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
     </div>
   </div>
 </footer>

@@ -22,6 +22,13 @@ Claude's latest reply is read too, but as material rather than as the subject �
 what it just built is what makes a new move possible. CONTEXA never sends you
 back over an answer you have already read.
 
+Since 0.9.101 it can also write one message on its own, after each reply and when
+you open a chat, in a bubble above the box: Tab or a click takes it, typing
+removes it. That sends your messages in the open chat and Claude's latest reply
+without a click, so it is off until you say yes to the question CONTEXA asks
+first, and you can switch it in the settings. While it is on, it takes the chip's
+place on ordinary chats.
+
 On a long thread — roughly 12,000 tokens of conversation on the page — the card
 also says what the next send costs to re-read, and offers **Same session, new chat**
 (called Start fresh until 0.9.97): one
@@ -48,10 +55,10 @@ scores your writing, and nothing appears unless it's real.
 ## Two modes
 
 **Hosted (default).** Nothing to set up — moves come from CONTEXA's backend, with
-a fair-use limit of 20 replies a day. One click on the chip spends one; picking a
+a fair-use limit of 20 replies a day, and 20 automatic messages if you turn them on. One click on the chip spends one; picking a
 move costs nothing, because the message is already written. No account, no key.
 
-**Your own API key (optional).** Removes the daily limit. Requests then go
+**Your own API key (optional).** Removes the daily limit (automatic messages stop at 150 a day, as a safety stop). Requests then go
 straight from your browser to the Anthropic API, and CONTEXA's backend is not
 involved at all. To set it up:
 
@@ -112,8 +119,10 @@ are kept and used, and the shortfall is logged rather than shown on the card.
 - Replies under 120 characters are skipped — short acknowledgements don't need
   next steps.
 - Light/dark follows claude.ai's `data-mode`, live.
-- Your messages are read from the DOM at the moment you click, so nothing
-  intercepts your typing and nothing is read for a reply you never ask about.
+- With automatic messages off, your messages are read from the DOM at the moment
+  you click. With them on, also when a reply finishes and when you open a chat;
+  and to tell a message you just sent from an old one, the text in the box is
+  compared with it in memory. That text is never stored or sent.
 
 ## Known limits
 
@@ -134,7 +143,9 @@ are kept and used, and the shortfall is logged rather than shown on the card.
   api.anthropic.com only.
 - `content.js` — composer locator, reply watcher, session capture, the trigger
   chip, the row of moves, insert.
-- `background.js` — service worker; hosted and own-key calls, the move gate and
+- `next-message.js` — the automatic message: the question, the bubble, and
+  noticing that a reply has finished or a chat was opened.
+- `background.js` — service worker; the answer to that question; hosted and own-key calls, the move gate and
   evidence grounding, JSON recovery.
 - `options.html` / `options.js` — settings: a beginner on/off switch, plus an
   Advanced section for the API key, model, and backend URL.

@@ -969,13 +969,15 @@ const TURNS = [
   t('and states the quota in the unit the worker enforces',
     /20 replies a day/i.test(rdme));
 
-  t('manifest description names the row it renders, not the interview',
-    /next messages/i.test(desc) && !/question/i.test(desc));
+  t('manifest description names the message it writes, not the interview',
+    /next message/i.test(desc) && !/question/i.test(desc));
   /* "up to" is load-bearing in the one sentence most people read. Zero is a
      valid outcome, so a description promising four would be the floor this
      product spent three versions removing, printed on the storefront. */
-  t('and says "up to", so the storefront promises no floor',
-    /up to four/i.test(desc));
+  /* 0.9.101: the description names one message and no count. If a count comes
+     back, "up to" comes back with it. */
+  t('and any count says "up to", so the storefront promises no floor',
+    !/\b(four|4|three|3)\b/i.test(desc.replace(/up to (four|4)/gi, '')) && /ignore it/i.test(desc));
   /* Click COMPOSES; it never sends. The first draft of this line ended "Click
      one to send it", which fit the limit and inverted the product's central
      promise. Worth an assertion: it is the claim a reviewer checks first. */
@@ -1004,6 +1006,19 @@ const TURNS = [
   }
   t('and the runtime quota line agrees with the HTML it overwrites',
     /20 replies a day/.test(ojs) && /20 replies a day/.test(opts));
+
+  /* 0.9.101 - the automatic message sends text without a click, so what is said about it is part of
+     what the user agreed to. The numbers come from the code; the question says what, when and where. */
+  const wrk = readFileSync('../worker/src/index.js', 'utf8'), bg = readFileSync('./background.js', 'utf8'), nm = readFileSync('./next-message.js', 'utf8');
+  const per = (wrk.match(/const AUTO_PER_DAY = (\d+)/) || [])[1], own = (bg.match(/const AUTO_OWN_CAP = (\d+)/) || [])[1];
+  const policy = readFileSync('../publishing/PRIVACY.md', 'utf8').replace(/\s+/g, ' '), store = readFileSync('../publishing/STORE-LISTING.md', 'utf8');
+  t('the automatic quota is the same number everywhere it is promised',
+    !!per && [opts, ojs, rdme].every(s => s.includes(per + ' automatic messages')) && policy.includes('At most ' + per + ' a day on the hosted service') && store.includes(per + ' automatic messages'));
+  t('and so is the own-key stop', !!own && ojs.includes('(' + own + ' a day at most)') && policy.includes(own + ' a day with your own key') && rdme.includes(own + ' a day'));
+  for (const [where, s] of [['the question', nm], ['the settings', ojs]])
+    t(where + ' says what is sent and where', /your messages in that chat and Claude’s latest reply/.test(s) && /straight to Anthropic, on your own API key/.test(s) && /to our server, which passes them to Anthropic/.test(s));
+  t('the question says when, and that the chat is the user\'s', /after each reply and when you open a chat/.test(nm) && /nothing is ever sent there for you/.test(nm));
+  t('the store description in the listing is the one in the manifest', store.includes('\n' + desc + '\n'));
 }
 
 /* ---- v2: history mining, client side --------------------------------------

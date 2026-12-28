@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>CONTEXA - Save tokens on Claude</title>
-<meta name="description" content="Long claude.ai session? Carry it into a new chat as a brief: same session, fewer tokens. Up to four next messages. You send it.">
+<meta name="description" content="Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it into a new one and save tokens.">
 <meta name="google-site-verification" content="iqbEo4CsMUyQiOWbxJJawKHHRRmxm7BHKOX40oPisAA">
 <meta name="theme-color" content="#9CD8CC">
 <link rel="canonical" href="https://contexa-website.pages.dev/">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CONTEXA">
 <meta property="og:title" content="CONTEXA - Save tokens on Claude">
-<meta property="og:description" content="Long claude.ai session? Carry it into a new chat as a brief: same session, fewer tokens. Up to four next messages. You send it.">
+<meta property="og:description" content="Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it into a new one and save tokens.">
 <meta property="og:url" content="https://contexa-website.pages.dev/">
 <meta property="og:image" content="https://contexa-website.pages.dev/og.png">
 <meta property="og:image:width" content="1200">
@@ -160,8 +160,8 @@
           </h1>
           <p class="hero-lead fade-in-up" style="--fd:.65s">
             Every message on claude.ai re-reads the whole thread. When it grows heavy, CONTEXA carries
-            it into a new chat as a short brief: same session, fewer tokens. And after any reply,
-            up to four next messages, already written. Nothing is sent until you click.
+            it into a new chat as a short brief: same session, fewer tokens. And after any reply it can
+            write your next message. You take it or ignore it, and you send it yourself.
           </p>
           <div class="hero-cta fade-in-up" style="--fd:.8s">
             <a class="btn btn-primary btn-lg focus-ring" href="https://chromewebstore.google.com/detail/phhamigkjeeabbjncpmhkppkjccfglhb" target="_blank" rel="noreferrer">
@@ -241,7 +241,7 @@
       <div class="split demo-left">
         <div class="demo-col">
           <div class="demo-wrap">
-            <div class="demo-badge top"><span class="dot"></span> Nothing sent until you click</div>
+            <div class="demo-badge top"><span class="dot"></span> You choose, you send</div>
             <div class="demo-window" id="moves-window" data-menu="on">
               <div class="demo-chrome">
                 <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
@@ -373,17 +373,17 @@
         <div class="step reveal">
           <div class="icon"><svg class="ico" width="26" height="26"><use href="#i-msg-text"/></svg><span class="num">1</span></div>
           <h3>Claude replies</h3>
-          <p>When a reply finishes, CONTEXA quietly appears above the message box.</p>
+          <p>The first time, CONTEXA asks whether it should write your next message from now on, and says what it would send.</p>
         </div>
         <div class="step reveal" style="--reveal-delay:.08s">
           <div class="icon"><svg class="ico" width="26" height="26"><use href="#i-layers"/></svg><span class="num">2</span></div>
-          <h3>You get a menu</h3>
-          <p>Up to four good next moves show up as clickable chips — read for context.</p>
+          <h3>Your message is there</h3>
+          <p>Turned on, one message appears above the box by itself. Turned off, press the mascot for up to four to choose from.</p>
         </div>
         <div class="step reveal" style="--reveal-delay:.16s">
           <div class="icon"><svg class="ico" width="26" height="26"><use href="#i-mpc"/></svg><span class="num">3</span></div>
-          <h3>Pick one</h3>
-          <p>Your choice lands in the box, unsent. Edit it if you like, then send.</p>
+          <h3>Take it or ignore it</h3>
+          <p>Tab or a click puts it in the box, unsent. Edit it if you like, then send. Or just type your own.</p>
         </div>
       </div>
     </div>
@@ -402,11 +402,11 @@
           <span class="glow" aria-hidden="true"></span>
           <span class="icon-tile"><svg class="ico" width="22" height="22"><use href="#i-shield-check"/></svg></span>
           <h3>Privacy-first by design</h3>
-          <p>CONTEXA reads the on-screen conversation to shape suggestions. Nothing is sent anywhere
-          until you actually click a move. Your choice, your call.</p>
+          <p>Automatic messages are off until you turn them on. Without that, nothing about your conversation
+          leaves the browser until you press the button. Nothing is stored. <a href="/privacy/">What is sent, and when</a>.</p>
           <div class="chip-row">
             <span class="chip-static">No tracking</span>
-            <span class="chip-static">No hidden calls</span>
+            <span class="chip-static">Off until you say yes</span>
             <span class="chip-static">You decide</span>
           </div>
         </div>
@@ -510,7 +510,7 @@
     </div>
     <div class="footer-bottom">
       <span>© <span id="year">2026</span> CONTEXA. Independent project — not affiliated with, endorsed by, or sponsored by Anthropic.</span>
-      <span>Version 0.9.100 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
+      <span>Version 0.9.101 · <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a> · <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></span>
     </div>
     <p class="footer-bottom" style="border:0;padding-top:0;margin-top:8px">This site is static files served from one origin: no fonts, scripts, images or analytics are loaded from anywhere else.</p>
   </div>

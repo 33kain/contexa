@@ -61,7 +61,7 @@ or three entries and match their tone.
   `SUBMISSION.md`, plus `publishing/PRIVACY.md`, and correct them in the same
   release. This file has gone stale behind a pivot twice.
 - **Numbers the website states** (`REPLIES_PER_DAY`, `MAX_TURNS`,
-  `MAX_TURN_CHARS`, `MAX_TURNS_TOTAL_CHARS`, `MAX_REPLY_CHARS` in the worker,
+  `AUTO_PER_DAY`, `MAX_TURN_CHARS`, `MAX_TURNS_TOTAL_CHARS`, `MAX_REPLY_CHARS` in the worker,
   and `LONG_THREAD_TOKENS` and `FRAGMENT_MIN_THREAD_TOKENS` in `content.js`): if
   one changed, update `publishing/website/`. Read the new value from the code;
   never copy it from another document.

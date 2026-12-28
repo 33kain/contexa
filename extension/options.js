@@ -76,10 +76,10 @@ function paintMode() {
   $('modePill').textContent = own ? 'unlimited' : 'no key needed';
   $('modeDesc').textContent = own
     ? 'Requests go straight from this browser to Anthropic using your key. Anthropic bills you directly for usage.'
-    : 'Messages come from the CONTEXA service. Nothing to set up, and a fair-use limit of 20 automatic messages and 20 replies you ask about a day.';
+    : 'Messages come from the CONTEXA service. Nothing to set up, and a fair-use limit of 20 automatic messages a day, and 20 replies a day you ask about with the mascot.';
   $('quotaLine').innerHTML = own
     ? '<b>Using your own key.</b> Anthropic bills you for what you use.'
-    : '<b>Free.</b> No account, no sign-up. Fair use is 20 automatic messages a day, and 20 replies a day you can ask about yourself.';
+    : '<b>Free.</b> No account, no sign-up. Fair use is 20 automatic messages a day, and 20 replies a day you ask about with the mascot.';
 }
 $('apiKey').addEventListener('input', paintMode);
 

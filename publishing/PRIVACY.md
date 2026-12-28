@@ -1,6 +1,6 @@
 # CONTEXA — Privacy Policy
 
-**Last updated: 5 September 2026**
+**Last updated: 28 December 2026**
 
 CONTEXA is a browser extension that helps you write your next prompt inside
 conversations on claude.ai. When Claude finishes replying, CONTEXA offers you a
@@ -11,8 +11,11 @@ conversation the same card also offers **Same session, new chat**: pressing it r
 same text and writes a short brief for a new conversation, which is put in the
 new conversation's message box for you to read and send.
 
+From version 0.9.101 CONTEXA can also write your next message **automatically**:
+after each reply, and when you open a chat. That is **off until you turn it on**.
+
 **Nothing about your conversation leaves your browser unless you press one of
-those buttons.** This policy describes exactly what data the extension handles, where
+those buttons or have turned automatic messages on.** This policy describes exactly what data the extension handles, where
 it goes, and how long it is kept.
 
 CONTEXA is an independent project. It is not affiliated with, endorsed by, or
@@ -22,13 +25,20 @@ sponsored by Anthropic.
 
 ## The short version
 
-- **Nothing is sent anywhere until you click.** After a reply, CONTEXA shows a
-  button and makes no request of any kind until you press it.
+- **Automatic messages are off until you say yes.** CONTEXA asks first, above
+  your message box, and says there what it would send, when and where. If you
+  press *Turn on*, it sends your own messages from the open chat and Claude's
+  latest reply after each reply and when you open a chat. If you press *Not now*
+  or do nothing, it does not. You can change your mind in the settings.
+- **With automatic messages off, nothing is sent anywhere until you click.**
+  After a reply, CONTEXA shows a button and makes no request to our server or to
+  Anthropic until you press it.
 - When you do, it sends **your own messages from that conversation, plus the
   reply you just received**, to be processed by Anthropic's API. One click, one
   request.
-- **Claude's earlier replies are never sent** — only your own messages and the
-  single reply you pressed the button under.
+- **Claude's earlier replies are never sent** — only your own messages and one
+  reply: the one you pressed the button under, or, with automatic messages on,
+  the latest one.
 - **Same session, new chat sends the same two things** and gets back a brief of a few
   hundred words instead of next messages. The brief waits in your browser for
   at most two minutes until the new conversation opens, then goes into its
@@ -61,8 +71,8 @@ cheaper. To measure that size it reads the conversation through claude.ai's own
 API, from your browser, with your existing login — on an ordinary chat, the
 conversation; on a Cowork session, the session record (which carries the exact
 token count and the project the session belongs to) and its recent events.
-**All of that reading stays on your device.** Nothing is sent to CONTEXA's
-backend or to Anthropic until you press a button.
+**All of that reading stays on your device.** With automatic messages off,
+nothing is sent to CONTEXA's backend or to Anthropic until you press a button.
 
 When you press the button, CONTEXA then reads and sends two things:
 
@@ -82,14 +92,33 @@ extension's session storage for at most two minutes, until the new conversation
 opens, then placed in its message box and removed from storage. It is never
 sent anywhere; you read it and decide whether to send it.
 
+**Automatic messages** (from version 0.9.101, only if you turned them on) read
+and send the same two things, under the same limits, without a press:
+
+- **when:** after a reply of Claude's has finished, and once when you open a chat
+  that already has one, while its tab is in view. Ordinary chats only, not Cowork
+  sessions. At most 20 a day on the hosted service and 150 a day with your own
+  key. Nothing is sent if there is already text in your message box, or if the
+  reply is shorter than 120 characters.
+- **what comes back:** one suggested message, shown above your message box. It
+  goes into the box only if you press Tab or click it, and into the chat only if
+  you send it yourself.
+- **your answer:** CONTEXA stores on your device whether you said yes, to which
+  version of the question, and whether you were using your own key then. If you
+  said yes with your own key and later remove the key, the text would go to our
+  server instead, so CONTEXA stops and asks again.
+- **how to stop:** the *Write my next message* switch in the extension's
+  settings. It takes effect at once, in open tabs too.
+
 **What is deliberately not included: Claude's earlier replies.** Only your own
-messages travel, plus the single reply you pressed the button under. CONTEXA also
+messages travel, plus one reply. CONTEXA also
 does not read your other conversations or any other page. On a Cowork session it
 asks claude.ai once for the names of your projects, only to name the project on
 the Same session, new chat button; that list stays on your device.
-It sends nothing unless you press the button, nothing before a reply has
-finished, and nothing at all in a conversation where you have not sent a
-message. A reply you never press the button under is never transmitted anywhere.
+It sends nothing before a reply has finished, and nothing at all in a
+conversation where you have not sent a message. With automatic messages off, it
+sends nothing unless you press a button, and a reply you never press it under is
+never transmitted anywhere.
 
 *This section changed on 31 August 2026 and the change is worth stating plainly:
 earlier versions of CONTEXA sent only your latest message and the reply, and this
@@ -103,12 +132,18 @@ claude.ai's own API rather than the visible page, so that a long conversation is
 read whole; Cowork sessions are supported; and Same session, new chat was added. What is
 sent, and when, did not change: the same two things, only on a press.*
 
+*And on 28 December 2026: automatic messages were added, in version 0.9.101. They
+send the same two things, but without a press each time, which is why they are
+off until you turn them on. If you do not, nothing changes for you.*
+
 ### Settings stored on your device
 
 Stored locally in your browser (`chrome.storage.local`) and never transmitted to
 us:
 
 - Whether CONTEXA is on or off.
+- Whether you turned automatic messages on, and how many times the question was
+  shown.
 - Your Anthropic API key, if you choose to provide one.
 - The backend URL (advanced setting).
 - An anonymous device token (see below).
@@ -143,12 +178,13 @@ a counter key. The original IP address cannot be recovered from it.
 
 ### If you use the hosted service (default)
 
-When you press the button, your own messages from that conversation and the reply
+When you press the button, or automatically if you turned that on, your own
+messages from that conversation and the reply
 you just received are sent to the CONTEXA backend, which runs on Cloudflare
 Workers. The backend applies the size limits described above, forwards the text
 to Anthropic's API to write the suggested messages (or, for Same session, new chat, the
-brief), returns them to your browser, and discards the text. Both requests share
-the same daily allowance.
+brief), returns them to your browser, and discards the text. The two buttons
+share one daily allowance; automatic messages have their own.
 The backend does not write your conversation content to any database, log, or
 file.
 
@@ -174,8 +210,8 @@ advertising networks, and no data brokers involved.
 
 | Data | Retention |
 |---|---|
-| Conversation text (your own messages, and the reply you pressed the button under) | Not stored. Held in memory only for the duration of the request. |
-| The suggested messages | Not stored server-side. Cached in your own browser briefly so pressing the button twice on the same reply does not repeat the request. |
+| Conversation text (your own messages, and one reply) | Not stored. Held in memory only for the duration of the request. |
+| The suggested messages | Not stored server-side. Kept in your own browser's session storage, together with short pieces of your last message and of the reply that identify them, so that the same reply is not sent twice. Gone when you close the browser. |
 | The Same session, new chat brief | Not stored server-side. Held in the extension's session storage for at most two minutes, until the new conversation's message box takes it, then removed. |
 | Anonymous device token | Stored on your device until you clear storage or uninstall. |
 | Daily usage counters (token and hashed IP) | Automatically deleted after 48 hours. |
@@ -193,14 +229,19 @@ advertising networks, and no data brokers involved.
 - Does not use tracking pixels, fingerprinting, or cross-site identifiers.
 - Does not sell, rent, or share personal information with anyone.
 - Does not use your conversation content to train any model.
+- Does not use or transfer what it handles for anything but writing your next
+  message. CONTEXA's use of this information complies with the Chrome Web Store
+  User Data Policy, including the Limited Use requirements.
 - Does not require an account, an email address, or a name.
 
 ---
 
 ## Your choices
 
-- **Turn it off** at any time in the extension's settings; nothing is sent while
-  it is off.
+- **Turn automatic messages off**, or never turn them on; CONTEXA then sends
+  something only when you press a button.
+- **Turn CONTEXA off** at any time in the extension's settings; nothing is sent
+  while it is off.
 - **Use your own API key** to bypass our backend entirely, so no third party
   besides Anthropic is involved.
 - **Delete everything** by removing the extension. All locally stored settings,

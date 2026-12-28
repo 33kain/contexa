@@ -9,7 +9,8 @@ you could send next — as a menu you pick from with one click.**
 
 CONTEXA is a Chrome extension for claude.ai. When Claude finishes a reply, a
 single chip appears above your message box. **Nothing happens until you click
-it** — no model call, and nothing about your conversation leaves the page. Click
+it** — no model call, and nothing about your conversation leaves the page —
+unless you have turned on [automatic messages](#automatic-messages). Click
 it and CONTEXA reads **your own messages from this session**, works out what you
 have been building toward, and offers up to four next moves. Each is already a
 complete message. Click one and it lands in your message box, whole. You read it,
@@ -35,6 +36,16 @@ behind that; it moved from the store name into
 [`docs/token-savings-thesis.md`](docs/token-savings-thesis.md) at 0.9.95.
 
 ---
+
+## Automatic messages
+
+Since 0.9.101 CONTEXA can write your next message without a click: **one** message,
+in a bubble above the box, after each reply and when you open a chat. Tab or a
+click takes it, typing removes it. It is **off until you turn it on**, and the
+question says what is sent, when and where. `extension/next-message.js` draws the
+question and the message; `extension/background.js` keeps the answer and refuses
+the request without it. While it is on, the chip described above is not drawn on
+ordinary chats. Why it works the way it does: `CHANGELOG.md`, 0.9.101.
 
 ## Why it exists
 
@@ -87,6 +98,7 @@ Two modes:
   One click on the chip spends one; picking a move costs nothing, because the
   message is already written. The unit is *replies asked about*, not prompts: a
   single call returns up to four prompts and you may take one, several or none.
+  Automatic messages have their own 20 a day (`AUTO_PER_DAY`).
 - **Own API key (optional)** — set it in the extension's options to remove the
   limit. Requests then go straight from the browser to Anthropic, bypassing the
   Worker entirely.
@@ -174,8 +186,8 @@ A spend limit in the Anthropic console is the only hard ceiling. Set one.
 ## Privacy design
 
 - Runs only on claude.ai.
-- **Nothing is sent until you click.** A reply you never ask about never leaves
-  the page at all.
+- **Nothing is sent until you click, unless you turned automatic messages on.**
+  With them off, a reply you never ask about never leaves the page at all.
 - Sends **your own messages from the current conversation** plus the reply just
   received. Nothing from other conversations, and no account details. This
   changed with history mining: the whole point is reading where *this* session
@@ -222,7 +234,7 @@ Things learned the hard way, kept deliberately. The rule they all serve is
 - **Never fake output.** Earlier builds silently fell back to canned suggestions
   when the API failed, which made a broken integration look like a working one.
   Degraded states state the actual reason.
-- **Clicking is the only input.** There is no box to type in anywhere in the
+- **Clicking is the only input** (and Tab, for an automatic message). There is no box to type in anywhere in the
   product. Material you have to supply becomes a `<paste here>` slot inside the
   written prompt, which you fill in the message box before sending.
 - **One move, one verb.** Within a single move, if a bullet could be sent on its
