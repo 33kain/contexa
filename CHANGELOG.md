@@ -9,6 +9,27 @@ backend's live version separately so a deploy can be told from a no-op.
 
 ---
 
+## 0.9.103 — Extension (the store name says what it does first; worker build number only)
+
+*In the store and on the extensions page it is now CONTEXA for Claude - Your next message.*
+
+Since 0.9.101 the product opens with one written message, but the name still said
+*Save tokens* (0.9.95), which is what the second feature does on a long thread. The
+owner asked for a new name on 2026-12-30. It uses the words the site and the first
+screenshot already use (38 of 45 characters). The short description ends with "use
+less of your limit" where it said "save tokens" (131 of 132). The site's title and
+preview follow. What this gives up is *save tokens* as a search phrase in the store.
+
+**The store page is redone with it.** The screenshots and promo tiles were still green,
+with several colours beside the yellow key. They now have the site's paper look, one
+idea per frame, no drawn browser window and no motto line. Paper and not the night
+palette, because a near-black frame loses its edge on the store's dark page. The
+detailed description is about half as long.
+
+Nothing the extension does, reads or sends has changed.
+
+---
+
 ## 0.9.102 — Extension (the Tab key beside the name; worker build number only)
 
 *The small star next to CONTEXA above the message box is now the Tab key.*

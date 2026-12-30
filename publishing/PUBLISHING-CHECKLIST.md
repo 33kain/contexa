@@ -97,8 +97,8 @@ because that is what the extension works with. Nominative use is allowed;
 implying endorsement is not.
 
 - [x] ~~"Claude" appears nowhere in the extension **name**.~~ **Reversed, and
-      deliberately.** The shipped name is `CONTEXA for Claude - Save tokens`
-      (0.9.95; it read `CONTEXA - Claude prompts, without the writing` when this
+      deliberately.** The shipped name is `CONTEXA for Claude - Your next message`
+      (0.9.103; `CONTEXA for Claude - Save tokens` from 0.9.95; it read `CONTEXA - Claude prompts, without the writing` when this
       was reversed, and `CONTEXA for Claude - Every token earned` from 0.9.71).
       The word stayed through every one of those. The policy forbids implying
       endorsement, not naming the service

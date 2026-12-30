@@ -84,7 +84,7 @@ READ FIRST, IN THIS ORDER:
 2. README.md — the hero, the ASCII pipeline, "The weight of the thread",
    and "Design notes", which is the voice bible.
 3. publishing/STORE-LISTING.md — the public copy: the name (CONTEXA for
-   Claude - Save tokens), the short description and the detailed one. The
+   Claude - Your next message), the short description and the detailed one. The
    next message leads, the long session follows, as on the site. Reuse its
    language; do not paraphrase it into something blander.
 4. docs/token-savings-thesis.md — the test behind the motto: "every token

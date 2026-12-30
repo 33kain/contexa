@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "CONTEXA for Claude - Save tokens",
-  "version": "0.9.102",
-  "description": "Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it into a new one and save tokens.",
+  "name": "CONTEXA for Claude - Your next message",
+  "version": "0.9.103",
+  "description": "Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it to a new one, use less of your limit.",
   "homepage_url": "https://contexa-website.pages.dev/",
   "permissions": [
     "storage"

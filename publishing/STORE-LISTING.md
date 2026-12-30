@@ -12,13 +12,13 @@ Nothing outside the repo is a copy of it. Earlier texts are in git history.
 ## Name — 45 char limit
 
 ```
-CONTEXA for Claude - Save tokens
+CONTEXA for Claude - Your next message
 ```
 
-*32 characters, 13 under the limit.* Byte-identical to `name` in
-`extension/manifest.json`. The line after the brand is the motto;
-the thesis behind it is `docs/token-savings-thesis.md`, written under the older
-wording "every token earned", which stays as the test, not the name; "Claude" stays in the name because it is the
+*38 characters, 7 under the limit.* Byte-identical to `name` in
+`extension/manifest.json`. The line after the brand says
+what the product does first, in the words of the site and of screenshot 1. It was
+"Save tokens" from 0.9.95 to 0.9.102; "Claude" stays in the name because it is the
 single most obvious search term, and "for Claude" is the third-party form —
 the product is not first-party and the description says so.
 
@@ -31,10 +31,10 @@ the one policy call worth remembering".
 ## Short description — 132 char limit
 
 ```
-Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it into a new one and save tokens.
+Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it to a new one, use less of your limit.
 ```
 
-*125 characters.* Changed for 0.9.101. **This is the `description` field in `extension/manifest.json`,
+*131 characters.* Changed for 0.9.103. **This is the `description` field in `extension/manifest.json`,
 verbatim.** Keep it that way — two copies of one sentence is how the last three
 surfaces drifted.
 
@@ -111,7 +111,7 @@ listing never linked to it. The same address is `homepage_url` in
   data usage, certifications — are **not** here. They are in `SUBMISSION.md`,
   and they are written to match this copy. If you change what the product reads
   or sends, all three files move in the same release.
-- Screenshots: `publishing/screenshots/`, rendered 2026-12-30 for 0.9.102 from
+- Screenshots: `publishing/screenshots/`, rendered 2026-12-30 for 0.9.103 from
   `scripts/screenshots/slides.html` — designed illustrations rather than
   captures, each footed `Illustrative demo`. Upload in filename order: the
   automatic message leads, because this copy does.

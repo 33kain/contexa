@@ -1,6 +1,6 @@
 # Store screenshots
 
-**Rendered 2026-12-30, for 0.9.102**, on the maintainer's Windows machine (`CX_CHANNEL=msedge`), from `scripts/screenshots/slides.html` by
+**Rendered 2026-12-30, for 0.9.103**, on the maintainer's Windows machine (`CX_CHANNEL=msedge`), from `scripts/screenshots/slides.html` by
 `node scripts/screenshots/render-slides.mjs`. Four PNGs, each exactly 1280×800,
 the size the Chrome Web Store takes without rescaling. The 0.9.95 set
 (2026-09-07) was authored elsewhere and only its PNGs landed here, so the rename
