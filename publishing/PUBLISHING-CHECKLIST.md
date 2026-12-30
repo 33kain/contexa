@@ -16,9 +16,9 @@ hosted mode is the default.
       defence; a hard spend cap is the only real backstop. Do this before the
       URL is public.
 - [ ] Set `DEFAULT_PROXY_URL` in `extension/background.js` to your deployed URL.
-- [ ] ⚠️ Replace `"https://*.workers.dev/*"` in `manifest.json` with your exact
-      host. A wildcard across a whole shared domain reads as over-broad
-      permission; one pinned host does not.
+- [ ] Leave the backend out of `host_permissions` in `manifest.json`. It answers with
+      CORS headers and needs none, and Chrome names every host in the install prompt.
+      `build.mjs` fails on any host but `https://claude.ai/*` (0.9.104).
 - [ ] Reload the extension and confirm suggestions work with the API key field
       **empty** — that's what your users will experience.
 
@@ -97,8 +97,9 @@ because that is what the extension works with. Nominative use is allowed;
 implying endorsement is not.
 
 - [x] ~~"Claude" appears nowhere in the extension **name**.~~ **Reversed, and
-      deliberately.** The shipped name is `CONTEXA for Claude - Your next message`
-      (0.9.103; `CONTEXA for Claude - Save tokens` from 0.9.95; it read `CONTEXA - Claude prompts, without the writing` when this
+      deliberately.** The shipped name is
+      `CONTEXA for Claude: next message, save tokens`
+      (0.9.104; `CONTEXA for Claude - Your next message` in 0.9.103; `CONTEXA for Claude - Save tokens` from 0.9.95; it read `CONTEXA - Claude prompts, without the writing` when this
       was reversed, and `CONTEXA for Claude - Every token earned` from 0.9.71).
       The word stayed through every one of those. The policy forbids implying
       endorsement, not naming the service
@@ -120,7 +121,7 @@ scrutiny.
       wording and why each one is declared).
 - [ ] The description states plainly that conversation text is never stored.
 - [ ] No permission is requested that the code doesn't use. Your manifest asks
-      for `storage` plus three hosts — nothing else. Keep it minimal; that
+      for `storage` plus one host, claude.ai (three until 0.9.104) — nothing else. Keep it minimal; that
       minimalism is your best argument in review.
 
 ## Phase 7 — submit

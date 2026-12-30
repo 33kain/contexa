@@ -139,8 +139,8 @@ are kept and used, and the shortfall is logged rather than shown on the card.
 
 ## Files
 
-- `manifest.json` — MV3, permissions: `storage` + host access to claude.ai and
-  api.anthropic.com only.
+- `manifest.json` — MV3, permissions: `storage` + host access to claude.ai only.
+- `welcome.html` — opened once, on a first install: reload claude.ai, open a chat, choose.
 - `content.js` — composer locator, reply watcher, session capture, the trigger
   chip, the row of moves, insert.
 - `next-message.js` — the automatic message: the question, the bubble, and

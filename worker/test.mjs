@@ -124,6 +124,21 @@ r = await w.fetch(new Request('https://x/v1/next-steps', {
 }), { ANTHROPIC_API_KEY: 'k', CX_KV: makeKV(), IP_SALT: 's' });
 t('originless request rejected', r.status === 403, String(r.status));
 
+/* 5c. a copy that is not from the store is refused, and can read why: the extension has no host
+   permission for this server since 0.9.104, so an answer without the header looks like a dead network.
+   A web page gets neither the call nor the answer. */
+{
+  const env = { ANTHROPIC_API_KEY: 'k', CX_KV: makeKV(), IP_SALT: 's', ALLOWED_EXTENSION_IDS: 'phhamigkjeeabbjncpmhkppkjccfglhb' };
+  const from = (origin, method = 'POST') => w.fetch(new Request('https://x/v1/next-steps', { method, headers: { 'content-type': 'application/json', 'x-cx-device': DEV, origin }, ...(method === 'POST' ? { body: '{}' } : {}) }), env);
+  const acao = x => x.headers.get('access-control-allow-origin');
+  let x = await from('chrome-extension://abc'); const why = await x.json();
+  t('a copy from elsewhere is refused, and can read the reason', x.status === 403 && why.error === 'forbidden_origin' && acao(x) === 'chrome-extension://abc');
+  x = await from('chrome-extension://abc', 'OPTIONS'); t('its preflight passes, so the reason arrives', x.status === 204 && acao(x) === 'chrome-extension://abc');
+  x = await from('https://evil.example'); t('a web page is refused and cannot read the answer', x.status === 403 && acao(x) === null);
+  x = await from('https://evil.example', 'OPTIONS'); t('and its preflight fails', acao(x) === null);
+  x = await from('chrome-extension://phhamigkjeeabbjncpmhkppkjccfglhb'); t('the store copy passes the gate', x.status === 400 && acao(x) === 'chrome-extension://phhamigkjeeabbjncpmhkppkjccfglhb');
+}
+
 /* 6. unknown route */
 r = await w.fetch(new Request('https://x/nope'), {});
 t('unknown route 404', r.status === 404, String(r.status));

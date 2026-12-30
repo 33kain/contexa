@@ -73,17 +73,8 @@ In `extension/background.js`, set:
 const DEFAULT_PROXY_URL = 'https://contexa-api.your-subdomain.workers.dev';
 ```
 
-And in `extension/manifest.json`, replace the placeholder host permission with
-your exact host (pinning the exact domain reads far better in review than a
-wildcard):
-
-```json
-"host_permissions": [
-  "https://claude.ai/*",
-  "https://api.anthropic.com/*",
-  "https://contexa-api.your-subdomain.workers.dev/*"
-]
-```
+The manifest needs no entry for it. The worker answers any extension with CORS headers, so the
+only host permission is `https://claude.ai/*`, and `build.mjs` fails if another one appears.
 
 ## 6. Lock it to your extension before launch
 

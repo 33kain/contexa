@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CONTEXA is installed</title>
+<link rel="icon" href="icons/icon32.png">
+<!-- Opened once, by background.js, on a first install and never on an update. No script: it only says what to do next. -->
+<style>
+  :root{color-scheme:light dark;--bg:#f3f0e9;--panel:#fbf9f5;--line:#d8d2c4;--text:#1b1915;--dim:#6b6558}
+  @media (prefers-color-scheme:dark){:root{--bg:#171512;--panel:#211e19;--line:#3a352c;--text:#f3f0e9;--dim:#a59d8b}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{padding:72px 24px;background:var(--bg);color:var(--text);font:17px/1.55 Figtree,"Segoe UI",system-ui,sans-serif}
+  main{max-width:600px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;letter-spacing:.14em}
+  h1{margin:40px 0 0;font-size:46px;font-weight:300;line-height:1.1;letter-spacing:-.02em}
+  ol{margin:36px 0 0;list-style:none;counter-reset:n}
+  li{position:relative;padding:20px 0 20px 48px;border-top:1px solid var(--line);counter-increment:n}
+  li::before{content:counter(n);position:absolute;left:4px;top:20px;color:var(--dim)}
+  li b{display:block;font-weight:600}
+  p{color:var(--dim)}
+  .go{display:inline-block;margin:28px 0 32px;padding:12px 26px;border-radius:12px;background:#ffcb2e;box-shadow:0 4px 0 #d79a00;color:#1d1a12;font-weight:600;text-decoration:none}
+  .foot{margin-top:14px;font-size:15px}
+  a{color:inherit}
+  :focus-visible{outline:2px solid currentColor;outline-offset:4px}
+</style>
+<main>
+  <div class="brand"><img src="icons/icon48.png" width="34" height="34" alt="">CONTEXA</div>
+  <h1>CONTEXA is installed.</h1>
+  <ol>
+    <li><b>Reload claude.ai.</b><p>Tabs that were open before the install do not have it yet.</p></li>
+    <li><b>Open a chat, or ask Claude something.</b><p>Once there is a reply of a few lines, a question appears above your message box.</p></li>
+    <li><b>Choose Turn on or Not now.</b><p>Turn on: your next message is waiting after each reply, and Tab puts it in the box. Not now: press the yellow button when you want ideas.</p></li>
+  </ol>
+  <a class="go" href="https://claude.ai/">Open claude.ai</a>
+  <p>You always press send yourself. Until you turn automatic messages on, nothing about your chat is sent unless you press a button.</p>
+  <p class="foot"><a href="options.html">Settings</a> &nbsp; <a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Privacy policy</a></p>
+  <p class="foot">Independent, not affiliated with Anthropic.</p>
+</main>
+</html>

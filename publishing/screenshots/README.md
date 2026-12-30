@@ -1,7 +1,7 @@
 # Store screenshots
 
-**Rendered 2026-12-30, for 0.9.103**, on the maintainer's Windows machine (`CX_CHANNEL=msedge`), from `scripts/screenshots/slides.html` by
-`node scripts/screenshots/render-slides.mjs`. Four PNGs, each exactly 1280×800,
+**Rendered 2026-12-30, frames 1-4 for 0.9.103 and frame 5 for 0.9.104**, on the maintainer's Windows machine (`CX_CHANNEL=msedge`), from `scripts/screenshots/slides.html` by
+`node scripts/screenshots/render-slides.mjs`. Five PNGs, each exactly 1280×800,
 the size the Chrome Web Store takes without rescaling. The 0.9.95 set
 (2026-09-07) was authored elsewhere and only its PNGs landed here, so the rename
 of the Start fresh button had nothing to edit; edit the HTML and re-render, never the PNGs.
@@ -10,7 +10,7 @@ of the Start fresh button had nothing to edit; edit the HTML and re-render, neve
 folder was a photograph of the real extension running in a real Chromium against
 a mock of claude.ai (see *The captured set this replaced*, below). This one is
 not: each frame is a composed slide — a headline, a claude.ai-shaped frame, the
-CONTEXA card in it — and every frame carries `Illustrative demo` in its footer,
+CONTEXA card in it — and every frame that draws the product carries `Illustrative demo` in its footer,
 which is the whole reason they can be honest. They show the product's behaviour
 and its actual copy; they are not evidence of a session that happened.
 
@@ -26,6 +26,7 @@ selectors. Only a live session proves those still match the site.
 | `2-asks-first.png` | It asks first. You decide. | the question that comes before it, in the extension's own words (`extension/test.mjs` compares them) |
 | `3-new-chat.png` | Long session? Keep going. | the label row on a long thread: the cost line and the **Same session, new chat** button |
 | `4-brief.png` | Same work, a lighter thread. | the measured pair and nothing else: 689k against 441, 9% against 3% of the five-hour limit |
+| `5-free.png` | Free. No account. | what people ask before they install: the daily numbers, what is sent and when, the licence. Draws no product. Its lines are the listing's claims: change them together |
 
 **Since 2026-12-30 the set is the website by day.** The owner found the green
 background and the many colours at odds with the yellow key, and asked for

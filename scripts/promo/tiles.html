@@ -10,7 +10,9 @@
   The headline, the example and the look are those of store screenshot 1
   (scripts/screenshots/slides.html): the website by day, its typeface and tokens, the
   bubble as extension/next-message.js draws it. Change them together. The small tile is
-  shown at half its size in places, so it carries the mark and the sentence only.
+  shown at half its size in places, so it carries the mark and the sentence only. Since 0.9.104 the
+  whole small tile is the key: it stands among other tiles, where paper reads as an empty card, and
+  the store asks for saturated colour and little white or light grey.
 
   No Anthropic wordmark or logo, anywhere. "Claude" is named the way the listing names it,
   as the site the extension works on, and nothing here reads as first-party.
@@ -31,10 +33,11 @@
   kbd{display:inline-block;margin-left:14px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;font:500 20px/32px Figtree;color:var(--dim)}
   .box{border:1px solid var(--line);background:var(--panel);color:var(--dim)}
 
-  #tile{width:440px;height:280px;padding:34px 36px}
-  #tile .wordmark{gap:14px;font-size:19px}
-  #tile .mascot{width:40px;height:40px}
-  #tile .tag{margin-top:52px;font-size:50px}
+  #tile{width:440px;height:280px;background:#d79a00;color:#1d1a12}
+  #tile .face{height:266px;padding:30px 34px;background:#ffcb2e}
+  #tile .wordmark{justify-content:space-between;font-size:19px;font-weight:600}
+  #tile .wordmark svg{width:62px;height:44px}
+  #tile .tag{margin-top:40px;font-size:48px;font-weight:400;line-height:1.06}
 
   #marquee{width:1400px;height:560px;padding:56px 80px}
   #marquee .wordmark{gap:20px;font-size:26px}
@@ -45,10 +48,10 @@
 </style>
 
 <!-- ============ small promo tile ============ -->
-<div class="board" id="tile">
-  <div class="wordmark"><svg class="mascot" viewBox="0 0 128 128" aria-hidden="true" data-cx-icon><rect x="3" y="7" width="122" height="119" rx="29" fill="#d79a00"/><rect x="3" y="2" width="122" height="112" rx="29" fill="#ffcb2e"/><g fill="none" stroke="#1d1a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg>CONTEXA</div>
+<div class="board" id="tile"><div class="face">
+  <div class="wordmark">CONTEXA<svg viewBox="18 26 92 64" aria-hidden="true"><g fill="none" stroke="#1d1a12" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M27 58H80"/><path d="M59 36L81 58L59 80"/><path d="M102 34V82"/></g></svg></div>
   <div class="tag">Your next<br>message, written.</div>
-</div>
+</div></div>
 
 <!-- ============ marquee promo tile ============ -->
 <div class="board" id="marquee">

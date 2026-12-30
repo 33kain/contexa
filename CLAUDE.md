@@ -8,7 +8,7 @@ CONTEXA is a Chrome extension (Manifest V3) for claude.ai. When Claude finishes 
 
 Three artifacts ship from this repo:
 
-- `extension/` — the Chrome extension. The version number's single home is `extension/manifest.json`, and so are the two Chrome Web Store fields that carry the positioning: `name` (`CONTEXA for Claude - Your next message`, 38 of the store's 45 characters) and `description` (131 of 132). Because those are store fields, rewording either is a version bump and a rebuild rather than a listing edit — which is what 0.9.95 and 0.9.103 were.
+- `extension/` — the Chrome extension. The version number's single home is `extension/manifest.json`, and so are the two Chrome Web Store fields that carry the positioning: `name` (`CONTEXA for Claude: next message, save tokens`, 45 of the store's 45 characters) and `description` (123 of 132). Because those are store fields, rewording either is a version bump and a rebuild rather than a listing edit — which is what 0.9.95 and 0.9.103 were, and part of 0.9.104.
 - `worker/` — a Cloudflare Worker that proxies to Anthropic for users without their own API key (enforces daily quotas, holds the real API key as a secret). It carries the same number in the `BUILD` constant in `worker/src/index.js`, which `/v1/health` reports so a deploy can be told from a no-op.
 **tokenbrake** — the Claude Code hooks package (shell-output trim, Read cap, `tokenbrake report`) — lived in
 `tokenbrake/` here until 2026-09-06 and is now its own repository, `33kain/tokenbrake`, split out with its history. It
@@ -63,6 +63,7 @@ where `<session>` was the eight-character prefix on the report's first line, com
 - the extension must still capture the session (`captureTurns()` inside `askNow`), without which every request is refused;
 - the shipped model name must agree across `background.js`, `worker/src/index.js`, and `worker/wrangler.toml`, and the worker's `BUILD` must equal the manifest version;
 - the cost-parity helpers `cachedSystem` and `usageOf` must be byte-identical in both files, and both call sites must still send the system prompt through `cachedSystem` (the own-key path did not until 0.9.72, and nothing but the bill could tell);
+- `host_permissions` is `https://claude.ai/*` and nothing else (0.9.104). Chrome names every host in the install prompt; the worker and `api.anthropic.com` answer with CORS headers and need none. Adding one back can switch the extension off for existing users until they accept it;
 - the model-default freeze guards: `DEFAULTS.model` in `options.js` and `background.js` must be `''` (a stored concrete model once froze installs on Haiku), the options page must not backfill an empty model field with the default, and the shipped model must not also appear in `SUPERSEDED_MODEL_DEFAULTS`.
 
 If you edit the system prompt, edit both files identically and run `npm run build` to verify before committing. The prompt is written once in a scratch file and injected into both, which is why they are byte-identical by construction rather than by discipline. `.claude/skills/edit-prompt/prompt.mjs` does the extract and inject; the `edit-prompt` skill is the procedure.

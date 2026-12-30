@@ -1,10 +1,11 @@
 <!doctype html>
 <!--
-  CONTEXA: the four Chrome Web Store screenshots, as HTML.
+  CONTEXA: the five Chrome Web Store screenshots, as HTML.
 
   Rendered to publishing/screenshots/*.png by render-slides.mjs, one 1280 x 800 board per
-  frame (#s1 .. #s4). These are designed illustrations, not captures: every frame says
-  "Illustrative demo" in its footer. The one measured thing, 689k against 441 and 9% against 3%,
+  frame (#s1 .. #s5). These are designed illustrations, not captures: every frame that draws the
+  product says "Illustrative demo" in its footer. Frame 5 draws nothing: it answers what people ask
+  before they install, and its four lines are the listing's own claims. The one measured thing, 689k against 441 and 9% against 3%,
   is the measurement in publishing/STORE-LISTING.md, and frame 4 says that it is measured.
 
   The look is the website's by day (publishing/WEBSITE-PROMPT.md): its typeface, its day
@@ -67,6 +68,11 @@
   .beam{height:5px;margin-top:14px;border-radius:5px;background:var(--line)}
   .beam.on{background:var(--key)}
   .meas{margin-top:54px;font-size:26px;line-height:1.5;color:var(--soft);white-space:nowrap}
+
+  .facts{position:absolute;left:72px;right:72px;bottom:112px}
+  .facts div{display:flex;align-items:baseline;gap:40px;padding:18px 0;border-top:1px solid var(--line);font-size:29px;line-height:1.35}
+  .facts dt{flex:none;width:300px;font-weight:500}
+  .facts dd{color:var(--soft)}
 </style>
 
 <svg width="0" height="0" style="position:absolute">
@@ -125,4 +131,18 @@
     <p class="meas">Measured: the same five messages used 9% of the five-hour limit before, 3% after.</p>
   </div>
   <p class="foot">Independent extension for claude.ai · Illustrative demo · Measured figures</p>
+</section>
+
+<!-- ============ 5: before you install ============ -->
+<section class="s" id="s5" data-file="5-free.png">
+  <div class="brand"><svg><use href="#logo"/></svg>CONTEXA</div>
+  <h1>Free. No account.</h1>
+  <p class="sub">Works on claude.ai and nowhere else.</p>
+  <dl class="facts">
+    <div><dt>Every day</dt><dd>20 automatic messages and 20 button presses</dd></div>
+    <div><dt>Until you turn it on</dt><dd>Nothing about your chat is sent unless you press a button</dd></div>
+    <div><dt>What is sent</dt><dd>Your messages and the latest reply go through our server to Anthropic, to write the suggestion. We don’t store them.</dd></div>
+    <div><dt>Open source</dt><dd>MIT license, no tracking, no ads</dd></div>
+  </dl>
+  <p class="foot">Independent extension for claude.ai</p>
 </section>

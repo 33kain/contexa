@@ -21,7 +21,7 @@
    which build is live. Deliberately independent of the extension's manifest
    version — they ship on separate paths and a worker fix should not force
    everyone to reinstall the extension. */
-const BUILD = '0.9.103';   // matches the extension generation this serves; every bump here has paid for itself by telling one deploy from another — 0.9.52 could not tell a pre-fork deploy from a post-fork one, 0.9.54 a pre-voice from a post-voice, 0.9.56 a pre-precedence-fix from a post-precedence-fix, and 0.9.58 is the first that must distinguish a worker that speaks moves from one that still speaks questions
+const BUILD = '0.9.104';   // matches the extension generation this serves; every bump here has paid for itself by telling one deploy from another — 0.9.52 could not tell a pre-fork deploy from a post-fork one, 0.9.54 a pre-voice from a post-voice, 0.9.56 a pre-precedence-fix from a post-precedence-fix, and 0.9.58 is the first that must distinguish a worker that speaks moves from one that still speaks questions
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 /* Sonnet 5 rather than Haiku, on measured evidence: in a controlled three-model
@@ -278,12 +278,11 @@ const CORS_BASE = {
 
 function corsHeaders(request, env) {
   const origin = request.headers.get('origin') || '';
-  const allowed = allowedOrigins(env);
-  // Only echo an origin we actually allow; never reflect arbitrary origins.
-  const allow = allowed.length === 0
-    ? (origin.startsWith('chrome-extension://') ? origin : '')
-    : (allowed.includes(origin) ? origin : '');
-  return allow ? { ...CORS_BASE, 'access-control-allow-origin': allow, vary: 'Origin' } : { ...CORS_BASE };
+  /* Any extension may READ an answer; a web page never can. This is not the gate: originAllowed() is,
+     and it refuses every copy but the store's with a 403 before a key, a body or a quota is touched.
+     Since 0.9.104 the extension holds no host permission for this server, so without this header a
+     copy from elsewhere could not read that 403 and would blame the network instead. */
+  return origin.startsWith('chrome-extension://') ? { ...CORS_BASE, 'access-control-allow-origin': origin, vary: 'Origin' } : { ...CORS_BASE };
 }
 
 function allowedOrigins(env) {
