@@ -1,6 +1,6 @@
 # Store screenshots
 
-**Rendered 2026-12-28, for 0.9.101**, on the maintainer's Windows machine (`CX_CHANNEL=msedge`), from `scripts/screenshots/slides.html` by
+**Rendered 2026-12-30, for 0.9.102**, on the maintainer's Windows machine (`CX_CHANNEL=msedge`), from `scripts/screenshots/slides.html` by
 `node scripts/screenshots/render-slides.mjs`. Four PNGs, each exactly 1280×800,
 the size the Chrome Web Store takes without rescaling. The 0.9.95 set
 (2026-09-07) was authored elsewhere and only its PNGs landed here, so the rename
@@ -22,21 +22,25 @@ selectors. Only a live session proves those still match the site.
 
 | File | Headline | Shows |
 |---|---|---|
-| `1-next-message.png` | Claude has answered. Your reply is written. | the automatic message in its bubble above the box |
+| `1-next-message.png` | Your next message, written. | the automatic message in its bubble above the box |
 | `2-asks-first.png` | It asks first. You decide. | the question that comes before it, in the extension's own words (`extension/test.mjs` compares them) |
-| `3-new-chat.png` | Long session? Keep going. | the cost line on a long thread and the **Same session, new chat** button |
-| `4-brief.png` | Same work. A lighter thread. | the brief landed in a new chat, not sent, beside the measured pair (689k against 441, 9% against 3% of the five-hour limit), labelled as measured |
+| `3-new-chat.png` | Long session? Keep going. | the label row on a long thread: the cost line and the **Same session, new chat** button |
+| `4-brief.png` | Same work, a lighter thread. | the measured pair and nothing else: 689k against 441, 9% against 3% of the five-hour limit |
 
-**0.9.101 put the automatic message first.** It is what a new user meets first,
-and the question stands right behind it because the message sends text without a
-press. The three frames of the row of moves are gone, the last of them at the
-owner's request on 2026-12-28. The trigger's side note, "Nothing goes to CONTEXA
-until you click", had stopped being true for everyone. The row still ships, for users
-who leave automatic messages off. All four tell one session, a quarterly sales report. Frame 4 is
-the only one with a real figure on it, and says so.
+**Since 2026-12-30 the set is the website by day.** The owner found the green
+background and the many colours at odds with the yellow key, and asked for
+something simpler. So: one palette on all four, one typeface (Figtree), one idea
+per frame, no drawn browser window, no motto line, and yellow only on the key and
+under the one number that matters. The store shows a frame about 600 px wide, so
+nothing a reader needs is set below 24 px. Paper rather than the night palette,
+because on the store's dark page a near-black frame loses its edge; paper stands
+clear on both. Frame 4 no longer draws the brief; its
+file name is kept so the upload order stays.
 
-Frame 1 is dark, 2 to 4 light, so the set shows the card following the
-host's theme without spending a frame on saying so.
+The automatic message comes first because it is what a new user meets first, and
+the question stands right behind it because the message sends text without a
+press. The row of moves still ships, for users who leave automatic messages off,
+but has had no frame since 2026-12-28, at the owner's request.
 
 **Update the stamp above whenever this set is remade.** Its absence has cost
 something before: the 0.9.58 set carried no date, so nobody noticed when commit

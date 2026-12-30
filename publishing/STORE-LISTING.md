@@ -43,43 +43,29 @@ surfaces drifted.
 ## Detailed description — 16,000 char limit
 
 ```
-Claude has just answered. Now what do you say? CONTEXA writes your next message for you: take it, change it or ignore it. You always send it yourself.
+YOUR NEXT MESSAGE, WRITTEN
 
-YOUR NEXT MESSAGE, ALREADY WRITTEN
+After each reply, one suggestion appears above the message box, based on the latest reply and on what you wrote in that chat. Press Tab to take it, or start typing and it is gone. You always send it yourself.
 
-After each reply, and when you come back to a chat, one suggestion appears in a small bubble above the message box. It is based on the reply and on what you wrote earlier in that chat, in your language and about as long as you usually write. Press Tab or click to put it in the box. Start typing and it is gone. Where it needs something only you know, it leaves a [blank] for you instead of making it up.
+It is off until you turn it on. Prefer to ask for ideas only when you want them? Press Not now, and use the yellow button instead.
 
-This is off until you turn it on. The extension asks first and tells you what it sends.
+LONG SESSION? KEEP GOING
 
-OR ONLY WHEN YOU ASK
+Every message re-reads the whole chat, so a long one uses up your limit faster. On a long chat a button appears: Same session, new chat. Press it, and a new chat opens with a short brief in the box: the goal, what is settled, what is still open. Read it, change it, send it.
 
-Prefer to choose? Press Not now, and use the yellow button above the box whenever you want ideas. You get up to four suggestions, each one a complete request in your own words. When nothing in the conversation calls for one, you get none.
+Measured on a live session of 689,000 tokens: the same five messages used 9% of the five-hour limit before, and 3% after.
 
-WHEN A CHAT GETS LONG
+FREE
 
-Each time you send something, the whole conversation is read again, so a long chat uses up your limit faster. Past about 12,000 tokens you see how much is re-read, next to a button: Same session, new chat. Press it to get a short brief with the goal, what is settled and what is still open. A new chat opens with the brief in the box, for you to read, edit and send. A brief is a summary, so on a thread where every detail still matters, stay.
-
-Measured on a live session of 689,000 tokens: five messages used 9% of the five-hour usage limit in the long chat, and the same five used 3% after the brief.
-
-HOW TO USE IT
-
-1. Install the extension and open a conversation on claude.ai.
-2. When a reply finishes, press Turn on or Not now.
-3. Turned on: press Tab to take the suggestion, edit it if you like, and send it.
-4. On a long chat, press Same session, new chat, and read the brief before you send it.
-
-It is free: 20 automatic messages and 20 presses of the button a day. No account, no sign-up, no API key needed.
+20 automatic messages and 20 presses of the button a day. No account, no API key needed.
 
 PRIVACY
 
-• It runs only on claude.ai.
-• With automatic messages off, nothing about your conversation is sent until you press a button.
-• With them on, what you wrote in the open chat and the latest reply are sent after each reply and when you open a chat. You can turn this off at any time in the settings.
-• What is sent goes to our server, which passes it to Anthropic to write the suggestion and does not store it. If you add your own API key, it goes straight from your browser to Anthropic instead, and the key is stored only on your device.
-• The most that is ever sent: 40 of your messages, 12,000 characters in total, and 6,000 characters of the latest reply. Earlier replies are never sent.
-• To read your side of a long conversation whole, the extension asks the site's own API from your browser, with your existing login.
-• It also reads the text in the message box, to know when you have sent something and to stay out of your way while you type. That text stays on your device, in memory, and is never stored or sent.
-• No tracking, no analytics, no advertising, and nothing sold or shared.
+• CONTEXA runs only on claude.ai. Until you turn automatic messages on, nothing about your chat is sent unless you press a button.
+• With them on, your messages in the open chat and the latest reply are sent after each reply and when you open a chat. You can turn this off at any time.
+• They go to our server, which passes them to Anthropic to write the suggestion and does not store them. With your own API key they go straight to Anthropic.
+• To read a long chat whole, the extension asks the site for it from your browser, with your existing login. What you type in the message box is read only on your device, and never stored or sent.
+• No tracking, no analytics, no ads.
 
 Privacy policy: https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md
 Source code: https://github.com/33kain/contexa
@@ -89,6 +75,10 @@ CONTEXA is an independent project. It is not affiliated with, endorsed by, or sp
 
 **The last line is mandatory and must never be softened**, whatever else in
 this file changes.
+
+**Kept short on purpose.** Halved on 2026-12-30 at the owner's request. The store prints the
+short description right above this text, so it does not open by saying the same thing again.
+The exact limits (40 messages, 12,000 and 6,000 characters) are in `publishing/PRIVACY.md`.
 
 **Keep names rare.** The store counts "unnatural repetition of the same keyword more
 than 5 times" as keyword spam (Listing Requirements, read 2026-12-28). The text said
@@ -121,7 +111,7 @@ listing never linked to it. The same address is `homepage_url` in
   data usage, certifications — are **not** here. They are in `SUBMISSION.md`,
   and they are written to match this copy. If you change what the product reads
   or sends, all three files move in the same release.
-- Screenshots: `publishing/screenshots/`, rendered 2026-12-28 for 0.9.101 from
+- Screenshots: `publishing/screenshots/`, rendered 2026-12-30 for 0.9.102 from
   `scripts/screenshots/slides.html` — designed illustrations rather than
   captures, each footed `Illustrative demo`. Upload in filename order: the
   automatic message leads, because this copy does.
