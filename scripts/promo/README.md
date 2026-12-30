@@ -25,7 +25,8 @@ the screenshot renderer in `scripts/lib/render-png.mjs`.
 - `tiles.html` — the two boards, as HTML. The headline, the example and the
   message are those of store screenshot 1 (`scripts/screenshots/slides.html`), and
   the bubble is drawn the way `extension/next-message.js` draws it, so the tiles
-  and the screenshots describe one product. Change them together.
+  and the screenshots describe one product. Change them together. The small tile is the
+  yellow key itself since 0.9.104.
 - `render.mjs` — screenshots each board, checks the exact dimensions, checks
   that nothing spilled past an edge or onto the footer, and re-encodes the
   PNG as 24-bit RGB with no alpha channel (what the store asks for, and not

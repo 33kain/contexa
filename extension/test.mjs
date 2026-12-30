@@ -23,8 +23,10 @@ function load({ storage = {}, session = {} } = {}) {
   const writes = [];
   const listeners = { message: [], installed: [], startup: [] };
   const requests = [];
+  const opened = [];
 
   const chrome = {
+    tabs: { async create(o) { opened.push(o.url); } },
     storage: {
       local: {
         async get(defaults) {
@@ -55,7 +57,8 @@ function load({ storage = {}, session = {} } = {}) {
       onMessage: { addListener: f => listeners.message.push(f) },
       onInstalled: { addListener: f => listeners.installed.push(f) },
       onStartup: { addListener: f => listeners.startup.push(f) },
-      openOptionsPage() {}
+      openOptionsPage() {},
+      getURL: p => 'chrome-extension://id/' + p
     },
     action: { onClicked: { addListener() {} } }
   };
@@ -89,9 +92,9 @@ function load({ storage = {}, session = {} } = {}) {
   const send = (msg) => new Promise(resolve => {
     listeners.message[0](msg, {}, resolve);
   });
-  const fire = async (kind) => { for (const f of listeners[kind]) await f(); };
+  const fire = async (kind, details) => { for (const f of listeners[kind]) await f(details); };
 
-  return { store, sess, writes, requests, send, fire, sandbox };
+  return { store, sess, writes, requests, opened, send, fire, sandbox };
 }
 
 const fails = [];
@@ -169,6 +172,21 @@ const TURNS = [
   h.store.model = 'claude-haiku-4-5';
   await h.fire('startup');
   t('onStartup runs the migration', h.store.model === '', h.store.model);
+}
+
+/* ---- 0.9.104 - what a new user sees: one host in Chrome's prompt, then one page ---- */
+{
+  const mf = JSON.parse(readFileSync('./manifest.json', 'utf8')), page = readFileSync('./welcome.html', 'utf8'), nm = readFileSync('./next-message.js', 'utf8');
+  t('the install prompt names claude.ai and nothing else', mf.host_permissions.join() === 'https://claude.ai/*' && !mf.optional_host_permissions && mf.permissions.join() === 'storage');
+  const h = load({ storage: {} }); await settle();
+  await h.fire('startup'); await h.fire('installed', { reason: 'update' }); await h.fire('installed', { reason: 'chrome_update' });
+  t('an update opens nothing', h.opened.length === 0, h.opened.join());
+  await h.fire('installed', { reason: 'install' });
+  t('a first install opens the welcome page, once', h.opened.join() === 'chrome-extension://id/welcome.html', h.opened.join());
+  t('it says to reload the tabs that were already open', /Reload claude\.ai/.test(page));
+  t('it names the two answers the question really offers', ['Turn on', 'Not now'].every(x => nm.includes("textContent: '" + x + "'") && page.includes(x)));
+  t('it says what is sent before the user has said yes', page.includes('Until you turn automatic messages on, nothing about your chat is sent unless you press a button.'));
+  t('it runs no script and loads nothing from elsewhere', !/<script|\son\w+=/i.test(page) && !/(src|url\()\s*=?\s*["']?https?:/i.test(page));
 }
 
 /* ---- 8. ping and getConfig name the model -------------------------------- */
@@ -740,7 +758,7 @@ const TURNS = [
     shapes(svg).length > 0 && shapes(svg) === shapes(readFileSync(`../store-assets/${file}.svg`, 'utf8')));
   }
   t('and the old star is gone from everything the extension draws',
-    ['./content.js', './next-message.js', './options.html', './options.js'].every(f => !readFileSync(f, 'utf8').includes('✦')));
+    ['./content.js', './next-message.js', './options.html', './options.js', './welcome.html'].every(f => !readFileSync(f, 'utf8').includes('✦')));
 }
 
 /* ---- v0.9.46: the scroll watcher, actually run --------------------------
@@ -1029,7 +1047,7 @@ const TURNS = [
   /* 0.9.101 was rejected for keyword spam: the listing file went into the description with its notes, and
      the store's own example of spam is one keyword more than five times. */
   const { storeText } = await import('../scripts/store-text.mjs'), texts = storeText(), full = texts[0][2];
-  t('every store text fits its field', texts.length === 7 && texts.every(([, max, x]) => x.length > 100 && x.length <= max), texts.map(x => x[2].length).join(' '));
+  t('every store text fits its field', texts.length === 4 && texts.every(([, max, x]) => x.length > 100 && x.length <= max), texts.map(x => x[2].length).join(' '));
   t('and carries no notes from the file it is kept in', texts.every(([, , x]) => !/`|\*\*|^#|\n#|0\.9\.\d|STORE-LISTING|SUBMISSION/.test(x)));
   t('no name stands in the description more than five times', ['contexa', 'claude', 'anthropic'].every(n => full.toLowerCase().split(n).length - 1 <= 5), ['contexa', 'claude', 'anthropic'].map(n => full.toLowerCase().split(n).length - 1).join(' '));
   t('and it ends with the line that says whose product it is not', full.endsWith('It is not affiliated with, endorsed by, or sponsored by Anthropic.'));

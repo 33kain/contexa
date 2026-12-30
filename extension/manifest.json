@@ -1,16 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "CONTEXA for Claude - Your next message",
-  "version": "0.9.103",
-  "description": "Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it to a new one, use less of your limit.",
+  "name": "CONTEXA for Claude: next message, save tokens",
+  "version": "0.9.104",
+  "description": "Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Continue in a new one and save tokens.",
   "homepage_url": "https://contexa-website.pages.dev/",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://claude.ai/*",
-    "https://api.anthropic.com/*",
-    "https://contexa-api.michu110899.workers.dev/*"
+    "https://claude.ai/*"
   ],
   "background": {
     "service_worker": "background.js"

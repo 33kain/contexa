@@ -89,8 +89,7 @@
 <h2 id="permissions">What the extension asks the browser for.</h2>
 <ul>
   <li>Access to <code>claude.ai</code>, to read the page and draw the card, and to ask claude.ai's own API for the conversation from your browser. One cookie value, the id of the organisation you are working in, is read to address that API and never sent anywhere else. It runs on no other site.</li>
-  <li>Access to <code>api.anthropic.com</code>, used only when you supply your own key.</li>
-  <li>Access to the CONTEXA backend, the default path.</li>
+  <li>Nothing else. The calls to the CONTEXA backend, or to <code>api.anthropic.com</code> with your own key, need no permission, so since version 0.9.104 the install prompt names <code>claude.ai</code> alone.</li>
   <li>Local storage, for the settings kept on your device: on or off, your answer about automatic messages, your API key if you add one, the backend URL and a model name (both advanced settings), and the device token.</li>
 </ul>
 
@@ -113,7 +112,7 @@
 
 <footer class="foot w">
   <p><span>Independent project, not affiliated with, endorsed by, or sponsored by Anthropic.</span><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/notes/">Notes</a><a href="https://github.com/33kain/contexa">GitHub</a></p>
-  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.103 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
+  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.104 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
 </footer>
 </body>
 </html>

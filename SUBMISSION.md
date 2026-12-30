@@ -71,9 +71,13 @@ sends ever changes, both move in the same release, along with
   automatic message: it sends text without a press for users who turned that on, and
   the fields 0.9.100 was reviewed with say it never does. Worker at 0.9.102 the same day.
 - **0.9.102 live 2026-12-29** (the store page shows that version and date).
-- **0.9.103 goes up next**: the new name and short description, the shorter detailed
-  description, four new screenshots and both promo tiles. What the extension reads
-  and sends has not changed, so the fields below stay as they are.
+- **0.9.104 goes up in place of 0.9.103**, which is not on the store page as of 2026-12-30.
+  If 0.9.103 is waiting for review, withdraw it first, as 0.9.97 was. The upload carries
+  the new name and both descriptions, five new screenshots and both promo tiles. What the
+  extension reads and sends has not changed. **The host permission field has**: two of
+  the three addresses are gone from the manifest, so paste `store-text/4-host-permission.txt` again.
+- **Deploy the worker before the upload** this time: 0.9.104 has no host permission for it,
+  and only the new worker lets a copy that is not from the store read why it is refused.
 - **Visibility: PUBLIC** as of 2026-08-26. The control was greyed out for days
   and finally unlocked.
 - **`ALLOWED_EXTENSION_IDS` pinned to `phhamigkjeeabbjncpmhkppkjccfglhb`** —
@@ -143,59 +147,23 @@ this is transmitted to us.
 
 `https://claude.ai/*`
 ```
-This is the only site the extension operates on and is essential to its single
-purpose. The content script detects when a Claude reply has finished rendering
-and reads the text of that reply. Nothing is transmitted at that point unless the
-user has turned automatic messages on. The extension uses the reply and the
-user's own messages in that conversation — their messages only, never Claude's
-earlier replies, and bounded to 40 messages and 12,000 characters — to write
-suggested next messages, either when the user presses its button or, after the
-user has pressed "Turn on" in the in-page question, after each reply and when a
-chat is opened. It also reads the text in the page's message box, on the device
-only, to recognise a message the user has just sent and not to cover their typing;
-that text is held in memory and never stored or transmitted. Only a suggestion the
-user takes, with Tab or a click, is placed in the page's message box. The extension never submits a message.
+This is the only site the extension runs on and the only host it asks for. The content
+script reads Claude's finished reply and the user's own messages in that conversation
+(at most 40 messages and 12,000 characters, never Claude's earlier replies) to write a
+suggested next message. It does so when the user presses its button or, only after the
+user has pressed "Turn on" in the in-page question, after each reply and when a chat is
+opened. It also reads the text in the message box, on the device only, never stored or
+sent. A suggestion goes into the box only when the user takes it. The extension never
+submits a message.
+
+That text is sent to our own backend, which passes it to Anthropic's API and stores
+none of it, or straight to Anthropic's API if the user adds their own key. Both answer
+with CORS headers, so no host permission is requested for them.
 ```
 
-`https://api.anthropic.com/*`
-```
-Used only when the user has chosen to supply their own Anthropic API key. In that
-mode the extension calls the Anthropic Messages API directly from the browser, so
-the user's key and conversation text never pass through any server of ours.
-```
-
-`https://contexa-api.michu110899.workers.dev/*`
-```
-The extension's own backend, for users who have not supplied their own API key.
-It is contacted when the user presses the extension's button, and, only if the
-user has turned automatic messages on, after each reply and when a chat is
-opened. It receives the user's own
-messages from the current conversation and the reply just received — never
-Claude's earlier replies, and bounded to 40 messages and 12,000 characters —
-forwards them to Anthropic's API, returns the result, and stores none of it.
-```
-
-**When the dashboard shows one *Host permission justification* field** instead of one
-per address, this covers all three in its 1,000 characters:
-
-`all hosts in one field`
-```
-https://claude.ai/* is the only site the extension runs on. The content script reads
-Claude's finished reply and the user's own messages in that conversation (at most 40
-messages and 12,000 characters, never Claude's earlier replies) to write a suggested
-next message. It does so when the user presses its button or, only after the user has
-pressed "Turn on" in the in-page question, after each reply and when a chat is opened.
-It also reads the text in the message box, on the device only, never stored or sent. A
-suggestion goes into the box only when the user takes it. The extension never submits
-a message.
-
-https://contexa-api.michu110899.workers.dev/* is our own backend, for users without an
-API key. It receives only that text, passes it to Anthropic's API, returns the result
-and stores none of it.
-
-https://api.anthropic.com/* is used only if the user adds their own Anthropic API key.
-Requests then go straight from the browser and never pass through our server.
-```
+**One host since 0.9.104.** Until then the manifest also listed `api.anthropic.com` and our
+backend, and Chrome's install prompt named all three. Neither needs a permission. The second
+paragraph stays, because a reviewer will see those two calls in the code.
 
 ## Data usage — declare these three, and only these three
 
@@ -281,7 +249,7 @@ checkable in the source, which is why it is safe to say plainly.
 
 ## The name, and the one policy call worth remembering
 
-Shipped name: **`CONTEXA for Claude - Your next message`** (0.9.103; `CONTEXA for Claude - Save tokens` from 0.9.95, `CONTEXA for Claude - Every token earned` until 0.9.94).
+Shipped name: **`CONTEXA for Claude: next message, save tokens`** (0.9.104; `CONTEXA for Claude - Your next message` in 0.9.103, `CONTEXA for Claude - Save tokens` from 0.9.95, `CONTEXA for Claude - Every token earned` until 0.9.94).
 
 An earlier version of this file argued "Claude" must be absent from the name.
 **That was over-cautious.** The impersonation policy is about false endorsement —

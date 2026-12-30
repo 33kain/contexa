@@ -29,9 +29,9 @@ sends you back over an answer you have already read.
 No account, no API key, free to use. Nothing overlays your composer, nothing
 scores your writing, and nothing appears unless it's real.
 
-In the Chrome Web Store it is **CONTEXA for Claude - Your next message**, because
-that is what it does first. On a long thread the biggest saving is the message you
-never have to send, which is what **Same session, new chat** below is for. The rule
+In the Chrome Web Store it is **CONTEXA for Claude: next message, save tokens**:
+first what it does after every reply, then what it does on a long thread, where
+**Same session, new chat** below carries the work into a fresh one. The rule
 behind that, *every token earned*, is in
 [`docs/token-savings-thesis.md`](docs/token-savings-thesis.md).
 
@@ -147,8 +147,8 @@ curl https://YOUR-WORKER-HOST/v1/health
 On Windows PowerShell use `npx.cmd` and `curl.exe`, and generate the salt with
 `[guid]::NewGuid().ToString('N')`.
 
-Then set `DEFAULT_PROXY_URL` in `extension/background.js` and the matching entry
-in `extension/manifest.json`'s `host_permissions`.
+Then set `DEFAULT_PROXY_URL` in `extension/background.js`. The manifest needs no entry
+for it: the worker answers with CORS headers, so the extension asks for claude.ai only.
 
 ### Secrets
 
@@ -262,7 +262,7 @@ See [`publishing/PUBLISHING-CHECKLIST.md`](publishing/PUBLISHING-CHECKLIST.md).
 Two known review risks are called out there: implied affiliation and the data
 handling disclosures required when transmitting personal communications. On the
 first, note what the checklist actually concluded — "Claude" **stays** in the
-name (`CONTEXA for Claude - Your next message`), because the policy forbids implying
+name (`CONTEXA for Claude: next message, save tokens`), because the policy forbids implying
 endorsement, not naming the service an extension works with, and dropping the
 word cost the most obvious search term against a speculative risk.
 

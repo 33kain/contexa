@@ -24,7 +24,6 @@ const VERSION = JSON.parse(readFileSync(join(SRC, 'manifest.json'), 'utf8')).ver
 if (!/^\d+\.\d+\.\d+$/.test(String(VERSION || '')))
   throw new Error('extension/manifest.json has no usable version: ' + JSON.stringify(VERSION));
 const OUT = 'build-ready';
-const HOST = BACKEND.replace(/\/+$/, '') + '/*';
 
 mkdirSync(join(OUT, 'icons'), { recursive: true });
 
@@ -45,18 +44,13 @@ bg = bg.replace(
 );
 writeFileSync(join(OUT, 'background.js'), bg);
 
-/* --- manifest.json: version + exact host pin ------------------------------- */
+/* --- manifest.json: version ------------------------------------------------ */
 const mf = JSON.parse(readFileSync(join(SRC, 'manifest.json'), 'utf8'));
 mf.version = VERSION;
-// An exact host reads far better in store review than a *.workers.dev wildcard.
-mf.host_permissions = mf.host_permissions.map(h =>
-  h.includes('workers.dev') ? HOST : h
-);
-if (!mf.host_permissions.includes(HOST)) mf.host_permissions.push(HOST);
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(mf, null, 2) + '\n');
 
 /* --- everything else copies verbatim -------------------------------------- */
-for (const f of ['content.js', 'next-message.js', 'options.html', 'options.js', 'README.md']) {
+for (const f of ['content.js', 'next-message.js', 'options.html', 'options.js', 'welcome.html', 'README.md']) {
   copyFileSync(join(SRC, f), join(OUT, f));
 }
 for (const f of readdirSync(join(SRC, 'icons'))) {
@@ -72,9 +66,12 @@ const outOpts = readFileSync(join(OUT, 'options.js'), 'utf8');
 if (!outBg.includes(`'${BACKEND}'`)) fails.push('backend URL not baked into background.js');
 if (/YOUR-SUBDOMAIN/.test(outBg.replace(/\/YOUR-SUBDOMAIN\/\.test/g, '')))
   fails.push('placeholder host left in background.js outside the guard regex');
-if (!outMf.includes(HOST)) fails.push('exact host not pinned in manifest');
-if (/workers\.dev\/\*"/.test(outMf) && !outMf.includes(HOST))
-  fails.push('wildcard workers.dev host still present');
+/* Chrome's install prompt names every host here. Until 0.9.104 it read "Read and change your data on
+   api.anthropic.com, claude.ai, and contexa-api.<account>.workers.dev", for two servers that answer
+   with CORS headers and need no permission. Adding a host back is not free: an update that asks for
+   more can be switched off by Chrome until each user accepts it. */
+if (JSON.stringify(JSON.parse(outMf).host_permissions) !== '["https://claude.ai/*"]')
+  fails.push('host_permissions must be claude.ai alone: every other host is named in the install prompt');
 if (JSON.parse(outMf).version !== VERSION) fails.push('manifest version wrong');
 
 /* The prompt lives in two places (extension + worker) and MUST be byte-identical,
@@ -318,7 +315,7 @@ function zipEntries(entries) {
 }
 
 const zipName = `contexa-v${VERSION}.zip`;
-const shipFiles = ['manifest.json', 'background.js', 'content.js', 'next-message.js', 'options.html', 'options.js', 'README.md'];
+const shipFiles = ['manifest.json', 'background.js', 'content.js', 'next-message.js', 'options.html', 'options.js', 'welcome.html', 'README.md'];
 const iconFiles = readdirSync(join(OUT, 'icons')).sort().map(f => 'icons/' + f);
 const entries = [...shipFiles, ...iconFiles].map(name => ({
   name, data: readFileSync(join(OUT, ...name.split('/')))

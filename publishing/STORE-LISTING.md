@@ -12,13 +12,14 @@ Nothing outside the repo is a copy of it. Earlier texts are in git history.
 ## Name — 45 char limit
 
 ```
-CONTEXA for Claude - Your next message
+CONTEXA for Claude: next message, save tokens
 ```
 
-*38 characters, 7 under the limit.* Byte-identical to `name` in
+*45 characters, exactly the limit.* Byte-identical to `name` in
 `extension/manifest.json`. The line after the brand says
-what the product does first, in the words of the site and of screenshot 1. It was
-"Save tokens" from 0.9.95 to 0.9.102; "Claude" stays in the name because it is the
+what the product does first, in the words of the site and of screenshot 1, and then
+what it does on a long chat, in the words people search the store with. It was
+"Save tokens" from 0.9.95 to 0.9.102, and "Your next message" in 0.9.103; "Claude" stays in the name because it is the
 single most obvious search term, and "for Claude" is the third-party form —
 the product is not first-party and the description says so.
 
@@ -31,10 +32,10 @@ the one policy call worth remembering".
 ## Short description — 132 char limit
 
 ```
-Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Carry it to a new one, use less of your limit.
+Writes your next message on claude.ai: take it or ignore it, you send it. Long chat? Continue in a new one and save tokens.
 ```
 
-*131 characters.* Changed for 0.9.103. **This is the `description` field in `extension/manifest.json`,
+*123 characters.* Changed for 0.9.104. **This is the `description` field in `extension/manifest.json`,
 verbatim.** Keep it that way — two copies of one sentence is how the last three
 surfaces drifted.
 
@@ -45,15 +46,15 @@ surfaces drifted.
 ```
 YOUR NEXT MESSAGE, WRITTEN
 
-After each reply, one suggestion appears above the message box, based on the latest reply and on what you wrote in that chat. Press Tab to take it, or start typing and it is gone. You always send it yourself.
+After each reply, one suggested prompt appears above the message box, based on the latest reply and on what you wrote in that chat. Press Tab to take it, or start typing and it is gone. You always send it yourself.
 
 It is off until you turn it on. Prefer to ask for ideas only when you want them? Press Not now, and use the yellow button instead.
 
-LONG SESSION? KEEP GOING
+LONG CHAT? CONTINUE IN A NEW ONE AND SAVE TOKENS
 
-Every message re-reads the whole chat, so a long one uses up your limit faster. On a long chat a button appears: Same session, new chat. Press it, and a new chat opens with a short brief in the box: the goal, what is settled, what is still open. Read it, change it, send it.
+Every message re-reads the whole chat, so a long one uses up your usage limit faster. On a long chat a button appears: Same session, new chat. Press it, and a new chat opens with a short brief in the box: the goal, what is settled, what is still open. Read it, change it, send it.
 
-Measured on a live session of 689,000 tokens: the same five messages used 9% of the five-hour limit before, and 3% after.
+Measured on one live session of 689,000 tokens: the same five messages used 9% of the five-hour limit before, and 3% after.
 
 FREE
 
@@ -88,7 +89,8 @@ CONTEXA 17 times until 0.9.102. `extension/test.mjs` allows five for each name.
 
 ## Category
 
-**Productivity.** Secondary, if offered: Workflow & Planning.
+**Productivity, Workflow & Planning**, as the live page shows it (2026-12-30). The store has no
+field for tags: words work only through the name and the two descriptions.
 
 ---
 
@@ -111,9 +113,9 @@ listing never linked to it. The same address is `homepage_url` in
   data usage, certifications — are **not** here. They are in `SUBMISSION.md`,
   and they are written to match this copy. If you change what the product reads
   or sends, all three files move in the same release.
-- Screenshots: `publishing/screenshots/`, rendered 2026-12-30 for 0.9.103 from
+- Screenshots: `publishing/screenshots/`, five frames, rendered 2026-12-30 (1-4 for 0.9.103, 5 for 0.9.104) from
   `scripts/screenshots/slides.html` — designed illustrations rather than
-  captures, each footed `Illustrative demo`. Upload in filename order: the
+  captures, footed `Illustrative demo` where they draw the product. Upload in filename order: the
   automatic message leads, because this copy does.
 - The live listing went to 0.9.68 on 2026-09-01. Check it against this file
   before pasting; this file is what it is supposed to say.

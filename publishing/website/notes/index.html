@@ -52,6 +52,7 @@
 
 <h2 id="versions">By version, newest first.</h2>
 <dl class="rows">
+  <div><dt>0.9.104</dt><dd>Chrome's install prompt named three hosts, and two of them needed no permission: the backend and Anthropic's API both accept the call without one. Now it names claude.ai alone. A first install opens one page that says what to do next, because a claude.ai tab that was already open stays without CONTEXA until it is reloaded. The name says both halves, the next message and the long chat. What is read and sent does not change.</dd></div>
   <div><dt>0.9.103</dt><dd>The name says what CONTEXA does first: <em>CONTEXA for Claude - Your next message</em>. Since 0.9.101 it opens with the message, while the name still sold the long thread. The short description says "use less of your limit" where it said "save tokens". Both are store fields, so the wording is a package version. Nothing the extension does changes.</dd></div>
   <div><dt>0.9.102</dt><dd>The star beside the name on the page is the Tab key too, so every place CONTEXA marks as its own carries one mark. Nothing it does changes.</dd></div>
   <div><dt>0.9.101</dt><dd>CONTEXA can write one message by itself, after each reply and when you open a chat. That means sending text without a press, so it asks first, and the service worker refuses the request until the answer is yes. The first design put grey text inside the message box, where it ran over claude.ai's own; it is a bubble above the box now. The app icon and the button above the box are the Tab key now, the key that takes the message.</dd></div>
@@ -111,12 +112,12 @@
 </ul>
 
 <h2 id="status">Status.</h2>
-<p>Version 0.9.103 is the number in the extension's manifest and in the worker's <code>BUILD</code> constant; the worker's <code>/v1/health</code> reports it with the model and the limit, so a deploy can be told from a no-op. The shipped model on both paths is <code>claude-sonnet-5</code>, and <code>claude-sonnet-5-6</code> for the automatic message. The open questions of the field test are how often a press earns nothing, and how much of a long thread a brief actually replaces.</p>
+<p>Version 0.9.104 is the number in the extension's manifest and in the worker's <code>BUILD</code> constant; the worker's <code>/v1/health</code> reports it with the model and the limit, so a deploy can be told from a no-op. The shipped model on both paths is <code>claude-sonnet-5</code>, and <code>claude-sonnet-5-6</code> for the automatic message. The open questions of the field test are how often a press earns nothing, and how much of a long thread a brief actually replaces.</p>
 </main>
 
 <footer class="foot w">
   <p><span>Independent project, not affiliated with, endorsed by, or sponsored by Anthropic.</span><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/notes/">Notes</a><a href="https://github.com/33kain/contexa">GitHub</a></p>
-  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.103 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
+  <p><span>Nothing on this site is loaded from anywhere else, and nothing is measured.</span>Version 0.9.104 <a href="https://github.com/33kain/contexa/blob/main/LICENSE">MIT</a><a href="https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md">Full privacy policy</a><a href="https://github.com/33kain/contexa/blob/main/CHANGELOG.md">Changelog</a></p>
 </footer>
 </body>
 </html>

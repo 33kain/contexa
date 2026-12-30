@@ -43,6 +43,12 @@ chrome.runtime.onInstalled.addListener(migrateStoredModel);
 chrome.runtime.onStartup.addListener(migrateStoredModel);
 migrateStoredModel();   // MV3 workers are torn down constantly; cheap and safe to repeat
 
+/* 0.9.104 - a first install opens one page that says what to do next. claude.ai tabs that were already
+   open do not carry the extension until they are reloaded, so without it a new user sees nothing. */
+chrome.runtime.onInstalled.addListener(({ reason } = {}) => {
+  if (reason === 'install') chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+});
+
 /* An anonymous per-install token so the proxy can apply a daily quota without
    knowing who anyone is. Not tied to the user, the browser profile, or claude.ai. */
 async function getDeviceToken() {

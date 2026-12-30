@@ -9,6 +9,40 @@ backend's live version separately so a deploy can be told from a no-op.
 
 ---
 
+## 0.9.104 — Extension + Worker (one site in the install prompt, a page after the install, both halves in the name)
+
+*Chrome now asks for claude.ai and nothing else, and a first install opens a page that says what to do next.*
+
+**The install prompt.** It read "Read and change your data on api.anthropic.com, claude.ai,
+and contexa-api.michu110899.workers.dev". The last two were never needed: both servers answer
+with CORS headers. `host_permissions` is now claude.ai alone, and `build.mjs`, which used to
+add the backend's host, fails if any other host appears. Taking hosts away asks nothing of
+existing users. Putting one back would: Chrome can switch the extension off until they accept.
+
+**The worker, for the same reason.** It sent the CORS header only to the store copy. Without
+a host permission, any other copy could not have read its own 403, and "this copy was not
+installed from the Chrome Web Store" would have turned into a network error. Every extension
+may now read the answer; the gate that refuses it is unchanged, and a web page still gets
+nothing. **Deploy the worker before the store upload.**
+
+**After the install.** Nothing used to happen, and a claude.ai tab that was already open stays
+without CONTEXA until it is reloaded, so a new user could conclude that it does not work.
+`welcome.html` says three things: reload, open a chat, choose. It opens on a first install
+only, never on an update, and runs no script.
+
+**The name** is *CONTEXA for Claude: next message, save tokens* (45 of 45), and the short
+description ends "Continue in a new one and save tokens" (123 of 132). 0.9.103 had dropped *save
+tokens*, which turned out to be the phrase the store finds us by. That version is not on the
+store page as of 2026-12-30.
+
+**The store page.** A fifth screenshot answers what people ask before they install: free, no
+account, what is sent and when. The small promo tile is the yellow key itself, because paper
+looked like an empty card among other tiles.
+
+What the extension reads and sends has not changed.
+
+---
+
 ## 0.9.103 — Extension (the store name says what it does first; worker build number only)
 
 *In the store and on the extensions page it is now CONTEXA for Claude - Your next message.*
