@@ -8,7 +8,7 @@ CONTEXA is a Chrome extension (Manifest V3) for claude.ai. When Claude finishes 
 
 Three artifacts ship from this repo:
 
-- `extension/` — the Chrome extension. The version number's single home is `extension/manifest.json`, and so are the two Chrome Web Store fields that carry the positioning: `name` (`CONTEXA for Claude - Save tokens`, 32 of the store's 45 characters) and `description` (127 of 132). Because those are store fields, rewording either is a version bump and a rebuild rather than a listing edit — which is what 0.9.95 was.
+- `extension/` — the Chrome extension. The version number's single home is `extension/manifest.json`, and so are the two Chrome Web Store fields that carry the positioning: `name` (`CONTEXA for Claude - Your next message`, 38 of the store's 45 characters) and `description` (131 of 132). Because those are store fields, rewording either is a version bump and a rebuild rather than a listing edit — which is what 0.9.95 and 0.9.103 were.
 - `worker/` — a Cloudflare Worker that proxies to Anthropic for users without their own API key (enforces daily quotas, holds the real API key as a secret). It carries the same number in the `BUILD` constant in `worker/src/index.js`, which `/v1/health` reports so a deploy can be told from a no-op.
 **tokenbrake** — the Claude Code hooks package (shell-output trim, Read cap, `tokenbrake report`) — lived in
 `tokenbrake/` here until 2026-09-06 and is now its own repository, `33kain/tokenbrake`, split out with its history. It

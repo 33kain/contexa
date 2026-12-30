@@ -1,7 +1,7 @@
 # CONTEXA — Chrome Web Store: the review-facing declarations
 
 **This is no longer a submission walkthrough.** The account exists, the item is
-uploaded, 0.9.100 is approved and **Public**. Steps 1–7 of the old version
+uploaded, 0.9.102 is approved and **Public**. Steps 1–7 of the old version
 described a first-time unlisted launch and every one of them is done.
 
 **What this file is now:** the four fields a *reviewer* reads, kept accurate, so
@@ -70,6 +70,10 @@ sends ever changes, both move in the same release, along with
   `node scripts/store-text.mjs` writes. The fields below are written for the
   automatic message: it sends text without a press for users who turned that on, and
   the fields 0.9.100 was reviewed with say it never does. Worker at 0.9.102 the same day.
+- **0.9.102 live 2026-12-29** (the store page shows that version and date).
+- **0.9.103 goes up next**: the new name and short description, the shorter detailed
+  description, four new screenshots and both promo tiles. What the extension reads
+  and sends has not changed, so the fields below stay as they are.
 - **Visibility: PUBLIC** as of 2026-08-26. The control was greyed out for days
   and finally unlocked.
 - **`ALLOWED_EXTENSION_IDS` pinned to `phhamigkjeeabbjncpmhkppkjccfglhb`** —
@@ -277,7 +281,7 @@ checkable in the source, which is why it is safe to say plainly.
 
 ## The name, and the one policy call worth remembering
 
-Shipped name: **`CONTEXA for Claude - Save tokens`** (0.9.95; `CONTEXA for Claude - Every token earned` until 0.9.94).
+Shipped name: **`CONTEXA for Claude - Your next message`** (0.9.103; `CONTEXA for Claude - Save tokens` from 0.9.95, `CONTEXA for Claude - Every token earned` until 0.9.94).
 
 An earlier version of this file argued "Claude" must be absent from the name.
 **That was over-cautious.** The impersonation policy is about false endorsement —

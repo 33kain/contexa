@@ -336,4 +336,5 @@ be enforced.
 
 (0.9.95 moved *save tokens* into the store name and the short description, where
 a first-time reader needs the promise. This document keeps the rule; the name is
-what the rule buys.)
+what the rule buys. 0.9.103 took it out of both again: the product now opens with
+the next message, and the name says that. The rule stays here either way.)

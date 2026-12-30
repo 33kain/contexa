@@ -29,11 +29,11 @@ sends you back over an answer you have already read.
 No account, no API key, free to use. Nothing overlays your composer, nothing
 scores your writing, and nothing appears unless it's real.
 
-In the Chrome Web Store it is **CONTEXA for Claude - Save tokens**, because on a
-long thread the biggest saving is the message you never have to send — which is
-what **Start fresh** below is for. *Every token earned* is unchanged as the rule
-behind that; it moved from the store name into
-[`docs/token-savings-thesis.md`](docs/token-savings-thesis.md) at 0.9.95.
+In the Chrome Web Store it is **CONTEXA for Claude - Your next message**, because
+that is what it does first. On a long thread the biggest saving is the message you
+never have to send, which is what **Same session, new chat** below is for. The rule
+behind that, *every token earned*, is in
+[`docs/token-savings-thesis.md`](docs/token-savings-thesis.md).
 
 ---
 
@@ -262,7 +262,7 @@ See [`publishing/PUBLISHING-CHECKLIST.md`](publishing/PUBLISHING-CHECKLIST.md).
 Two known review risks are called out there: implied affiliation and the data
 handling disclosures required when transmitting personal communications. On the
 first, note what the checklist actually concluded — "Claude" **stays** in the
-name (`CONTEXA for Claude - Save tokens`), because the policy forbids implying
+name (`CONTEXA for Claude - Your next message`), because the policy forbids implying
 endorsement, not naming the service an extension works with, and dropping the
 word cost the most obvious search term against a speculative risk.
 
