@@ -1,7 +1,7 @@
 # CONTEXA — Chrome Web Store: the review-facing declarations
 
 **This is no longer a submission walkthrough.** The account exists, the item is
-uploaded, 0.9.100 is approved and **Public**. Steps 1–7 of the old version
+uploaded, 0.9.102 is approved and **Public**. Steps 1–7 of the old version
 described a first-time unlisted launch and every one of them is done.
 
 **What this file is now:** the four fields a *reviewer* reads, kept accurate, so
@@ -70,6 +70,7 @@ sends ever changes, both move in the same release, along with
   `node scripts/store-text.mjs` writes. The fields below are written for the
   automatic message: it sends text without a press for users who turned that on, and
   the fields 0.9.100 was reviewed with say it never does. Worker at 0.9.102 the same day.
+- **0.9.102 live 2026-12-29** (the store page shows that version and date).
 - **Visibility: PUBLIC** as of 2026-08-26. The control was greyed out for days
   and finally unlocked.
 - **`ALLOWED_EXTENSION_IDS` pinned to `phhamigkjeeabbjncpmhkppkjccfglhb`** —

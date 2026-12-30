@@ -57,14 +57,14 @@ Measured on a live session of 689,000 tokens: the same five messages used 9% of 
 
 FREE
 
-20 automatic messages and 20 presses of the button a day. No account, no API key needed.
+20 automatic messages and 20 button presses a day, both buttons together. No account, no API key needed.
 
 PRIVACY
 
 • CONTEXA runs only on claude.ai. Until you turn automatic messages on, nothing about your chat is sent unless you press a button.
 • With them on, your messages in the open chat and the latest reply are sent after each reply and when you open a chat. You can turn this off at any time.
 • They go to our server, which passes them to Anthropic to write the suggestion and does not store them. With your own API key they go straight to Anthropic.
-• To read a long chat whole, the extension asks the site for it from your browser, with your existing login. What you type in the message box is read only on your device, and never stored or sent.
+• To read a long chat whole, the extension asks the site for it from your browser, with your existing login. Text you have not sent yet is read only on your device, and never stored or sent.
 • No tracking, no analytics, no ads.
 
 Privacy policy: https://github.com/33kain/contexa/blob/main/publishing/PRIVACY.md
